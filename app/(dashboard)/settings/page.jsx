@@ -284,7 +284,7 @@ export default function SettingsPage() {
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <FormInput name="clinicName" label="Clinic Name" />
                                             <FormInput name="clinicEmail" label="Email" type="email" />
-                                            <FormInput name="clinicPhone" label="Phone" />
+                                            <FormInput name="clinicPhone" label="Phone" type="tel" />
                                             <FormInput name="clinicAddress" label="Address" />
                                             <FormInput
                                                 name="documentTagline"

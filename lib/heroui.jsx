@@ -487,7 +487,9 @@ export function Input({
       ) : (
         <HeroInput className={classNames?.input} {...rest} />
       )}
-      {description ? <Description>{description}</Description> : null}
+      {(description || rest.type === 'tel') ? (
+        <Description>{description || '10-digit Indian number or include country code, e.g. +91 98765 43210'}</Description>
+      ) : null}
       {errorMessage ? <FieldError>{errorMessage}</FieldError> : null}
     </TextField>
   );
