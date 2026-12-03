@@ -192,7 +192,7 @@ export default function AppointmentsPage() {
     const totalCount = data?.total || 0;
 
     // Permission checks
-    const canCreate = hasAnyPermission(authUser, [PERMISSIONS.APPOINTMENT_CREATE, PERMISSIONS.APPOINTMENT_UPDATE_ANY]);
+    const canCreate = hasAnyPermission(authUser, [PERMISSIONS.APPOINTMENT_CREATE]);
     const canView = canViewAppointments;
     const canEdit = hasAnyPermission(authUser, [PERMISSIONS.APPOINTMENT_UPDATE_ANY, PERMISSIONS.APPOINTMENT_UPDATE_OWN]);
     const canDelete = hasAnyPermission(authUser, [PERMISSIONS.APPOINTMENT_DELETE_ANY, PERMISSIONS.APPOINTMENT_CANCEL]);

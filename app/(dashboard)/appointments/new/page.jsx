@@ -122,7 +122,6 @@ export default function NewAppointmentPage() {
   const authUser = withUserPermissions(user, permissions);
   const canCreate = hasAnyPermission(authUser, [
     PERMISSIONS.APPOINTMENT_CREATE,
-    PERMISSIONS.APPOINTMENT_UPDATE_ANY,
   ]);
   const canReadDoctors = hasAnyPermission(authUser, [PERMISSIONS.DOCTOR_READ_ANY]);
 
