@@ -2,11 +2,11 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
-import { Save, Search, User } from '@/lib/icons';
-import { Button, Input, SelectItem, Spinner, Chip } from '@/lib/heroui';
+import { Save } from '@/lib/icons';
+import { Button, SelectItem, Spinner, Chip } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,6 +19,7 @@ import {
   FormRow,
   FormDivider,
 } from '@/components/ui/FormFields';
+import CustomerSelector from '@/components/invoice/CustomerSelector';
 import { IndiaStateCityFields } from '@/components/ui/IndiaStateCityFields';
 import {
   FormPageLayout,
@@ -32,6 +33,7 @@ import {
   useGetDoctorServicesQuery,
   useGetAppointmentDateAvailabilityQuery,
   useLazySearchCustomersQuery,
+  useCreateCustomerMutation,
 } from '@/redux/services/api';
 import {
   hasAnyPermission,
@@ -124,10 +126,16 @@ export default function NewAppointmentPage() {
   ]);
   const canReadDoctors = hasAnyPermission(authUser, [PERMISSIONS.DOCTOR_READ_ANY]);
 
-  const [searchQ, setSearchQ] = useState('');
   const [linkedPatient, setLinkedPatient] = useState(null);
-  const [triggerSearch, { data: searchData, isFetching: searching, isError: searchError }] =
+  const [triggerSearch, { isFetching: searching }] =
     useLazySearchCustomersQuery();
+  const [createCustomer, { isLoading: creatingPatient }] = useCreateCustomerMutation();
+  const canCreatePatient = hasAnyPermission(authUser, [PERMISSIONS.CUSTOMER_CREATE]);
+  const searchPatients = useCallback(
+    (q) => triggerSearch({ q, limit: 10 }).unwrap(),
+    [triggerSearch],
+  );
+  const createPatient = (data) => createCustomer(data).unwrap();
 
   const { data: doctorsData } = useGetDoctorsQuery(undefined, { skip: !canReadDoctors });
   const [createAppointment, { isLoading }] = useCreateAppointmentMutation();
@@ -164,7 +172,6 @@ export default function NewAppointmentPage() {
     () => (Array.isArray(doctorServices) ? doctorServices : []),
     [doctorServices],
   );
-  const searchResults = Array.isArray(searchData) ? searchData : [];
   const availableSlots = useMemo(() => {
     const list = Array.isArray(slots) ? slots : [];
     return list.filter((s) => s.is_available !== false);
@@ -190,15 +197,6 @@ export default function NewAppointmentPage() {
     }
   }, [serviceList, serviceId, setValue]);
 
-  const handleSearch = () => {
-    const term = searchQ.trim();
-    if (term.length < 2) {
-      toast.error('Enter at least 2 characters');
-      return;
-    }
-    triggerSearch({ q: term, limit: 10 });
-  };
-
   const handleSelectPatient = (row) => {
     const name =
       row.display_name ||
@@ -220,7 +218,10 @@ export default function NewAppointmentPage() {
 
   const handleClearPatient = () => {
     setLinkedPatient(null);
-    setValue('patient_user_id', '');
+    Object.keys(emptyDefaults).filter((key) => key.startsWith('patient_')).forEach((key) => {
+      setValue(key, emptyDefaults[key]);
+    });
+    methods.clearErrors();
   };
 
   const onSubmit = async (data) => {
@@ -296,43 +297,27 @@ export default function NewAppointmentPage() {
           <FormSectionCard embedded title="Patient">
             <div className="space-y-3 mb-3">
               <p className="text-sm text-gray-600">
-                Search by email or phone to link an existing patient (avoids duplicates).
+                Search by name, email, or phone. Select a patient or create one here before booking.
               </p>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <Input
-                  aria-label="Search patient"
-                  placeholder="Email or phone…"
-                  value={searchQ}
-                  onChange={(eOrValue) => {
-                    const next =
-                      typeof eOrValue === 'string'
-                        ? eOrValue
-                        : eOrValue?.target?.value ?? '';
-                    setSearchQ(next);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleSearch();
-                    }
-                  }}
-                  startContent={<Search className="w-4 h-4 text-gray-400" />}
-                  className="flex-1"
+              {!linkedPatient && (
+                <CustomerSelector
+                  onCustomerSelect={handleSelectPatient}
+                  searchCustomers={searchPatients}
+                  createCustomer={createPatient}
+                  isLoadingSearch={searching}
+                  isLoadingCreate={creatingPatient}
+                  showCreateButton={canCreatePatient}
+                  hideSelectedPreview
+                  isRequired={false}
+                  patientMode
+                  placeholder="Search patient by name, email, or phone"
                 />
-                <Button
-                  color="primary"
-                  variant="flat"
-                  type="button"
-                  onPress={handleSearch}
-                  isLoading={searching}
-                  className="shrink-0"
-                >
-                  Search
-                </Button>
-              </div>
-              {searchError ? (
-                <p className="text-sm text-danger">Search failed. Try again.</p>
-              ) : null}
+              )}
+              {!canCreatePatient && (
+                <p className="text-xs text-gray-500">
+                  Creating a patient account requires customer create permission. You can still book a guest visit below.
+                </p>
+              )}
               {linkedPatient ? (
                 <div className="flex items-start justify-between gap-2 rounded-xl border border-primary-200 bg-primary-50/40 px-3 py-2">
                   <div className="min-w-0">
@@ -349,32 +334,9 @@ export default function NewAppointmentPage() {
                   </Button>
                 </div>
               ) : null}
-              {searchResults.length > 0 && !linkedPatient ? (
-                <ul className="space-y-1.5 max-h-40 overflow-y-auto">
-                  {searchResults.map((row) => (
-                    <li key={row.id}>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectPatient(row)}
-                        className="w-full text-left rounded-lg border border-gray-200 px-3 py-2 hover:border-primary-400 hover:bg-primary-50/40"
-                      >
-                        <div className="flex items-start gap-2">
-                          <User className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium truncate">{row.display_name}</p>
-                            <p className="text-xs text-gray-500 truncate">
-                              {[row.email, row.phone].filter(Boolean).join(' · ')}
-                            </p>
-                          </div>
-                        </div>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
               {!linkedPatient ? (
                 <p className="text-xs text-gray-500">
-                  No match? Fill details below to create as a new / guest patient.
+                  For a guest visit without linking an account, fill in the patient details below.
                 </p>
               ) : null}
             </div>

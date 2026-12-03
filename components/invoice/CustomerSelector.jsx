@@ -24,6 +24,7 @@ import { Search, Plus, User, Mail, Phone, MapPin, Building2 } from '@/lib/icons'
 import { useDebounce } from '@/hooks/useDebounce';
 import { toast } from 'react-hot-toast';
 import { invoiceCustomerQuickSchema } from '@/lib/validation';
+import { getApiErrorMessage } from '@/lib/apiErrors';
 import {
     useGetIndiaStatesQuery,
     useGetIndiaCitiesQuery,
@@ -44,6 +45,7 @@ export default function CustomerSelector({
     compact = false,
     placeholder = 'Search customer by name, email, or phone',
     isRequired = true,
+    patientMode = false,
 }) {
     const seedCustomer = value ?? initialCustomer;
     const [searchTerm, setSearchTerm] = useState(
@@ -57,6 +59,7 @@ export default function CustomerSelector({
     const didSeedFromInitial = useRef(false);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [createFieldErrors, setCreateFieldErrors] = useState({});
+    const [searchStatus, setSearchStatus] = useState(null);
     const [newCustomer, setNewCustomer] = useState({
         display_name: '',
         email: '',
@@ -136,14 +139,17 @@ export default function CustomerSelector({
                 const results = await searchCustomers(term);
                 if (searchRequestId.current !== requestId) return;
                 setCustomers(Array.isArray(results) ? results : []);
+                setSearchStatus({ term, empty: !results?.length });
             } catch (error) {
                 if (searchRequestId.current !== requestId) return;
                 console.error('Customer search error:', error);
+                setCustomers([]);
+                setSearchStatus({ term, error: true });
             }
         };
 
         fetchCustomers();
-        return undefined;
+        return () => { searchRequestId.current += 1; };
     }, [debouncedSearchTerm, searchCustomers]);
 
     const resolveSelectionKey = (key) => {
@@ -183,12 +189,17 @@ export default function CustomerSelector({
 
     const handleCreateCustomer = async () => {
         const parsed = invoiceCustomerQuickSchema.safeParse(newCustomer);
+        const errors = {};
+        if (patientMode && !newCustomer.email.trim()) {
+            errors.email = 'Email is required for a patient account';
+        }
         if (!parsed.success) {
-            const errors = {};
             parsed.error.issues.forEach((issue) => {
                 const key = issue.path[0];
                 if (key && !errors[key]) errors[key] = issue.message;
             });
+        }
+        if (Object.keys(errors).length) {
             setCreateFieldErrors(errors);
             return;
         }
@@ -228,7 +239,7 @@ export default function CustomerSelector({
             }
 
             const created = await createCustomer(customerData);
-            toast.success('Customer created successfully');
+            toast.success(patientMode ? 'Patient created successfully' : 'Customer created successfully');
             const row = created?.id != null ? created : null;
             if (row) {
                 setSelectedKey(String(row.id));
@@ -264,7 +275,7 @@ export default function CustomerSelector({
             });
         } catch (error) {
             console.error('Create customer error:', error);
-            const errorMessage = error?.data?.detail || error?.message || 'Failed to create customer';
+            const errorMessage = getApiErrorMessage(error, 'Failed to create customer');
             toast.error(errorMessage);
         }
     };
@@ -279,9 +290,9 @@ export default function CustomerSelector({
             <div className={compact ? 'space-y-0' : 'space-y-2'}>
                 {/* Customer Search */}
                 {!readonly ? (
-                    <div className="flex gap-2 items-end">
+                    <div className="flex flex-col gap-2 items-stretch sm:flex-row sm:items-end">
                         <Autocomplete
-                            label={compact ? 'Find customer' : undefined}
+                            label={patientMode ? 'Find patient' : compact ? 'Find customer' : undefined}
                             labelPlacement="outside"
                             size={compact ? 'sm' : 'md'}
                             placeholder={placeholder}
@@ -328,17 +339,26 @@ export default function CustomerSelector({
 
                         {showCreateButton && (
                             <Button
+                                type="button"
                                 color="primary"
                                 variant="flat"
                                 size={compact ? 'sm' : 'md'}
                                 startContent={<Plus className="w-4 h-4" />}
                                 onPress={() => {
                                     setCreateFieldErrors({});
+                                    const term = searchTerm.trim();
+                                    if (!selectedCustomer && term) {
+                                        setNewCustomer((prev) => ({
+                                            ...prev,
+                                            display_name: term.includes('@') ? '' : term,
+                                            email: term.includes('@') ? term : '',
+                                        }));
+                                    }
                                     setIsCreateModalOpen(true);
                                 }}
                                 className="shrink-0"
                             >
-                                New
+                                {patientMode ? 'New patient' : 'New'}
                             </Button>
                         )}
                     </div>
@@ -363,6 +383,16 @@ export default function CustomerSelector({
                             </div>
                         </div>
                     </div>
+                )}
+
+                {!readonly && !isLoadingSearch && searchStatus?.term === searchTerm.trim() && (
+                    <p role={searchStatus.error ? 'alert' : 'status'} className="text-xs text-gray-500">
+                        {searchStatus.error
+                            ? 'Search failed. Change the search text to try again.'
+                            : searchStatus.empty
+                                ? `No ${patientMode ? 'patients' : 'customers'} found.${showCreateButton ? ' Use New to create one.' : ''}`
+                                : ''}
+                    </p>
                 )}
 
                 {/* Selected Customer Details — hidden when billing fields show same data */}
@@ -400,13 +430,13 @@ export default function CustomerSelector({
                     <ModalHeader>
                         <div className="flex items-center gap-2">
                             <Plus className="w-5 h-5" />
-                            <span>Create New Customer</span>
+                            <span>{patientMode ? 'Create New Patient' : 'Create New Customer'}</span>
                         </div>
                     </ModalHeader>
                     <ModalBody>
                         <div className="space-y-4">
                             {/* Customer Type */}
-                            <Select
+                            {!patientMode && <Select
                                 label="Customer Type"
                                 selectedKeys={[newCustomer.customer_type]}
                                 onChange={(e) =>
@@ -425,7 +455,7 @@ export default function CustomerSelector({
                                         {type.label}
                                     </SelectItem>
                                 ))}
-                            </Select>
+                            </Select>}
 
                             {/* Name */}
                             <Input
@@ -448,6 +478,7 @@ export default function CustomerSelector({
                             <Input
                                 type="email"
                                 label="Email"
+                                isRequired={patientMode}
                                 placeholder="customer@example.com"
                                 value={newCustomer.email}
                                 onChange={(e) => {
@@ -511,7 +542,7 @@ export default function CustomerSelector({
                             </div>
 
                             {/* Billing Address */}
-                            <Input
+                            {!patientMode && <Input
                                 label="Address Line 1"
                                 placeholder="Street address"
                                 value={newCustomer.billing_address_line1}
@@ -519,16 +550,16 @@ export default function CustomerSelector({
                                     setNewCustomer({ ...newCustomer, billing_address_line1: e.target.value })
                                 }
                                 startContent={<MapPin className="w-4 h-4" />}
-                            />
+                            />}
 
-                            <Input
+                            {!patientMode && <Input
                                 label="Address Line 2"
                                 placeholder="Apartment, suite, etc. (optional)"
                                 value={newCustomer.billing_address_line2}
                                 onChange={(e) =>
                                     setNewCustomer({ ...newCustomer, billing_address_line2: e.target.value })
                                 }
-                            />
+                            />}
 
                             <div className="grid grid-cols-2 gap-3">
                                 <Select
@@ -597,14 +628,14 @@ export default function CustomerSelector({
                                 </Select>
                             </div>
 
-                            <Input
+                            {!patientMode && <Input
                                 label="Pincode"
                                 placeholder="123456"
                                 value={newCustomer.billing_pincode}
                                 onChange={(e) =>
                                     setNewCustomer({ ...newCustomer, billing_pincode: e.target.value })
                                 }
-                            />
+                            />}
 
                             <Input
                                 label="Residential Address"
@@ -618,15 +649,17 @@ export default function CustomerSelector({
                         </div>
                     </ModalBody>
                     <ModalFooter>
-                        <Button variant="light" onPress={() => setIsCreateModalOpen(false)}>
+                        <Button type="button" variant="light" onPress={() => setIsCreateModalOpen(false)}>
                             Cancel
                         </Button>
                         <Button
+                            type="button"
                             color="primary"
                             onPress={handleCreateCustomer}
                             isLoading={isLoadingCreate}
+                            isDisabled={isLoadingCreate}
                         >
-                            Create Customer
+                            {patientMode ? 'Create Patient' : 'Create Customer'}
                         </Button>
                     </ModalFooter>
                 </ModalContent>
