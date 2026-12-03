@@ -17,6 +17,9 @@ const accepted = [
   ['+1 (202) 555-0123', '+12025550123'],
   ['+44 20 7946 0958', '+442079460958'],
   ['+91\u00a098765\u201343210', '+919876543210'],
+  ['98765\u200b 43210', '+919876543210'],
+  ['\u202a+91\u00a098765\u00a043210\u202c', '+919876543210'],
+  ['\u200e+91 98765 43210\u200f', '+919876543210'],
   ['+123456789012345', '+123456789012345'],
 ];
 
@@ -36,6 +39,13 @@ for (const input of ['', ' ', '12345', '987654321', '0000000000', '0123456789',
 
 test('optional phone fields accept blank, null, and missing values', () => {
   for (const value of ['', '   ', null, undefined]) assert.equal(optionalPhoneSchema.parse(value), '');
+});
+
+test('optional phone validation preserves a useful error message', () => {
+  const result = optionalPhoneSchema.safeParse('12345');
+  assert.equal(result.success, false);
+  assert.match(result.error.issues[0].message, /10-digit Indian number/);
+  assert.notEqual(result.error.issues[0].message, 'Invalid input');
 });
 
 test('appointment payload retains the normalized phone', () => {
