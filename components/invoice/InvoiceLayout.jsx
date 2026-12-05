@@ -86,7 +86,7 @@ export default function InvoiceLayout({
 
     const resolvedBreadcrumbs = breadcrumbs.length > 0
         ? breadcrumbs
-        : [{ label: 'Invoices', href: '/finance/invoices' }, { label: title }];
+        : [{ label: 'Invoices', href: '/invoices' }, { label: title }];
 
     return (
         <div className={cn(compact ? 'space-y-3 pb-4' : 'space-y-4 pb-6', 'w-full', className)}>

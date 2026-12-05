@@ -29,6 +29,15 @@ const nextConfig = {
     removeConsole: process.env.NODE_ENV === "production",
   },
 
+  // Finance pages moved to the root (/invoices, /expenses, …) and the finance
+  // dashboard merged into "/". Keep old links and bookmarks working.
+  async redirects() {
+    return [
+      { source: "/finance", destination: "/", permanent: true },
+      { source: "/finance/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
+
   async headers() {
     return [
       {

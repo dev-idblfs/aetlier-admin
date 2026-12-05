@@ -50,7 +50,7 @@ function ProfileTab({ user }) {
                     </div>
                     <div className="rounded-lg bg-gray-50 p-3">
                         <p className="mb-1 text-xs text-gray-500">Invoices</p>
-                        <EntityLink href={user.email ? `/finance/invoices?search=${encodeURIComponent(user.email)}` : '/finance/invoices'} className="text-sm">
+                        <EntityLink href={user.email ? `/invoices?search=${encodeURIComponent(user.email)}` : '/invoices'} className="text-sm">
                             View invoices
                         </EntityLink>
                     </div>

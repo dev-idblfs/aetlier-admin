@@ -209,7 +209,7 @@ export default function EditAppointmentPage() {
             ? [
                   {
                       label: appointment.invoice_number || 'Invoice',
-                      href: `/finance/invoices/${appointment.invoice_id}`,
+                      href: `/invoices/${appointment.invoice_id}`,
                       meta: 'Invoice',
                   },
               ]

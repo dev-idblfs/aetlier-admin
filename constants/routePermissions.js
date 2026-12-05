@@ -6,11 +6,10 @@ import { PERMISSIONS } from '@/utils/permissions';
 
 export const ADMIN_ROUTE_RULES = [
   { prefix: '/whatsapp', any: [PERMISSIONS.WHATSAPP_READ] },
-  { prefix: '/finance/invoices', any: [PERMISSIONS.INVOICE_VIEW_ANY] },
-  { prefix: '/finance/expenses', any: [PERMISSIONS.EXPENSE_VIEW_ANY] },
-  { prefix: '/finance/customers', any: [PERMISSIONS.CUSTOMER_VIEW_ANY] },
-  { prefix: '/finance/reports', any: [PERMISSIONS.REPORTS_VIEW] },
-  { prefix: '/finance', any: [PERMISSIONS.REPORTS_VIEW, PERMISSIONS.INVOICE_VIEW_ANY] },
+  { prefix: '/invoices', any: [PERMISSIONS.INVOICE_VIEW_ANY] },
+  { prefix: '/expenses', any: [PERMISSIONS.EXPENSE_VIEW_ANY] },
+  { prefix: '/customers', any: [PERMISSIONS.CUSTOMER_VIEW_ANY] },
+  { prefix: '/reports', any: [PERMISSIONS.REPORTS_VIEW] },
   { prefix: '/appointments', any: [PERMISSIONS.APPOINTMENT_READ_ANY, PERMISSIONS.APPOINTMENT_READ_ASSIGNED, PERMISSIONS.APPOINTMENT_READ_OWN] },
   { prefix: '/doctors', any: [PERMISSIONS.DOCTOR_READ_ANY] },
   { prefix: '/users', any: [PERMISSIONS.USER_READ_ANY] },

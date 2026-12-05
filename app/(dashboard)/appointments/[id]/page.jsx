@@ -135,7 +135,7 @@ export default function AppointmentDetailPage() {
 
   const handleComplete = async () => {
     if (appointment.invoice_id) {
-      router.push(`/finance/invoices/${appointment.invoice_id}`)
+      router.push(`/invoices/${appointment.invoice_id}`)
       return
     }
     onCompleteOpen()
@@ -147,7 +147,7 @@ export default function AppointmentDetailPage() {
       toast.success('Completed — draft invoice created')
       onCompleteOpenChange(false)
       if (result?.invoice?.id) {
-        router.push(`/finance/invoices/${result.invoice.id}`)
+        router.push(`/invoices/${result.invoice.id}`)
       } else {
         refetch()
       }
@@ -266,7 +266,7 @@ export default function AppointmentDetailPage() {
               startContent={<FileText className="h-4 w-4" />}
               onPress={() =>
                 router.push(
-                  `/finance/invoices/new?appointment_id=${appointmentId}`
+                  `/invoices/new?appointment_id=${appointmentId}`
                 )
               }
             >
@@ -279,7 +279,7 @@ export default function AppointmentDetailPage() {
               variant="flat"
               startContent={<FileText className="h-4 w-4" />}
               onPress={() =>
-                router.push(`/finance/invoices/${appointment.invoice_id}`)
+                router.push(`/invoices/${appointment.invoice_id}`)
               }
             >
               View invoice

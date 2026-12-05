@@ -163,7 +163,7 @@ export default function AppointmentDetailBody({ appointment }) {
           label="Status"
           value={
             appointment.invoice_number ? (
-              <EntityLink href={invoiceId ? `/finance/invoices/${invoiceId}` : null}>
+              <EntityLink href={invoiceId ? `/invoices/${invoiceId}` : null}>
                 {getPaymentSummary(appointment)}
                 {appointment.invoice_status
                   ? ` · ${appointment.invoice_status}`

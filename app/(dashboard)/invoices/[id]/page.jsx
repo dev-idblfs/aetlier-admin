@@ -118,7 +118,7 @@ export default function InvoiceDetailPage({ params }) {
                 <p className="text-gray-600">
                     The invoice you&apos;re looking for doesn&apos;t exist.
                 </p>
-                <Button as={Link} href="/finance/invoices" variant="flat">
+                <Button as={Link} href="/invoices" variant="flat">
                     Back to Invoices
                 </Button>
             </div>
@@ -242,7 +242,7 @@ export default function InvoiceDetailPage({ params }) {
             label: 'Edit',
             variant: 'flat',
             icon: <Edit className="w-4 h-4" />,
-            onClick: () => router.push(`/finance/invoices/${invoice.id}/edit`),
+            onClick: () => router.push(`/invoices/${invoice.id}/edit`),
         });
     }
     actions.push({
@@ -301,7 +301,7 @@ export default function InvoiceDetailPage({ params }) {
             status={invoice.status}
             compact
             breadcrumbs={[
-                { label: 'Invoices', href: '/finance/invoices' },
+                { label: 'Invoices', href: '/invoices' },
                 { label: invoice.invoice_number },
             ]}
             actions={actions}

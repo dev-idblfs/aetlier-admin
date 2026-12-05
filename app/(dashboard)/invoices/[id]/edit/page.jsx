@@ -260,7 +260,7 @@ export default function EditInvoicePage({ params }) {
 
             await updateInvoice({ id: unwrappedParams.id, ...payload }).unwrap();
             toast.success('Invoice updated successfully');
-            router.push(`/finance/invoices/${unwrappedParams.id}`);
+            router.push(`/invoices/${unwrappedParams.id}`);
         } catch (error) {
             toast.error(error?.data?.detail || 'Failed to update invoice');
         }
@@ -288,7 +288,7 @@ export default function EditInvoicePage({ params }) {
                 actions={[
                     {
                         label: 'Back to Invoices',
-                        href: '/finance/invoices',
+                        href: '/invoices',
                         variant: 'flat',
                     },
                 ]}
@@ -308,12 +308,12 @@ export default function EditInvoicePage({ params }) {
                 actions={[
                     {
                         label: 'View Invoice',
-                        href: `/finance/invoices/${invoice.id}`,
+                        href: `/invoices/${invoice.id}`,
                         variant: 'flat',
                     },
                     {
                         label: 'Back to Invoices',
-                        href: '/finance/invoices',
+                        href: '/invoices',
                         variant: 'flat',
                     },
                 ]}
@@ -335,8 +335,8 @@ export default function EditInvoicePage({ params }) {
             status={invoice.status}
             compact
             breadcrumbs={[
-                { label: 'Invoices', href: '/finance/invoices' },
-                { label: invoice.invoice_number, href: `/finance/invoices/${invoice.id}` },
+                { label: 'Invoices', href: '/invoices' },
+                { label: invoice.invoice_number, href: `/invoices/${invoice.id}` },
                 { label: 'Edit' },
             ]}
             actions={actions}
@@ -350,7 +350,7 @@ export default function EditInvoicePage({ params }) {
                     items={[
                         {
                             label: 'View invoice',
-                            href: `/finance/invoices/${invoice.id}`,
+                            href: `/invoices/${invoice.id}`,
                             meta: 'Detail',
                         },
                         ...(invoice.customer_id || invoice.user_id
@@ -360,7 +360,7 @@ export default function EditInvoicePage({ params }) {
                                         invoice.customer_name ||
                                         selectedCustomer?.name ||
                                         'Customer',
-                                    href: `/finance/customers/${invoice.customer_id || invoice.user_id}/edit`,
+                                    href: `/customers/${invoice.customer_id || invoice.user_id}/edit`,
                                     meta: 'Customer',
                                 },
                             ]

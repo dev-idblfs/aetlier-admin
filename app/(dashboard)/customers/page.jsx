@@ -309,7 +309,6 @@ export default function CustomersPage() {
         <ListPageLayout
             title="Customers"
             breadcrumbs={[
-                { label: 'Finance', href: '/finance' },
                 { label: 'Customers' },
             ]}
             actions={

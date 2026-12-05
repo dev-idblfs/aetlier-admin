@@ -17,7 +17,7 @@ export default function InvoiceDetailOverview({ invoice, isOverdue = false }) {
         : null;
 
   const customerHref = invoice.customer_id
-    ? `/finance/customers?highlight=${invoice.customer_id}`
+    ? `/customers?highlight=${invoice.customer_id}`
     : invoice.user_id
       ? `/users/${invoice.user_id}/edit`
       : null;

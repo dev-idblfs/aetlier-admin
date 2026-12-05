@@ -163,7 +163,7 @@ export default function EditCustomerPage() {
         },
         onSuccess: () => {
             toast.success('Customer updated successfully');
-            router.push('/finance/customers');
+            router.push('/customers');
         },
     });
 
@@ -191,12 +191,12 @@ export default function EditCustomerPage() {
     const relatedItems = [
         {
             label: 'Invoices',
-            href: `/finance/invoices?customer_id=${customerId}`,
+            href: `/invoices?customer_id=${customerId}`,
             meta: 'List',
         },
         {
             label: 'New invoice',
-            href: '/finance/invoices/new',
+            href: '/invoices/new',
             meta: 'Create',
         },
     ];
@@ -205,10 +205,10 @@ export default function EditCustomerPage() {
         <FormPageLayout
             title="Edit Customer"
             breadcrumbs={[
-                { label: 'Customers', href: '/finance/customers' },
+                { label: 'Customers', href: '/customers' },
                 { label: displayName },
             ]}
-            cancelHref="/finance/customers"
+            cancelHref="/customers"
         >
             <Form methods={methods} onSubmit={handleSubmit}>
                 <FormCompactCard

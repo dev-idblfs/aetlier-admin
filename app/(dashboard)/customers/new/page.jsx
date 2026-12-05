@@ -106,7 +106,7 @@ export default function NewCustomerPage() {
                 shipping_pincode: data.shipping_pincode || undefined,
             }).unwrap();
             toast.success('Customer created successfully');
-            router.push('/finance/customers');
+            router.push('/customers');
         } catch (error) {
             toast.error(error?.data?.detail || 'Failed to create customer');
         }
@@ -116,10 +116,10 @@ export default function NewCustomerPage() {
         <FormPageLayout
             title="Add New Customer"
             breadcrumbs={[
-                { label: 'Customers', href: '/finance/customers' },
+                { label: 'Customers', href: '/customers' },
                 { label: 'Add New' },
             ]}
-            cancelHref="/finance/customers"
+            cancelHref="/customers"
         >
             <Form methods={methods} onSubmit={onSubmit}>
                 <FormCompactCard

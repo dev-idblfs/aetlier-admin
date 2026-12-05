@@ -131,7 +131,7 @@ export default function NewExpensePage() {
             }
 
             toast.success('Expense created successfully');
-            router.push('/finance/expenses');
+            router.push('/expenses');
         } catch (error) {
             console.error('Expense creation error:', error);
             if (error?.status === 422 && error?.data?.detail) {
@@ -157,10 +157,10 @@ export default function NewExpensePage() {
         <FormPageLayout
             title="New Expense"
             breadcrumbs={[
-                { label: 'Expenses', href: '/finance/expenses' },
+                { label: 'Expenses', href: '/expenses' },
                 { label: 'New' },
             ]}
-            cancelHref="/finance/expenses"
+            cancelHref="/expenses"
         >
             <Form methods={methods} onSubmit={onSubmit}>
                 <FormCompactCard
@@ -181,8 +181,8 @@ export default function NewExpensePage() {
                     <RelatedLinks
                         title="Related"
                         items={[
-                            { label: 'Expense categories', href: '/finance/expenses/categories', meta: 'Setup' },
-                            { label: 'All expenses', href: '/finance/expenses', meta: 'List' },
+                            { label: 'Expense categories', href: '/expenses/categories', meta: 'Setup' },
+                            { label: 'All expenses', href: '/expenses', meta: 'List' },
                         ]}
                     />
 

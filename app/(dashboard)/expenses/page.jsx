@@ -170,13 +170,12 @@ export default function ExpensesPage() {
         <ListPageLayout
             title="Expenses"
             breadcrumbs={[
-                { label: 'Finance', href: '/finance' },
                 { label: 'Expenses' },
             ]}
             actions={
                 <div className="flex gap-2">
                     <LinkButton
-                        href="/finance/expenses/categories"
+                        href="/expenses/categories"
                         variant="flat"
                         size="sm"
                         startContent={<Tag className="w-4 h-4" />}
@@ -185,7 +184,7 @@ export default function ExpensesPage() {
                     </LinkButton>
                     {canCreate && (
                         <LinkButton
-                            href="/finance/expenses/new"
+                            href="/expenses/new"
                             color="primary"
                             size="sm"
                             startContent={<Plus className="w-4 h-4" />}
@@ -273,7 +272,7 @@ export default function ExpensesPage() {
                     description: search || categoryFilter || statusFilter ? 'Try adjusting your filters' : 'Record your first expense',
                     action: (
                         <LinkButton
-                            href="/finance/expenses/new"
+                            href="/expenses/new"
                             color="primary"
                             startContent={<Plus className="w-4 h-4" />}
                         >
@@ -282,12 +281,12 @@ export default function ExpensesPage() {
                     ),
                 }}
                 actions={[
-                    { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: (row) => router.push(`/finance/expenses/${row.id}`) },
-                    canUpdate && { label: 'Edit', icon: <Edit className="w-4 h-4" />, onClick: (row) => router.push(`/finance/expenses/${row.id}/edit`) },
+                    { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: (row) => router.push(`/expenses/${row.id}`) },
+                    canUpdate && { label: 'Edit', icon: <Edit className="w-4 h-4" />, onClick: (row) => router.push(`/expenses/${row.id}/edit`) },
                     canDelete && { label: 'Delete', icon: <Trash2 className="w-4 h-4" />, onClick: handleDeleteClick, danger: true },
                 ].filter(Boolean)}
                 renderMobileCard={(expense, { actions }) => (
-                    <ExpenseMobileCard expense={expense} actions={actions} onClick={() => router.push(`/finance/expenses/${expense.id}`)} />
+                    <ExpenseMobileCard expense={expense} actions={actions} onClick={() => router.push(`/expenses/${expense.id}`)} />
                 )}
             />
 

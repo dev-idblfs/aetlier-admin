@@ -11,8 +11,7 @@ export default function ExpenseCategoriesPage() {
         <ListPageLayout
             title="Expense Categories"
             breadcrumbs={[
-                { label: 'Finance', href: '/finance' },
-                { label: 'Expenses', href: '/finance/expenses' },
+                { label: 'Expenses', href: '/expenses' },
                 { label: 'Categories' },
             ]}
         >

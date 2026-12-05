@@ -98,7 +98,7 @@ export default function ExpenseDetailPage({ params }) {
                 <AlertCircle className="w-16 h-16 text-danger" />
                 <h2 className="text-xl font-semibold">Expense Not Found</h2>
                 <p className="text-gray-600">The expense you're looking for doesn't exist.</p>
-                <Button as={Link} href="/finance/expenses" variant="flat">
+                <Button as={Link} href="/expenses" variant="flat">
                     Back to Expenses
                 </Button>
             </div>
@@ -110,7 +110,7 @@ export default function ExpenseDetailPage({ params }) {
             await deleteExpense(expense.id).unwrap();
             toast.success('Expense deleted successfully');
             onDeleteModalClose();
-            router.push('/finance/expenses');
+            router.push('/expenses');
         } catch (error) {
             toast.error(error?.data?.detail || 'Failed to delete expense');
         }
@@ -122,8 +122,7 @@ export default function ExpenseDetailPage({ params }) {
         <ListPageLayout
             title="Expense Details"
             breadcrumbs={[
-                { label: 'Finance', href: '/finance' },
-                { label: 'Expenses', href: '/finance/expenses' },
+                { label: 'Expenses', href: '/expenses' },
                 { label: expense.category_name || 'Details' },
             ]}
             actions={
@@ -135,7 +134,7 @@ export default function ExpenseDetailPage({ params }) {
                             variant="flat"
                             startContent={<Edit className="w-4 h-4" />}
                             as={Link}
-                            href={`/finance/expenses/${expense.id}/edit`}
+                            href={`/expenses/${expense.id}/edit`}
                         >
                             Edit
                         </Button>

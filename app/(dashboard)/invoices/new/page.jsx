@@ -139,10 +139,10 @@ export default function NewInvoicePage() {
             try {
                 const result = await createFromAppointment(appointmentId).unwrap();
                 toast.success('Invoice ready for this appointment');
-                router.replace(`/finance/invoices/${result.id}`);
+                router.replace(`/invoices/${result.id}`);
             } catch (error) {
                 toast.error(error.data?.detail || 'Failed to create invoice from appointment');
-                router.replace('/finance/invoices');
+                router.replace('/invoices');
             }
         };
         createFromAppointmentHandler();
@@ -210,7 +210,7 @@ export default function NewInvoicePage() {
 
             const result = await createInvoice(payload).unwrap();
             toast.success('Invoice created as draft — send it or record a payment next');
-            router.push(`/finance/invoices/${result.id}`);
+            router.push(`/invoices/${result.id}`);
         } catch (error) {
             toast.error(error.data?.detail || 'Failed to create invoice');
         }
@@ -236,7 +236,7 @@ export default function NewInvoicePage() {
             title="New Invoice"
             compact
             breadcrumbs={[
-                { label: 'Invoices', href: '/finance/invoices' },
+                { label: 'Invoices', href: '/invoices' },
                 { label: 'New Invoice' },
             ]}
             actions={[

@@ -49,14 +49,14 @@ import { InvoiceLayout, invoiceActions } from "@/components/invoice";
   title="Create Invoice"
   breadcrumbs={[
     { label: "Dashboard", href: "/dashboard" },
-    { label: "Invoices", href: "/finance/invoices" },
+    { label: "Invoices", href: "/invoices" },
     { label: "New", href: "#" },
   ]}
   actions={[
     invoiceActions.save(handleSave, isSaving),
     invoiceActions.download(handleDownload),
   ]}
-  onBack={() => router.push("/finance/invoices")}
+  onBack={() => router.push("/invoices")}
 >
   {/* Page content */}
 </InvoiceLayout>;
@@ -261,7 +261,7 @@ const {
 ### Step 1: Refactor New Invoice Page
 
 ```jsx
-// app/finance/invoices/new/page.jsx
+// app/invoices/new/page.jsx
 "use client";
 
 import { useState } from "react";
@@ -317,7 +317,7 @@ export default function NewInvoicePage() {
       });
 
       if (response.ok) {
-        router.push("/finance/invoices");
+        router.push("/invoices");
       }
     } finally {
       setIsSaving(false);
@@ -329,7 +329,7 @@ export default function NewInvoicePage() {
       title="Create Invoice"
       breadcrumbs={[
         { label: "Dashboard", href: "/dashboard" },
-        { label: "Invoices", href: "/finance/invoices" },
+        { label: "Invoices", href: "/invoices" },
         { label: "New", href: "#" },
       ]}
       actions={[invoiceActions.save(handleSave, isSaving)]}
@@ -383,7 +383,7 @@ export default function NewInvoicePage() {
 Similar structure, just load existing invoice data:
 
 ```jsx
-// app/finance/invoices/[id]/edit/page.jsx
+// app/invoices/[id]/edit/page.jsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -427,7 +427,7 @@ export default function EditInvoicePage() {
 Use readonly mode for components:
 
 ```jsx
-// app/finance/invoices/[id]/page.jsx
+// app/invoices/[id]/page.jsx
 "use client";
 
 export default function ViewInvoicePage() {
@@ -437,7 +437,7 @@ export default function ViewInvoicePage() {
       invoiceNumber={invoice.invoice_number}
       status={invoice.status}
       actions={[
-        invoiceActions.edit(() => router.push(`/finance/invoices/${id}/edit`)),
+        invoiceActions.edit(() => router.push(`/invoices/${id}/edit`)),
         invoiceActions.download(handleDownload),
         invoiceActions.print(handlePrint),
         invoiceActions.email(handleEmail),

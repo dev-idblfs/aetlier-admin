@@ -23,7 +23,7 @@ import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 const ENTITY_ROUTES = {
   appointments: (id) => `/appointments/${id}`,
   users: (id) => `/users/${id}/edit`,
-  invoices: (id) => `/finance/invoices/${id}`,
+  invoices: (id) => `/invoices/${id}`,
   doctor_profiles: (id) => `/doctors/${id}/edit`,
 };
 

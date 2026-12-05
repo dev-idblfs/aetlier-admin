@@ -218,13 +218,12 @@ export default function InvoicesPage() {
         <ListPageLayout
             title="Invoices"
             breadcrumbs={[
-                { label: 'Finance', href: '/finance' },
                 { label: 'Invoices' },
             ]}
             actions={
                 canCreate ? (
                     <LinkButton
-                        href="/finance/invoices/new"
+                        href="/invoices/new"
                         color="primary"
                         size="sm"
                         startContent={<Plus className="w-4 h-4" />}
@@ -296,7 +295,7 @@ export default function InvoicesPage() {
                     description: search || statusFilter ? 'Try adjusting your filters' : 'Create your first invoice',
                     action: (
                         <LinkButton
-                            href="/finance/invoices/new"
+                            href="/invoices/new"
                             color="primary"
                             startContent={<Plus className="w-4 h-4" />}
                         >
@@ -305,7 +304,7 @@ export default function InvoicesPage() {
                     ),
                 }}
                 actions={[
-                    { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: (row) => router.push(`/finance/invoices/${row.id}`) },
+                    { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: (row) => router.push(`/invoices/${row.id}`) },
                     {
                         label: 'Preview HTML', icon: <Eye className="w-4 h-4" />, onClick: (row) => {
                             const rawApiUrl = config?.apiUrl || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
@@ -313,13 +312,13 @@ export default function InvoicesPage() {
                             window.open(`${base}/api/invoices/${row.id}/preview`, '_blank');
                         }
                     },
-                    canUpdate && { label: 'Edit', icon: <Edit className="w-4 h-4" />, onClick: (row) => router.push(`/finance/invoices/${row.id}/edit`) },
+                    canUpdate && { label: 'Edit', icon: <Edit className="w-4 h-4" />, onClick: (row) => router.push(`/invoices/${row.id}/edit`) },
                     { label: 'Download PDF', icon: <Download className="w-4 h-4" />, onClick: handleDownloadPdf },
                     canSend && { label: 'Send', icon: <Send className="w-4 h-4" />, onClick: handleSendClick },
                     canDelete && { label: 'Cancel', icon: <Trash2 className="w-4 h-4" />, onClick: handleDeleteClick, danger: true },
                 ].filter(Boolean)}
                 renderMobileCard={(invoice, { actions }) => (
-                    <InvoiceMobileCard invoice={invoice} actions={actions} onClick={() => router.push(`/finance/invoices/${invoice.id}`)} />
+                    <InvoiceMobileCard invoice={invoice} actions={actions} onClick={() => router.push(`/invoices/${invoice.id}`)} />
                 )}
             />
 

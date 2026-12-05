@@ -228,22 +228,22 @@ export default function AppointmentsPage() {
     // Generate Invoice handler
     const handleGenerateInvoice = (appointment) => {
         if (appointment.invoice_id) {
-            router.push(`/finance/invoices/${appointment.invoice_id}`);
+            router.push(`/invoices/${appointment.invoice_id}`);
             return;
         }
-        router.push(`/finance/invoices/new?appointment_id=${appointment.id}`);
+        router.push(`/invoices/new?appointment_id=${appointment.id}`);
     };
 
     // View Invoice handler
     const handleViewInvoice = (appointment) => {
         if (appointment.invoice_id) {
-            router.push(`/finance/invoices/${appointment.invoice_id}`);
+            router.push(`/invoices/${appointment.invoice_id}`);
         }
     };
 
     const handleComplete = async (appointment) => {
         if (appointment.invoice_id) {
-            router.push(`/finance/invoices/${appointment.invoice_id}`);
+            router.push(`/invoices/${appointment.invoice_id}`);
             return;
         }
         setAppointmentToComplete(appointment);
@@ -257,7 +257,7 @@ export default function AppointmentsPage() {
             setAppointmentToComplete(null);
             toast.success('Appointment completed and draft invoice created');
             if (result?.invoice?.id) {
-                router.push(`/finance/invoices/${result.invoice.id}`);
+                router.push(`/invoices/${result.invoice.id}`);
             } else {
                 refetch();
             }

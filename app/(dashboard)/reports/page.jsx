@@ -60,7 +60,7 @@ export default function ReportsPage() {
     const [activeTab, setActiveTab] = useState('overview');
 
     const authUser = useSelector((s) => s.auth.user);
-    const canViewReports = hasPermission(authUser, PERMISSIONS.FINANCE_REPORTS_VIEW);
+    const canViewReports = hasPermission(authUser, PERMISSIONS.REPORTS_VIEW);
 
     // Calculate date range
     const dateParams = useMemo(() => {
@@ -143,7 +143,6 @@ export default function ReportsPage() {
         <ListPageLayout
             title="Financial Reports"
             breadcrumbs={[
-                { label: 'Finance', href: '/finance' },
                 { label: 'Reports' },
             ]}
             actions={

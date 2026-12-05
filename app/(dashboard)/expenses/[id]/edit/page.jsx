@@ -173,7 +173,7 @@ export default function EditExpensePage({ params }) {
             }
 
             toast.success('Expense updated successfully');
-            router.push(`/finance/expenses/${unwrappedParams.id}`);
+            router.push(`/expenses/${unwrappedParams.id}`);
         } catch (error) {
             toast.error(error?.data?.detail || 'Failed to update expense');
         }
@@ -193,7 +193,7 @@ export default function EditExpensePage({ params }) {
                 <AlertCircle className="w-16 h-16 text-danger" />
                 <h2 className="text-xl font-semibold">Expense Not Found</h2>
                 <p className="text-gray-600">The expense you're trying to edit doesn't exist.</p>
-                <Button as={Link} href="/finance/expenses" variant="flat">
+                <Button as={Link} href="/expenses" variant="flat">
                     Back to Expenses
                 </Button>
             </div>
@@ -204,10 +204,10 @@ export default function EditExpensePage({ params }) {
         <FormPageLayout
             title="Edit Expense"
             breadcrumbs={[
-                { label: 'Expenses', href: '/finance/expenses' },
+                { label: 'Expenses', href: '/expenses' },
                 { label: expense.description?.slice(0, 24) || 'Edit' },
             ]}
-            cancelHref={`/finance/expenses/${expense.id}`}
+            cancelHref={`/expenses/${expense.id}`}
         >
             <Form methods={methods} onSubmit={onSubmit}>
                 <FormCompactCard
@@ -230,12 +230,12 @@ export default function EditExpensePage({ params }) {
                         items={[
                             {
                                 label: 'View expense',
-                                href: `/finance/expenses/${expense.id}`,
+                                href: `/expenses/${expense.id}`,
                                 meta: 'Detail',
                             },
                             {
                                 label: 'Expense categories',
-                                href: '/finance/expenses/categories',
+                                href: '/expenses/categories',
                                 meta: 'Setup',
                             },
                         ]}
