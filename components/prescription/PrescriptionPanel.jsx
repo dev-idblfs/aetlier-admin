@@ -13,6 +13,7 @@ import {
   useUpdatePrescriptionMutation,
 } from '@/redux/services/api'
 import { hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions'
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard'
 
 const MEAL_OPTIONS = [
   { key: 'after_food', label: 'After food' },
@@ -191,6 +192,43 @@ function textToLines(value) {
     .filter(Boolean)
 }
 
+/** Editor state for a prescription (or a blank one). Pure: used to load and to detect edits. */
+function formStateFromRx(rx) {
+  if (!rx) {
+    return {
+      diagnosis: '', symptoms: '', medicalHistory: '', investigations: '', advice: '',
+      followUp: '', notes: '', allergies: 'NKDA', allergyOther: '', dispenseAsWritten: true,
+      items: [emptyItem()],
+    }
+  }
+  const savedAllergy = (rx.allergies || 'NKDA').trim() || 'NKDA'
+  const known = ALLERGY_OPTIONS.some((opt) => opt.key !== 'Other' && opt.key === savedAllergy)
+  return {
+    diagnosis: rx.diagnosis || '',
+    symptoms: rx.symptoms || '',
+    medicalHistory: rx.medical_history || '',
+    investigations: linesToText(rx.investigations),
+    advice: linesToText(rx.advice),
+    followUp: rx.follow_up || '',
+    notes: rx.notes || '',
+    allergies: known ? savedAllergy : 'Other',
+    allergyOther: known ? '' : savedAllergy,
+    dispenseAsWritten:
+      rx.dispense_as_written === undefined || rx.dispense_as_written === null
+        ? true
+        : Boolean(rx.dispense_as_written),
+    items: rx.items?.length ? rx.items.map(mapItemFromApi) : [emptyItem()],
+  }
+}
+
+/** Comparable form state; row keys are UI-only. */
+function snapshotOf(state) {
+  return JSON.stringify({
+    ...state,
+    items: state.items.map(({ _key, ...rest }) => rest),
+  })
+}
+
 export default function PrescriptionPanel({
   appointmentId,
   appointmentStatus,
@@ -236,52 +274,27 @@ export default function PrescriptionPanel({
     locallyCompleted || String(appointmentStatus || '').toLowerCase() === 'completed'
 
   useEffect(() => {
-    if (!activeRx) {
-      setDiagnosis('')
-      setSymptoms('')
-      setMedicalHistory('')
-      setInvestigations('')
-      setAdvice('')
-      setFollowUp('')
-      setNotes('')
-      setAllergies('NKDA')
-      setAllergyOther('')
-      setDispenseAsWritten(true)
-      setItems([emptyItem()])
-      return
-    }
-    setDiagnosis(activeRx.diagnosis || '')
-    setSymptoms(activeRx.symptoms || '')
-    setMedicalHistory(activeRx.medical_history || '')
-    setInvestigations(linesToText(activeRx.investigations))
-    setAdvice(linesToText(activeRx.advice))
-    setFollowUp(activeRx.follow_up || '')
-    setNotes(activeRx.notes || '')
-    const savedAllergy = (activeRx.allergies || 'NKDA').trim() || 'NKDA'
-    const knownAllergy = ALLERGY_OPTIONS.find(
-      (opt) => opt.key !== 'Other' && opt.key === savedAllergy
-    )
-    if (knownAllergy) {
-      setAllergies(knownAllergy.key)
-      setAllergyOther('')
-    } else if (savedAllergy === 'NKDA') {
-      setAllergies('NKDA')
-      setAllergyOther('')
-    } else {
-      setAllergies('Other')
-      setAllergyOther(savedAllergy)
-    }
-    setDispenseAsWritten(
-      activeRx.dispense_as_written === undefined || activeRx.dispense_as_written === null
-        ? true
-        : Boolean(activeRx.dispense_as_written)
-    )
-    setItems(
-      activeRx.items?.length
-        ? activeRx.items.map(mapItemFromApi)
-        : [emptyItem()]
-    )
+    const next = formStateFromRx(activeRx)
+    setDiagnosis(next.diagnosis)
+    setSymptoms(next.symptoms)
+    setMedicalHistory(next.medicalHistory)
+    setInvestigations(next.investigations)
+    setAdvice(next.advice)
+    setFollowUp(next.followUp)
+    setNotes(next.notes)
+    setAllergies(next.allergies)
+    setAllergyOther(next.allergyOther)
+    setDispenseAsWritten(next.dispenseAsWritten)
+    setItems(next.items)
   }, [activeRx])
+
+  const baselineSnapshot = useMemo(() => snapshotOf(formStateFromRx(activeRx)), [activeRx])
+  const isDirty =
+    snapshotOf({
+      diagnosis, symptoms, medicalHistory, investigations, advice, followUp,
+      notes, allergies, allergyOther, dispenseAsWritten, items,
+    }) !== baselineSnapshot
+  useUnsavedChangesGuard(isDirty)
 
   if (!canPrescribeHere) {
     return (
@@ -916,7 +929,7 @@ export default function PrescriptionPanel({
         </div>
       </section>
 
-      <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-3 @md:flex-row @md:justify-end">
+      <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-3 @md:flex-row @md:justify-end max-md:sticky max-md:bottom-0 max-md:z-20 max-md:-mx-3 max-md:bg-white max-md:px-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <Button
           variant="flat"
           className="min-h-11"

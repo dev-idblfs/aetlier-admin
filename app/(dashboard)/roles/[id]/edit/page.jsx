@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Save } from '@/lib/icons';
@@ -49,6 +50,7 @@ export default function EditRolePage() {
             permissions: [],
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     useEffect(() => {
         if (role) {

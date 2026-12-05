@@ -13,6 +13,8 @@ import Cookies from 'js-cookie';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import RoutePermissionGuard from '@/components/RoutePermissionGuard';
+import MobileActionBar from '@/components/ui/MobileActionBar';
+import { NavigationGuardProvider } from './NavigationGuard';
 import { fetchUserProfile, setLoading } from '@/redux/slices/authSlice';
 import { useGetNavigationPermissionPresetsQuery, api } from '@/redux/services/api';
 import { canAccessAdminPortal } from '@/utils/permissions';
@@ -31,6 +33,8 @@ export const SidebarContext = createContext({
     setBreadcrumbs: () => { },
     headerActions: null,
     setHeaderActions: () => { },
+    mobileActions: null,
+    setMobileActions: () => { },
 });
 
 export const useSidebar = () => useContext(SidebarContext);
@@ -54,9 +58,21 @@ export default function AdminLayout({ children }) {
 
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const [isCollapsed, setIsCollapsed] = useState(false);
+
+    // iPad landscape / small laptops (1024–1279px): start with the 80px icon rail so
+    // tables get ~200px more width. Users can still expand it; crossing the
+    // breakpoint (e.g. rotating the iPad) re-applies the default.
+    useEffect(() => {
+        const media = window.matchMedia('(min-width: 1024px) and (max-width: 1279px)');
+        const apply = () => setIsCollapsed(media.matches);
+        apply();
+        media.addEventListener('change', apply);
+        return () => media.removeEventListener('change', apply);
+    }, []);
     const [pageTitle, setPageTitle] = useState('');
     const [breadcrumbs, setBreadcrumbs] = useState([]);
     const [headerActions, setHeaderActions] = useState(null);
+    const [mobileActions, setMobileActions] = useState(null);
 
     // Fetch user profile on mount only when a token exists
     useEffect(() => {
@@ -120,7 +136,8 @@ export default function AdminLayout({ children }) {
     }
 
     return (
-        <SidebarContext.Provider value={{ isMobileOpen, setIsMobileOpen, isCollapsed, setIsCollapsed, pageTitle, setPageTitle, breadcrumbs, setBreadcrumbs, headerActions, setHeaderActions }}>
+        <SidebarContext.Provider value={{ isMobileOpen, setIsMobileOpen, isCollapsed, setIsCollapsed, pageTitle, setPageTitle, breadcrumbs, setBreadcrumbs, headerActions, setHeaderActions, mobileActions, setMobileActions }}>
+            <NavigationGuardProvider>
             <div className="min-h-screen bg-gray-50">
                 <Sidebar />
 
@@ -130,11 +147,13 @@ export default function AdminLayout({ children }) {
                     ${isCollapsed ? 'lg:ml-[80px]' : 'lg:ml-[280px]'}
                 `}>
                     <Header />
-                    <main className="flex-1 px-3 py-3 md:px-4 md:py-4">
+                    <main className={`flex-1 px-3 py-3 md:px-4 md:py-4 ${mobileActions?.length ? 'max-md:pb-[calc(5rem+env(safe-area-inset-bottom))]' : ''}`}>
                         <RoutePermissionGuard>{children}</RoutePermissionGuard>
                     </main>
+                    <MobileActionBar actions={mobileActions || []} />
                 </div>
             </div>
+            </NavigationGuardProvider>
         </SidebarContext.Provider>
     );
 }

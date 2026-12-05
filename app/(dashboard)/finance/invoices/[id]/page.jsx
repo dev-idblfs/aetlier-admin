@@ -20,12 +20,13 @@ import {
     DollarSign,
     AlertCircle,
     Eye,
+    CheckCircle,
 } from '@/lib/icons';
-import { Button, Spinner, useDisclosure } from '@/lib/heroui';
+import { Button, Spinner, useDisclosure, Select, SelectItem } from '@/lib/heroui';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
-import { ConfirmModal, InvoiceSection, InvoiceAlert } from '@/components/ui';
+import { ConfirmModal, FormModal, InvoiceSection, InvoiceAlert } from '@/components/ui';
 import {
     InvoiceLayout,
     LineItemsTable,
@@ -39,12 +40,20 @@ import {
     useGetInvoiceQuery,
     useCancelInvoiceMutation,
     useSendInvoiceMutation,
+    useMarkInvoiceSentMutation,
     useLazyGetInvoicePdfUrlQuery,
     useRecordInvoicePaymentMutation,
 } from '@/redux/services/api';
 import { formatDate } from '@/utils/dateFormatters';
 import { resolveInvoiceBalance } from '@/utils/invoice/calculations';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+
+const ISSUE_CHANNELS = [
+    { key: 'in_person', label: 'Handed over in person' },
+    { key: 'print', label: 'Printed' },
+    { key: 'whatsapp', label: 'Shared on WhatsApp' },
+    { key: 'other', label: 'Other' },
+];
 
 export default function InvoiceDetailPage({ params }) {
     const unwrappedParams = use(params);
@@ -58,6 +67,9 @@ export default function InvoiceDetailPage({ params }) {
 
     const [cancelInvoice, { isLoading: isCancelling }] = useCancelInvoiceMutation();
     const [sendInvoice, { isLoading: isSending }] = useSendInvoiceMutation();
+    const [markInvoiceSent, { isLoading: isMarkingSent }] = useMarkInvoiceSentMutation();
+    const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
+    const [issueChannel, setIssueChannel] = useState('in_person');
     const [getPdfUrl, { isLoading: isDownloading }] = useLazyGetInvoicePdfUrlQuery();
     const [recordPayment, { isLoading: isRecordingPayment }] =
         useRecordInvoicePaymentMutation();
@@ -126,6 +138,17 @@ export default function InvoiceDetailPage({ params }) {
         invoice.status
     );
     const emailFailed = invoice.email_delivery_status === 'failed';
+    const showMarkIssued = canSend && invoice.status === 'DRAFT';
+
+    const handleMarkIssued = async () => {
+        try {
+            await markInvoiceSent({ id: invoice.id, sent_via: issueChannel }).unwrap();
+            toast.success('Invoice marked as issued');
+            setIsIssueModalOpen(false);
+        } catch (err) {
+            toast.error(err?.data?.detail || 'Failed to mark invoice as issued');
+        }
+    };
 
     const lineItems =
         invoice.line_items?.map((item, index) => ({
@@ -217,7 +240,6 @@ export default function InvoiceDetailPage({ params }) {
     if (showEdit) {
         actions.push({
             label: 'Edit',
-            color: 'primary',
             variant: 'flat',
             icon: <Edit className="w-4 h-4" />,
             onClick: () => router.push(`/finance/invoices/${invoice.id}/edit`),
@@ -246,11 +268,19 @@ export default function InvoiceDetailPage({ params }) {
             loading: isSending,
         });
     }
+    if (showMarkIssued) {
+        actions.push({
+            label: 'Mark as issued',
+            variant: 'flat',
+            icon: <CheckCircle className="w-4 h-4" />,
+            onClick: () => setIsIssueModalOpen(true),
+            loading: isMarkingSent,
+        });
+    }
     if (showRecordPayment) {
         actions.push({
             label: 'Record Payment',
             color: 'primary',
-            variant: 'flat',
             icon: <DollarSign className="w-4 h-4" />,
             onClick: onPaymentModalOpen,
         });
@@ -346,6 +376,30 @@ export default function InvoiceDetailPage({ params }) {
                 isLoading={isRecordingPayment}
             />
 
+            <FormModal
+                isOpen={isIssueModalOpen}
+                onOpenChange={setIsIssueModalOpen}
+                onSubmit={handleMarkIssued}
+                title="Mark invoice as issued"
+                submitLabel="Mark as issued"
+                isLoading={isMarkingSent}
+                size="sm"
+            >
+                <div className="space-y-3">
+                    <p className="text-sm text-gray-600">
+                        Use this when the invoice was handed over without the email action. It moves from Draft to Sent.
+                    </p>
+                    <Select
+                        label="How was it delivered?"
+                        selectedKeys={[issueChannel]}
+                        onSelectionChange={(keys) => setIssueChannel(Array.from(keys)[0] || 'in_person')}
+                    >
+                        {ISSUE_CHANNELS.map((option) => (
+                            <SelectItem key={option.key} textValue={option.label}>{option.label}</SelectItem>
+                        ))}
+                    </Select>
+                </div>
+            </FormModal>
             <ConfirmModal
                 isOpen={isCancelModalOpen}
                 onClose={onCancelModalClose}

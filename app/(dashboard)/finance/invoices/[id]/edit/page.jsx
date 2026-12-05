@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { use, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Save, AlertCircle } from '@/lib/icons';
 import { Button, Spinner } from '@/lib/heroui';
@@ -95,6 +96,7 @@ export default function EditInvoicePage({ params }) {
             line_items: [{ id: 1, service_id: null, description: '', quantity: 1, unit_price: 0, tax_rate: 18 }],
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const { control, watch, setValue, handleSubmit, reset, setError, clearErrors } = methods;
 

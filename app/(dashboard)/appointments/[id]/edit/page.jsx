@@ -17,6 +17,7 @@ import {
     StatusBadge,
 } from '@/components/ui';
 import PrescriptionPanel from '@/components/prescription/PrescriptionPanel';
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import AccessDenied from '@/components/AccessDenied';
 import {
     hasAnyPermission,
@@ -49,6 +50,20 @@ const toTimeInputValue = (value) => {
     return String(value).slice(0, 5);
 };
 
+const EMPTY_FORM = {
+    status: 'pending',
+    special_notes: '',
+    appointment_date: '',
+    appointment_time: '',
+};
+
+const formFromAppointment = (appointment) => ({
+    status: appointment.status || 'pending',
+    special_notes: appointment.special_notes || appointment.doctor_notes || '',
+    appointment_date: toDateInputValue(appointment.appointment_date || appointment.preferred_date),
+    appointment_time: toTimeInputValue(appointment.appointment_time || appointment.preferred_time),
+});
+
 export default function EditAppointmentPage() {
     const router = useRouter();
     const params = useParams();
@@ -80,27 +95,15 @@ export default function EditAppointmentPage() {
     });
     const [updateAppointment, { isLoading: isUpdating, isError: isUpdateError, error: updateError }] = useUpdateAppointmentMutation();
 
-    const [formData, setFormData] = useState({
-        status: 'pending',
-        special_notes: '',
-        appointment_date: '',
-        appointment_time: '',
-    });
+    // Form = saved appointment + the fields the user changed. Refetches (e.g. the
+    // prescription panel completing the visit) update untouched fields only.
+    const [edits, setEdits] = useState({});
+    const savedForm = appointment ? formFromAppointment(appointment) : EMPTY_FORM;
+    const formData = { ...savedForm, ...edits };
 
-    useEffect(() => {
-        if (appointment) {
-            setFormData({
-                status: appointment.status || 'pending',
-                special_notes: appointment.special_notes || appointment.doctor_notes || '',
-                appointment_date: toDateInputValue(
-                    appointment.appointment_date || appointment.preferred_date
-                ),
-                appointment_time: toTimeInputValue(
-                    appointment.appointment_time || appointment.preferred_time
-                ),
-            });
-        }
-    }, [appointment]);
+    useUnsavedChangesGuard(
+        Object.entries(edits).some(([field, value]) => savedForm[field] !== value)
+    );
 
     useEffect(() => {
         if (!prescribeMode) return;
@@ -109,7 +112,7 @@ export default function EditAppointmentPage() {
     }, [prescribeMode, appointment]);
 
     const handleChange = (field, value) => {
-        setFormData((prev) => ({ ...prev, [field]: value }));
+        setEdits((prev) => ({ ...prev, [field]: value }));
     };
 
     const handleSubmit = async (e) => {

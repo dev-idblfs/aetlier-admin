@@ -24,6 +24,7 @@ export { default as FormPageLayout } from "./FormPageLayout";
 export { default as ListPageLayout } from "./ListPageLayout";
 export { default as FormSectionCard } from "./FormSectionCard";
 export { default as FormCompactCard } from "./FormCompactCard";
+export { default as MobileActionBar } from "./MobileActionBar";
 export { default as FormActions } from "./FormActions";
 export { default as StatsCard } from "./StatsCard";
 export { default as SearchInput } from "./SearchInput";

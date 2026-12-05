@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 // Force dynamic rendering - no SSR/static optimization needed for admin
 export const dynamic = 'force-dynamic';
 
@@ -61,6 +62,7 @@ export default function NewExpensePage() {
             is_recurring: false,
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const [receiptFile, setReceiptFile] = useState(null);
     const [receiptPreview, setReceiptPreview] = useState(null);

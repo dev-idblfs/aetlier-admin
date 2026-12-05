@@ -4,6 +4,7 @@
 
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useState, useEffect, useRef } from 'react';
 import {
     Settings as SettingsIcon,
@@ -100,6 +101,7 @@ export default function SettingsPage() {
             paymentUrl: '',
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const { reset, handleSubmit } = methods;
 
@@ -195,6 +197,7 @@ export default function SettingsPage() {
 
             await Promise.all(promises);
             await Promise.all([refetchInvoice(), refetchPreferences()]);
+            reset(methods.getValues()); // saved values become the new baseline (clears unsaved-changes guard)
             toast.success('Settings saved successfully');
         } catch (error) {
             console.error('Failed to save settings:', error);

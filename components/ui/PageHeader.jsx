@@ -24,9 +24,10 @@ export default function PageHeader({
     breadcrumbs = [],
     actions,
     actionsKey,
+    mobileActions,
     className = '',
 }) {
-    const { setPageTitle, setBreadcrumbs, setHeaderActions } = useSidebar();
+    const { setPageTitle, setBreadcrumbs, setHeaderActions, setMobileActions } = useSidebar();
 
     const crumbsKey = breadcrumbs.map(c => `${c.label}:${c.href || ''}`).join('|');
 
@@ -49,18 +50,23 @@ export default function PageHeader({
         setBreadcrumbs(breadcrumbs);
         if (syncActionsToHeader) {
             setHeaderActions(syncedActions);
+            setMobileActions(mobileActions?.length ? mobileActions : null);
         }
         return () => {
             setPageTitle('');
             setBreadcrumbs([]);
             setHeaderActions(null);
+            setMobileActions(null);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [title, crumbsKey, syncActionsToHeader, syncedActionsKey]);
 
     const shouldShowDescription = showDescription ?? Boolean(description);
     const showDesktopBodyActions = syncedActions && !syncActionsToHeader;
-    const showMobileSyncedActions = syncedActions && syncActionsToHeader;
+    // Phones: a registered bottom bar replaces the in-page block; a lone Cancel link is
+    // dropped (the header has a back button and forms keep Cancel in their footer).
+    const showMobileSyncedActions =
+        syncedActions && syncActionsToHeader && !mobileActions?.length && Boolean(actions);
 
     const hasBodyContent = shouldShowDescription || showDesktopBodyActions || showMobileSyncedActions;
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 export const dynamic = 'force-dynamic';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -140,6 +141,7 @@ export default function NewAppointmentPage() {
     defaultValues: emptyDefaults,
     mode: 'onTouched',
   });
+  useUnsavedChangesGuard(methods.formState.isDirty);
 
   const {
     watch,

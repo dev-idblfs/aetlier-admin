@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Save } from '@/lib/icons';
@@ -31,6 +32,7 @@ export default function NewUserPage() {
             is_active: true,
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const { formState: { isSubmitting } } = methods;
 

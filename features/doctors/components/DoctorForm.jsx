@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useRef, useState } from 'react';
 import { Save } from '@/lib/icons';
 import { Button, SelectItem } from '@/lib/heroui';
@@ -55,6 +56,7 @@ export default function DoctorForm({
             ...defaultValues,
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const { formState: { isSubmitting } } = methods;
     const wantsOnline = useWatch({ control: methods.control, name: 'accepts_online_consultation' });

@@ -4,6 +4,8 @@
  */
 
 'use client';
+
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 // Force dynamic rendering - no SSR/static optimization needed for admin
 export const dynamic = 'force-dynamic';
 import { use, useState, useEffect, useRef } from 'react';
@@ -71,6 +73,7 @@ export default function EditExpensePage({ params }) {
             is_recurring: false,
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const { reset } = methods;
 

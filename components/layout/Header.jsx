@@ -5,6 +5,7 @@
 'use client';
 
 import { useSelector, useDispatch } from 'react-redux';
+import { useNavigationGuard } from './NavigationGuard';
 import { User, LogOut, ChevronRight, ArrowLeft, Menu, Settings } from '@/lib/icons';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
@@ -42,16 +43,16 @@ export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
   const { pageTitle, breadcrumbs, headerActions, isMobileOpen, setIsMobileOpen } = useSidebar();
+  const { guardNavigation } = useNavigationGuard();
   const isRoot = pathname === '/';
   const backHref = getBackHref(breadcrumbs);
   const displayTitle = getDisplayTitle(pageTitle, breadcrumbs);
 
   const handleBack = () => {
-    if (backHref) {
-      router.push(backHref);
-      return;
-    }
-    router.back();
+    guardNavigation(() => {
+      if (backHref) router.push(backHref);
+      else router.back();
+    });
   };
 
   const handleLogout = () => {

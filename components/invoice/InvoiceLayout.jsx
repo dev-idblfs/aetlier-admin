@@ -4,7 +4,7 @@
  */
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/lib/heroui';
 import { Download, Printer, Mail, Eye } from '@/lib/icons';
 import PageHeader from '@/components/ui/PageHeader';
@@ -50,15 +50,14 @@ export default function InvoiceLayout({
         .map((action, index) => `${index}:${action.label}:${action.loading}:${action.disabled}`)
         .join('|');
 
-    const headerActions = useMemo(() => {
-        if (!actions.length) return null;
-        return (
+    // PageHeader re-syncs only when actionsKey changes; handlers resolve via actionsRef.
+    const headerActions = !actions.length ? null : (
             <div className="flex flex-wrap items-center gap-2">
                 {actions.map((action, index) => (
                     <Button
                         key={index}
                         color={action.color || 'default'}
-                        variant={action.variant || 'flat'}
+                        variant={action.variant || (action.color === 'primary' ? 'solid' : 'flat')}
                         startContent={action.icon}
                         onPress={() => {
                             const latest = actionsRef.current[index];
@@ -73,8 +72,17 @@ export default function InvoiceLayout({
                     </Button>
                 ))}
             </div>
-        );
-    }, [actionsKey]);
+    );
+
+    // Same actions for the phone bottom bar; handlers resolve through the ref.
+    const mobileActions = actions.map((action, index) => ({
+        ...action,
+        onPress: () => {
+            const latest = actionsRef.current[index];
+            (latest?.onPress || latest?.onClick)?.();
+        },
+        onClick: undefined,
+    }));
 
     const resolvedBreadcrumbs = breadcrumbs.length > 0
         ? breadcrumbs
@@ -87,6 +95,7 @@ export default function InvoiceLayout({
                 breadcrumbs={resolvedBreadcrumbs}
                 actions={headerActions}
                 actionsKey={actionsKey}
+                mobileActions={mobileActions}
                 syncActionsToHeader={actions.length > 0}
             />
 

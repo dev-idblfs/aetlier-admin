@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useMemo, useState } from 'react';
 import { Save } from '@/lib/icons';
 import { Button, SelectItem } from '@/lib/heroui';
@@ -131,6 +132,7 @@ export default function ServiceForm({
         resolver: zodResolver(serviceSchema),
         defaultValues,
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const {
         control,

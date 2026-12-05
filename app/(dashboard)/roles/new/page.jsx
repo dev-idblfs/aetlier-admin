@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useRouter } from 'next/navigation';
 import { Save } from '@/lib/icons';
 import { Button, Checkbox, CheckboxGroup, Spinner } from '@/lib/heroui';
@@ -42,6 +43,7 @@ export default function NewRolePage() {
             permissions: [],
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const { handleSubmit, isSubmitting } = useFormSubmit(methods, {
         fallbackMessage: 'Failed to create role',

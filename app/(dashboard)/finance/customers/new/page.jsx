@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useRouter } from 'next/navigation';
 import { Save } from '@/lib/icons';
 import { Button, SelectItem } from '@/lib/heroui';
@@ -70,6 +71,7 @@ export default function NewCustomerPage() {
             payment_terms: 'due_on_receipt',
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const onSubmit = async (data) => {
         try {

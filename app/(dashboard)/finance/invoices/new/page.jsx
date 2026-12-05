@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 // Force dynamic rendering - no SSR/static optimization needed for admin
 export const dynamic = 'force-dynamic';
 
@@ -93,6 +94,7 @@ export default function NewInvoicePage() {
             }],
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const { control, watch, setValue, handleSubmit } = methods;
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Save } from '@/lib/icons';
@@ -41,6 +42,7 @@ export default function EditUserPage() {
             is_verified: false,
         },
     });
+    useUnsavedChangesGuard(methods.formState.isDirty);
 
     const { reset, formState: { isSubmitting } } = methods;
 

@@ -135,6 +135,7 @@ export default function AppointmentsPage() {
     const [updateAppointment, { isLoading: isUpdating }] = useUpdateAppointmentMutation();
     const [deleteAppointment, { isLoading: isDeleting }] = useDeleteAppointmentMutation();
     const [completeAppointment, { isLoading: isCompleting }] = useCompleteAppointmentMutation();
+    const [appointmentToComplete, setAppointmentToComplete] = useState(null);
 
     const services = servicesData?.services || servicesData || [];
     const doctors = doctorsData?.doctors || doctorsData || [];
@@ -237,9 +238,15 @@ export default function AppointmentsPage() {
             router.push(`/finance/invoices/${appointment.invoice_id}`);
             return;
         }
-        if (!window.confirm('Complete this appointment and create a draft invoice?')) return;
+        setAppointmentToComplete(appointment);
+    };
+
+    const handleCompleteConfirm = async () => {
+        const appointment = appointmentToComplete;
+        if (!appointment) return;
         try {
             const result = await completeAppointment({ id: appointment.id }).unwrap();
+            setAppointmentToComplete(null);
             toast.success('Appointment completed and draft invoice created');
             if (result?.invoice?.id) {
                 router.push(`/finance/invoices/${result.invoice.id}`);
@@ -903,6 +910,17 @@ export default function AppointmentsPage() {
                     />
                 </div>
             </FormModal>
+
+            <ConfirmModal
+                isOpen={Boolean(appointmentToComplete)}
+                onOpenChange={(open) => !open && setAppointmentToComplete(null)}
+                onConfirm={handleCompleteConfirm}
+                title="Complete appointment?"
+                message="The appointment will be marked completed and a draft invoice will be created for it."
+                confirmLabel="Complete and invoice"
+                type="success"
+                isLoading={isCompleting}
+            />
 
             <ConfirmModal
                 isOpen={isBulkOpen}

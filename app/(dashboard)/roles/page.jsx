@@ -197,17 +197,6 @@ function RolesTab() {
         }
     };
 
-    const handleDelete = async (role) => {
-        if (!confirm(`Are you sure you want to delete the "${role.name}" role?`)) return;
-
-        try {
-            await deleteRole(role.id).unwrap();
-            toast.success('Role deleted successfully');
-        } catch (err) {
-            toast.error(err.data?.detail || 'Failed to delete role');
-        }
-    };
-
     const handleDeleteClick = (role) => {
         setRoleToDelete(role);
         onDeleteOpen();

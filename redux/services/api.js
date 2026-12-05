@@ -1183,6 +1183,19 @@ export const api = createApi({
       ],
     }),
 
+    // POST /invoices/:id/mark-sent - Issue a draft handed over outside email (DRAFT -> SENT)
+    markInvoiceSent: builder.mutation({
+      query: ({ id, sent_via }) => ({
+        url: `/invoices/${id}/mark-sent`,
+        method: "POST",
+        body: { sent_via },
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        { type: "Invoice", id },
+        "Invoice",
+      ],
+    }),
+
     // POST /invoices/create-from-appointment - Create invoice from appointment
     createInvoiceFromAppointment: builder.mutation({
       query: (appointmentId) => ({
@@ -1775,6 +1788,7 @@ export const {
   useRecordInvoicePaymentMutation,
   useGetInvoicePdfUrlQuery,
   useLazyGetInvoicePdfUrlQuery,
+  useMarkInvoiceSentMutation,
   useSendInvoiceMutation,
   useCreateInvoiceFromAppointmentMutation,
   // Expenses
