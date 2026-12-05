@@ -141,7 +141,7 @@ export default function NewCustomerPage() {
                         <FormRow columns={2}>
                             <FormInput name="first_name" label="First Name" placeholder="Enter first name" isRequired />
                             <FormInput name="last_name" label="Last Name" placeholder="Enter last name" />
-                            <FormInput name="email" label="Email" type="email" placeholder="customer@example.com" />
+                            <FormInput name="email" label="Email" type="email" placeholder="customer@example.com" description="Email, phone, or both — at least one is required." />
                             <FormInput name="phone" label="Phone" type="tel" placeholder="+91 9876543210" />
                         </FormRow>
                     </FormSectionCard>

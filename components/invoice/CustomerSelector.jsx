@@ -191,9 +191,6 @@ export default function CustomerSelector({
     const handleCreateCustomer = async () => {
         const parsed = invoiceCustomerQuickSchema.safeParse(newCustomer);
         const errors = {};
-        if (patientMode && !newCustomer.email.trim()) {
-            errors.email = 'Email is required for a patient account';
-        }
         if (!parsed.success) {
             parsed.error.issues.forEach((issue) => {
                 const key = issue.path[0];
@@ -479,13 +476,13 @@ export default function CustomerSelector({
                             <Input
                                 type="email"
                                 label="Email"
-                                isRequired={patientMode}
                                 placeholder="customer@example.com"
+                                description="Email, phone, or both — at least one is required."
                                 value={newCustomer.email}
                                 onChange={(e) => {
                                     setNewCustomer({ ...newCustomer, email: e.target.value });
-                                    if (createFieldErrors.email) {
-                                        setCreateFieldErrors((prev) => ({ ...prev, email: undefined }));
+                                    if (createFieldErrors.email || createFieldErrors.phone) {
+                                        setCreateFieldErrors((prev) => ({ ...prev, email: undefined, phone: undefined }));
                                     }
                                 }}
                                 startContent={<Mail className="w-4 h-4" />}
@@ -501,8 +498,8 @@ export default function CustomerSelector({
                                 value={newCustomer.phone}
                                 onChange={(e) => {
                                     setNewCustomer({ ...newCustomer, phone: e.target.value });
-                                    if (createFieldErrors.phone) {
-                                        setCreateFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                                    if (createFieldErrors.phone || createFieldErrors.email) {
+                                        setCreateFieldErrors((prev) => ({ ...prev, phone: undefined, email: undefined }));
                                     }
                                 }}
                                 startContent={<Phone className="w-4 h-4" />}

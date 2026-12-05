@@ -197,6 +197,8 @@ export default function CustomersPage() {
         const parsed = customerListModalSchema.safeParse({
             display_name: formData.display_name,
             email: formData.email || '',
+            phone: formData.phone || '',
+            mobile: formData.mobile || '',
         });
         if (!parsed.success) {
             const errors = {};
@@ -509,13 +511,22 @@ export default function CustomersPage() {
                             }}
                             isInvalid={!!formErrors.email}
                             errorMessage={formErrors.email}
+                            description="Email, phone, or both — at least one is required."
                             startContent={<Mail className="w-4 h-4 text-gray-400" />}
                         />
                         <Input
                             label="Phone"
                             labelPlacement="outside"
+                            type="tel"
                             value={formData.phone}
-                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                            onChange={(e) => {
+                                setFormData({ ...formData, phone: e.target.value });
+                                if (formErrors.phone || formErrors.email) {
+                                    setFormErrors((prev) => ({ ...prev, phone: undefined, email: undefined }));
+                                }
+                            }}
+                            isInvalid={!!formErrors.phone}
+                            errorMessage={formErrors.phone}
                             startContent={<Phone className="w-4 h-4 text-gray-400" />}
                         />
                         <Input

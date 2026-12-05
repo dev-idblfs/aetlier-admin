@@ -236,7 +236,13 @@ export default function EditCustomerPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <FormInput name="first_name" label="First Name" placeholder="Enter first name" isRequired />
                             <FormInput name="last_name" label="Last Name" placeholder="Enter last name" />
-                            <FormInput name="email" label="Email" type="email" isDisabled description="Email cannot be changed" />
+                            <FormInput
+                                name="email"
+                                label="Email"
+                                type="email"
+                                isDisabled={Boolean(customer?.email)}
+                                description={customer?.email ? 'Email cannot be changed' : 'Email, phone, or both — at least one is required.'}
+                            />
                             <FormInput name="phone" label="Phone" type="tel" placeholder="+91 9876543210" />
                         </div>
                     </FormSectionCard>

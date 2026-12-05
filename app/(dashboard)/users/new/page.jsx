@@ -41,7 +41,7 @@ export default function NewUserPage() {
             const name = `${data.first_name} ${data.last_name}`.trim();
 
             await createUser({
-                email: data.email,
+                email: data.email || undefined,
                 name: name,
                 phone: data.phone,
                 age: data.age,
@@ -86,7 +86,7 @@ export default function NewUserPage() {
                         <FormRow columns={2}>
                             <FormInput name="first_name" label="First Name" placeholder="Enter first name" isRequired />
                             <FormInput name="last_name" label="Last Name" placeholder="Enter last name" isRequired />
-                            <FormInput name="email" label="Email" type="email" placeholder="user@example.com" isRequired />
+                            <FormInput name="email" label="Email" type="email" placeholder="user@example.com" description="Email, phone, or both — at least one is required." />
                             <FormInput name="phone" label="Phone" type="tel" placeholder="+91 9876543210" />
                             <FormInput name="age" label="Age (years)" type="number" min={0} max={120} step={1} />
                         </FormRow>
@@ -106,7 +106,7 @@ export default function NewUserPage() {
                             />
                         </FormRow>
                         <p className="mt-3 text-xs text-default-500">
-                            Creates a patient account with a verified email. To add a doctor, use{' '}
+                            Creates a patient account. The email or phone you enter counts as verified, so the user can sign in with either. To add a doctor, use{' '}
                             <Link href="/doctors/new" className="text-primary-600 underline underline-offset-2">
                                 Doctors → Add doctor
                             </Link>

@@ -97,7 +97,7 @@ const buildCreatePayload = (data) => {
     consultation_mode: data.consultation_mode || 'in_person',
     patient_first_name: first,
     patient_last_name: last,
-    patient_email: data.patient_email,
+    patient_email: data.patient_email || undefined,
     patient_phone: data.patient_phone || undefined,
     patient_gender: data.patient_gender || undefined,
     patient_age: data.patient_age,
@@ -231,10 +231,6 @@ export default function NewAppointmentPage() {
       return;
     }
     if (!data.patient_user_id) {
-      if (!data.patient_phone?.trim()) {
-        toast.error('Phone is required for new patients');
-        return;
-      }
       if (
         !data.patient_gender ||
         data.patient_age == null ||
@@ -343,7 +339,7 @@ export default function NewAppointmentPage() {
             </div>
             <FormRow columns={2}>
               <FormInput name="patient_name" label="Full name" isRequired />
-              <FormInput name="patient_email" label="Email" type="email" isRequired />
+              <FormInput name="patient_email" label="Email" type="email" description="Email, phone, or both — at least one is required." />
               <FormInput name="patient_phone" label="Phone" type="tel" />
               <FormSelect name="patient_gender" label="Gender" placeholder="Select">
                 <SelectItem key="female" value="female">Female</SelectItem>
