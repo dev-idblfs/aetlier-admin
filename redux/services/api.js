@@ -131,30 +131,6 @@ export const api = createApi({
     // AUTH ENDPOINTS
     // =========================================================================
 
-    // POST /auth/google - Google OAuth login
-    googleLogin: builder.mutation({
-      query: (credentials) => ({
-        url: "/auth/google",
-        method: "POST",
-        body: credentials,
-      }),
-    }),
-
-    // POST /auth/signin - Email/password login
-    login: builder.mutation({
-      query: (credentials) => ({
-        url: "/auth/signin",
-        method: "POST",
-        body: credentials,
-      }),
-    }),
-
-    // GET /auth/me - Get current user
-    getCurrentUser: builder.query({
-      query: () => "/auth/me",
-      providesTags: ["User"],
-    }),
-
     // =========================================================================
     // APPOINTMENT ENDPOINTS (RESTful)
     // =========================================================================
@@ -353,17 +329,6 @@ export const api = createApi({
       ],
     }),
 
-    generatePrescriptionPdf: builder.mutation({
-      query: ({ prescriptionId, appointmentId }) => ({
-        url: `/prescriptions/${prescriptionId}/generate-pdf`,
-        method: "POST",
-      }),
-      invalidatesTags: (result, error, { appointmentId }) => [
-        { type: "Prescription", id: appointmentId },
-        "Prescription",
-      ],
-    }),
-
     // =========================================================================
     // USER ENDPOINTS (Admin)
     // =========================================================================
@@ -429,12 +394,6 @@ export const api = createApi({
         method: "DELETE",
       }),
       invalidatesTags: ["User", "Customer", "Appointment", "Invoice", "Doctor"],
-    }),
-
-    // GET /admin/users/:id/permissions - Get user's permissions
-    getUserPermissions: builder.query({
-      query: (userId) => `/admin/users/${userId}/permissions`,
-      providesTags: (result, error, userId) => [{ type: "User", id: userId }],
     }),
 
     // POST /admin/users/:id/assign-role - Assign role to user
@@ -564,7 +523,6 @@ export const api = createApi({
         is_published,
         q,
         specialization,
-        active_only,
       } = {}) => {
         const params = new URLSearchParams();
         if (verification_status)
@@ -581,19 +539,9 @@ export const api = createApi({
         }
         if (q) params.append("q", q);
         if (specialization) params.append("specialization", specialization);
-        if (active_only !== undefined && active_only !== null) {
-          params.append("active_only", active_only ? "true" : "false");
-        }
         const qs = params.toString();
         return qs ? `/doctors?${qs}` : `/doctors`;
       },
-      providesTags: ["Doctor"],
-    }),
-
-    // GET /doctors/specialty/:specialization - Filter by specialization
-    getDoctorsBySpecialty: builder.query({
-      query: (specialization) =>
-        `/doctors/specialty/${encodeURIComponent(specialization)}`,
       providesTags: ["Doctor"],
     }),
 
@@ -706,41 +654,6 @@ export const api = createApi({
       keepUnusedDataFor: 300,
     }),
 
-    // GET /specializations/:id - Get single specialization
-    getSpecialization: builder.query({
-      query: (id) => `/specializations/${id}`,
-      providesTags: (result, error, id) => [{ type: "Specialization", id }],
-    }),
-
-    // POST /specializations - Create specialization
-    createSpecialization: builder.mutation({
-      query: (data) => ({
-        url: "/specializations",
-        method: "POST",
-        body: data,
-      }),
-      invalidatesTags: ["Specialization"],
-    }),
-
-    // PATCH /specializations/:id - Update specialization
-    updateSpecialization: builder.mutation({
-      query: ({ id, ...data }) => ({
-        url: `/specializations/${id}`,
-        method: "PATCH",
-        body: data,
-      }),
-      invalidatesTags: ["Specialization"],
-    }),
-
-    // DELETE /specializations/:id - Delete specialization
-    deleteSpecialization: builder.mutation({
-      query: (id) => ({
-        url: `/specializations/${id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: ["Specialization"],
-    }),
-
     // =========================================================================
     // VERIFICATION ENDPOINTS
     // =========================================================================
@@ -791,13 +704,6 @@ export const api = createApi({
       invalidatesTags: ["Verification", "Doctor"],
     }),
 
-    getVerificationAudit: builder.query({
-      query: (verificationId) => `/verification/${verificationId}/audit`,
-      providesTags: (result, error, id) => [
-        { type: "Verification", id: `audit-${id}` },
-      ],
-    }),
-
     getAuditLogs: builder.query({
       query: ({
         page = 1,
@@ -832,11 +738,6 @@ export const api = createApi({
       ],
     }),
 
-    getVerificationStatistics: builder.query({
-      query: () => "/verification/admin/statistics",
-      providesTags: ["Verification"],
-    }),
-
     getDocumentDownloadUrl: builder.query({
       query: (documentId) =>
         `/verification/documents/${documentId}/download-url`,
@@ -849,12 +750,6 @@ export const api = createApi({
     // GET /services - List all services
     getServices: builder.query({
       query: () => "/services",
-      providesTags: ["Service"],
-    }),
-
-    // GET /services/category/:category - Get services by category
-    getServicesByCategory: builder.query({
-      query: (category) => `/services/category/${encodeURIComponent(category)}`,
       providesTags: ["Service"],
     }),
 
@@ -918,12 +813,6 @@ export const api = createApi({
       query: ({ type, active_only = true }) =>
         `/categories?type=${type}&active_only=${active_only}`,
       providesTags: ["Category"],
-    }),
-
-    // GET /categories/:id - Get single category
-    getCategory: builder.query({
-      query: (id) => `/categories/${id}`,
-      providesTags: (result, error, id) => [{ type: "Category", id }],
     }),
 
     // POST /categories - Create category
@@ -1087,24 +976,6 @@ export const api = createApi({
       providesTags: (result, error, id) => [{ type: "Invoice", id }],
     }),
 
-    // POST /invoices/check-duplicates - Check for duplicate invoices
-    checkDuplicateInvoices: builder.mutation({
-      query: ({ user_id, grand_total, invoice_date, exclude_invoice_id }) => {
-        const params = new URLSearchParams({
-          user_id: user_id,
-          grand_total: grand_total.toString(),
-          invoice_date: invoice_date,
-        });
-        if (exclude_invoice_id) {
-          params.append("exclude_invoice_id", exclude_invoice_id);
-        }
-        return {
-          url: `/invoices/check-duplicates?${params.toString()}`,
-          method: "POST",
-        };
-      },
-    }),
-
     // POST /invoices - Create invoice
     createInvoice: builder.mutation({
       query: ({ force_create = false, ...data }) => ({
@@ -1214,44 +1085,6 @@ export const api = createApi({
       query: (includeInactive = false) =>
         `/expenses/categories?include_inactive=${includeInactive}`,
       providesTags: ["ExpenseCategory"],
-    }),
-
-    // POST /expenses/categories - Create category
-    createExpenseCategory: builder.mutation({
-      query: (data) => ({
-        url: "/expenses/categories",
-        method: "POST",
-        body: data,
-      }),
-      invalidatesTags: ["ExpenseCategory"],
-    }),
-
-    // PATCH /expenses/categories/:id - Update category
-    updateExpenseCategory: builder.mutation({
-      query: ({ id, ...data }) => ({
-        url: `/expenses/categories/${id}`,
-        method: "PATCH",
-        body: data,
-      }),
-      invalidatesTags: ["ExpenseCategory"],
-    }),
-
-    // DELETE /expenses/categories/:id - Delete category
-    deleteExpenseCategory: builder.mutation({
-      query: (id) => ({
-        url: `/expenses/categories/${id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: ["ExpenseCategory"],
-    }),
-
-    // POST /expenses/categories/seed - Seed default categories
-    seedExpenseCategories: builder.mutation({
-      query: () => ({
-        url: "/expenses/categories/seed",
-        method: "POST",
-      }),
-      invalidatesTags: ["ExpenseCategory"],
     }),
 
     // GET /expenses - List expenses
@@ -1695,22 +1528,11 @@ export const api = createApi({
       }),
       invalidatesTags: ["Appointment"],
     }),
-    bulkDeletePackages: builder.mutation({
-      query: (body) => ({
-        url: "/packages",
-        method: "DELETE",
-        body,
-      }),
-      invalidatesTags: ["Service"],
-    }),
   }),
 });
 
 export const {
   // Auth
-  useGoogleLoginMutation,
-  useLoginMutation,
-  useGetCurrentUserQuery,
   // Appointments
   useGetAppointmentsQuery,
   useGetAppointmentQuery,
@@ -1728,15 +1550,12 @@ export const {
   useCreatePrescriptionMutation,
   useUpdatePrescriptionMutation,
   useSendPrescriptionMutation,
-  useGeneratePrescriptionPdfMutation,
   // Users & Roles
   useGetUsersQuery,
   useGetUserQuery,
   useCreateUserMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,
-  useGetUserPermissionsQuery,
-  useLazyGetUserPermissionsQuery,
   useAssignUserRoleMutation,
   useRevokeUserRoleMutation,
   useGetUserPreferencesQuery,
@@ -1752,7 +1571,6 @@ export const {
   useRemovePermissionFromRoleMutation,
   // Doctors
   useGetDoctorsQuery,
-  useGetDoctorsBySpecialtyQuery,
   useGetDoctorQuery,
   useGetDoctorRxAssetsQuery,
   useCreateDoctorMutation,
@@ -1761,14 +1579,8 @@ export const {
   useDeleteDoctorMutation,
   // Specializations (Master Taxonomy)
   useGetSpecializationsQuery,
-  useGetSpecializationQuery,
-  useCreateSpecializationMutation,
-  useUpdateSpecializationMutation,
-  useDeleteSpecializationMutation,
-
   // Services
   useGetServicesQuery,
-  useGetServicesByCategoryQuery,
   useGetServiceQuery,
   useCreateServiceMutation,
   useUpdateServiceMutation,
@@ -1780,23 +1592,16 @@ export const {
   useUploadInvoiceLogoMutation,
   useGetInvoicesQuery,
   useGetInvoiceQuery,
-  useLazyGetInvoiceQuery,
-  useCheckDuplicateInvoicesMutation,
   useCreateInvoiceMutation,
   useUpdateInvoiceMutation,
   useCancelInvoiceMutation,
   useRecordInvoicePaymentMutation,
-  useGetInvoicePdfUrlQuery,
   useLazyGetInvoicePdfUrlQuery,
   useMarkInvoiceSentMutation,
   useSendInvoiceMutation,
   useCreateInvoiceFromAppointmentMutation,
   // Expenses
   useGetExpenseCategoriesQuery,
-  useCreateExpenseCategoryMutation,
-  useUpdateExpenseCategoryMutation,
-  useDeleteExpenseCategoryMutation,
-  useSeedExpenseCategoriesMutation,
   useGetExpensesQuery,
   useGetExpenseQuery,
   useCreateExpenseMutation,
@@ -1805,7 +1610,6 @@ export const {
   useUploadExpenseReceiptMutation,
   // Customers
   useGetCustomersQuery,
-  useSearchCustomersQuery,
   useLazySearchCustomersQuery,
   useGetCustomerQuery,
   useCreateCustomerMutation,
@@ -1841,7 +1645,6 @@ export const {
   useReorderMobilePromotionsMutation,
   // Categories
   useGetCategoriesQuery,
-  useGetCategoryQuery,
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
@@ -1853,11 +1656,8 @@ export const {
   useGetPendingVerificationsQuery,
   useGetAdminVerificationRecordQuery,
   useVerifyDocumentMutation,
-  useGetVerificationAuditQuery,
   useGetAuditLogsQuery,
   useGetEntityAuditLogsQuery,
-  useGetVerificationStatisticsQuery,
-  useGetDocumentDownloadUrlQuery,
   useLazyGetDocumentDownloadUrlQuery,
   // Leads
   useGetLeadsQuery,
@@ -1875,8 +1675,6 @@ export const {
   useBulkDeleteNavigationMutation,
   useBulkCancelInvoicesMutation,
   useBulkCancelAppointmentsMutation,
-  useBulkDeletePackagesMutation,
   useGetWhatsAppWorkspaceQuery,
-  useLazyGetWhatsAppWorkspaceQuery,
   useMutateWhatsAppWorkspaceMutation,
 } = api;

@@ -1,7 +1,7 @@
 /**
  * Pure mappers from API records to SearchableSelect options
  * ({ id, label, description, imageUrl, imageShape }), so every picker shows
- * doctors, services and people the same way.
+ * doctors and services the same way.
  */
 import { normalizeApiList } from "./normalizeApiList";
 
@@ -53,14 +53,4 @@ export function serviceOptions(data) {
   return normalizeApiList(data)
     .filter((service) => service?.id ?? service?.service_id)
     .map(serviceOption);
-}
-
-export function personOption(person) {
-  return {
-    id: String(person?.id),
-    label: person?.name || person?.display_name || person?.email || "Unnamed",
-    description: [person?.email, person?.phone].filter(Boolean).join(" · ") || undefined,
-    imageUrl: person?.picture || person?.photo_url || undefined,
-    imageShape: "circle",
-  };
 }
