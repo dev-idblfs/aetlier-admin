@@ -8,32 +8,24 @@
 // Force dynamic rendering - no SSR/static optimization needed for admin
 export const dynamic = 'force-dynamic';
 
-import { Suspense, useState, useMemo } from 'react';
+import { Suspense, useState } from 'react';
 import config from '@/config';
 import { downloadInvoicePdfDirect } from '@/utils/invoiceDownload';
 import { useDebounce } from '@/hooks/useDebounce';
 import {
-    FileText,
     Search,
-    MoreVertical,
     Eye,
     Edit,
     Trash2,
     Send,
     Download,
     Plus,
-    Filter,
-    Calendar,
-    DollarSign,
-    X,
 } from '@/lib/icons';
 import {
     Button,
     Select,
     SelectItem,
     useDisclosure,
-    Chip,
-    Input,
     Pagination,
 } from '@/lib/heroui';
 import { useRouter, useSearchParams } from 'next/navigation';

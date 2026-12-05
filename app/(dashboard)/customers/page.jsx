@@ -45,7 +45,6 @@ import {
     useDeleteCustomerMutation,
     useBulkDeleteCustomersMutation,
 } from '@/redux/services/api';
-import { formatDate } from '@/utils/dateFormatters';
 import { customerListModalSchema } from '@/lib/validation';
 import { useSelector } from 'react-redux';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';

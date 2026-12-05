@@ -15,7 +15,6 @@ import {
     DollarSign,
     FileText,
     Receipt,
-    PieChart,
     ArrowUpRight,
     ArrowDownRight,
 } from '@/lib/icons';
@@ -40,7 +39,7 @@ import {
     useGetProfitLossReportQuery,
     useGetTaxSummaryReportQuery,
 } from '@/redux/services/api';
-import { formatCurrency, formatDate } from '@/utils/dateFormatters';
+import { formatCurrency } from '@/utils/dateFormatters';
 import { useSelector } from 'react-redux';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { toast } from 'react-hot-toast';
