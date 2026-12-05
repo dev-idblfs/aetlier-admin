@@ -10,6 +10,7 @@ import { Button, SelectItem, Spinner, Chip } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { calculateAge } from '@/lib/age';
 import { appointmentSchema } from '@/lib/validation';
 import { Form } from '@/components/ui/Form';
 import {
@@ -50,7 +51,7 @@ const emptyDefaults = {
   patient_email: '',
   patient_phone: '',
   patient_gender: '',
-  patient_date_of_birth: '',
+  patient_age: '',
   patient_city: '',
   patient_state_id: '',
   patient_city_id: '',
@@ -70,12 +71,6 @@ const splitName = (fullName) => {
   const first = parts[0] || '';
   const last = parts.slice(1).join(' ') || first;
   return { first, last };
-};
-
-const formatDob = (value) => {
-  if (!value) return '';
-  if (typeof value === 'string') return value.slice(0, 10);
-  return String(value).slice(0, 10);
 };
 
 const toTimeInput = (value) => {
@@ -101,7 +96,7 @@ const buildCreatePayload = (data) => {
     patient_email: data.patient_email,
     patient_phone: data.patient_phone || undefined,
     patient_gender: data.patient_gender || undefined,
-    patient_date_of_birth: data.patient_date_of_birth || undefined,
+    patient_age: data.patient_age,
     patient_city: data.patient_city || undefined,
     patient_state_id: data.patient_state_id || undefined,
     patient_city_id: data.patient_city_id || undefined,
@@ -207,7 +202,7 @@ export default function NewAppointmentPage() {
     setValue('patient_email', row.email || '');
     setValue('patient_phone', row.phone || '');
     setValue('patient_gender', row.gender || '');
-    setValue('patient_date_of_birth', formatDob(row.date_of_birth));
+    setValue('patient_age', calculateAge(row.date_of_birth, row.age) ?? '');
     setValue('patient_city', row.city || '');
     setValue('patient_state_id', row.state_id || '');
     setValue('patient_city_id', row.city_id || '');
@@ -235,10 +230,10 @@ export default function NewAppointmentPage() {
       }
       if (
         !data.patient_gender ||
-        !data.patient_date_of_birth ||
+        data.patient_age == null ||
         !(data.patient_city?.trim() || data.patient_city_id)
       ) {
-        toast.error('Gender, date of birth, and city are required for new patients');
+        toast.error('Gender, age, and city are required for new patients');
         return;
       }
     }
@@ -351,7 +346,7 @@ export default function NewAppointmentPage() {
                   Prefer not to say
                 </SelectItem>
               </FormSelect>
-              <FormInput name="patient_date_of_birth" label="Date of birth" type="date" />
+              <FormInput name="patient_age" label="Age (years)" type="number" min={0} max={120} step={1} isReadOnly={Boolean(linkedPatient?.date_of_birth)} />
               <div className="sm:col-span-2">
                 <IndiaStateCityFields
                   stateIdField="patient_state_id"

@@ -44,7 +44,7 @@ export default function NewCustomerPage() {
             gstin: '',
             pan: '',
             gender: '',
-            date_of_birth: '',
+            age: '',
             address: '',
             city: '',
             state_id: '',
@@ -81,7 +81,7 @@ export default function NewCustomerPage() {
                 gstin: data.gstin || undefined,
                 pan: data.pan || undefined,
                 gender: data.gender || undefined,
-                date_of_birth: data.date_of_birth || undefined,
+                age: data.age,
                 address: data.address || undefined,
                 city: data.city || undefined,
                 state_id: data.state_id || undefined,
@@ -154,7 +154,7 @@ export default function NewCustomerPage() {
                                 <SelectItem key="other" value="other">Other</SelectItem>
                                 <SelectItem key="prefer_not_to_say" value="prefer_not_to_say">Prefer not to say</SelectItem>
                             </FormSelect>
-                            <FormInput name="date_of_birth" label="Date of Birth" type="date" />
+                            <FormInput name="age" label="Age (years)" type="number" min={0} max={120} step={1} />
                             <div className="sm:col-span-2">
                                 <IndiaStateCityFields
                                     stateIdField="state_id"

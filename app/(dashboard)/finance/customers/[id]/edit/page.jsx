@@ -7,6 +7,7 @@ import { Button, SelectItem, Spinner } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { calculateAge } from '@/lib/age';
 import { customerSchema } from '@/lib/validation';
 import {
     Form,
@@ -56,7 +57,7 @@ export default function EditCustomerPage() {
             gstin: '',
             pan: '',
             gender: '',
-            date_of_birth: '',
+            age: '',
             address: '',
             city: '',
             state_id: '',
@@ -95,7 +96,7 @@ export default function EditCustomerPage() {
                 gstin: customer.gstin || '',
                 pan: customer.pan || '',
                 gender: customer.gender || '',
-                date_of_birth: customer.date_of_birth ? String(customer.date_of_birth).slice(0, 10) : '',
+                age: calculateAge(customer.date_of_birth, customer.age) ?? '',
                 address: customer.address || '',
                 city: customer.city || '',
                 state_id: customer.state_id ? String(customer.state_id) : '',
@@ -135,7 +136,7 @@ export default function EditCustomerPage() {
                 gstin: data.gstin || undefined,
                 pan: data.pan || undefined,
                 gender: data.gender || null,
-                date_of_birth: data.date_of_birth || null,
+                age: data.age ?? null,
                 address: data.address || null,
                 city: data.city || null,
                 state_id: data.state_id || null,
@@ -248,7 +249,7 @@ export default function EditCustomerPage() {
                                 <SelectItem key="other" value="other">Other</SelectItem>
                                 <SelectItem key="prefer_not_to_say" value="prefer_not_to_say">Prefer not to say</SelectItem>
                             </FormSelect>
-                            <FormInput name="date_of_birth" label="Date of Birth" type="date" />
+                            <FormInput name="age" label="Age (years)" type="number" min={0} max={120} step={1} isReadOnly={Boolean(customer?.date_of_birth)} />
                             <div className="sm:col-span-2">
                                 <IndiaStateCityFields
                                     stateIdField="state_id"

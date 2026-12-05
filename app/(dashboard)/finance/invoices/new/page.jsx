@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { calculateAge } from '@/lib/age';
 import { invoiceSchema } from '@/lib/validation';
 import { Form } from '@/components/ui/Form';
 import {
@@ -71,6 +72,7 @@ export default function NewInvoicePage() {
             customer_phone: '',
             customer_address: '',
             customer_date_of_birth: '',
+            customer_age: '',
             customer_gender: '',
             customer_city: '',
             doctor_user_id: '',
@@ -167,6 +169,7 @@ export default function NewInvoicePage() {
                 customer.address || formatCustomerAddressForForm(customer.billing_address)
             );
             setValue('customer_date_of_birth', customer.date_of_birth ? String(customer.date_of_birth).slice(0, 10) : '');
+            setValue('customer_age', calculateAge(customer.date_of_birth, customer.age) ?? '');
             setValue('customer_gender', customer.gender || '');
             setValue('customer_city', customer.city || '');
         } else {
@@ -176,6 +179,7 @@ export default function NewInvoicePage() {
             setValue('customer_phone', '');
             setValue('customer_address', '');
             setValue('customer_date_of_birth', '');
+            setValue('customer_age', '');
             setValue('customer_gender', '');
             setValue('customer_city', '');
         }
@@ -190,7 +194,7 @@ export default function NewInvoicePage() {
                 customer_email: data.customer_email || undefined,
                 customer_phone: data.customer_phone || undefined,
                 customer_address: parseCustomerAddressForPayload(data.customer_address),
-                customer_date_of_birth: data.customer_date_of_birth || undefined,
+                customer_age: data.customer_age,
                 customer_gender: data.customer_gender || undefined,
                 customer_city: data.customer_city || undefined,
                 doctor_user_id: data.doctor_user_id || undefined,

@@ -65,7 +65,7 @@ export default function CustomerSelector({
         email: '',
         phone: '',
         gender: '',
-        date_of_birth: '',
+        age: '',
         city: '',
         address: '',
         billing_address_line1: '',
@@ -215,7 +215,7 @@ export default function CustomerSelector({
             if (data.email?.trim()) customerData.email = data.email.trim();
             if (data.phone?.trim()) customerData.phone = data.phone.trim();
             if (data.gender) customerData.gender = data.gender;
-            if (data.date_of_birth) customerData.date_of_birth = data.date_of_birth;
+            if (data.age != null) customerData.age = data.age;
             if (data.city?.trim()) {
                 customerData.city = data.city.trim();
             } else if (data.billing_city?.trim()) {
@@ -261,7 +261,7 @@ export default function CustomerSelector({
                 email: '',
                 phone: '',
                 gender: '',
-                date_of_birth: '',
+                age: '',
                 city: '',
                 address: '',
                 billing_address_line1: '',
@@ -532,11 +532,14 @@ export default function CustomerSelector({
                                     </SelectItem>
                                 </Select>
                                 <Input
-                                    type="date"
-                                    label="Date of birth"
-                                    value={newCustomer.date_of_birth}
+                                    type="number"
+                                    label="Age (years)"
+                                    min={0}
+                                    max={120}
+                                    step={1}
+                                    value={newCustomer.age}
                                     onChange={(e) =>
-                                        setNewCustomer({ ...newCustomer, date_of_birth: e.target.value })
+                                        setNewCustomer({ ...newCustomer, age: e.target.value })
                                     }
                                 />
                             </div>

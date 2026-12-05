@@ -81,6 +81,7 @@ export default function CustomersPage() {
         email: '',
         phone: '',
         mobile: '',
+        age: '',
         gst_number: '',
         pan_number: '',
         billing_address: '',
@@ -138,6 +139,7 @@ export default function CustomersPage() {
             email: '',
             phone: '',
             mobile: '',
+        age: '',
             gst_number: '',
             pan_number: '',
             billing_address: '',
@@ -170,6 +172,7 @@ export default function CustomersPage() {
             email: customer.email || '',
             phone: customer.phone || '',
             mobile: customer.mobile || '',
+            age: customer.age ?? '',
             gst_number: customer.gst_number || '',
             pan_number: customer.pan_number || '',
             billing_address: customer.billing_address || '',
@@ -221,6 +224,7 @@ export default function CustomersPage() {
                 email: sanitize(formData.email),
                 phone: sanitize(formData.phone),
                 mobile: sanitize(formData.mobile),
+                age: formData.age === '' ? null : Number(formData.age),
                 billing_address_line1: sanitize(formData.billing_address), // Map textarea to line1
                 shipping_address_line1: sanitize(formData.shipping_address), // Map textarea to line1
                 // Map frontend names to backend names
@@ -507,6 +511,15 @@ export default function CustomersPage() {
                             value={formData.phone}
                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                             startContent={<Phone className="w-4 h-4 text-gray-400" />}
+                        />
+                        <Input
+                            label="Age (years)"
+                            type="number"
+                            min={0}
+                            max={120}
+                            step={1}
+                            value={formData.age}
+                            onChange={(e) => setFormData({ ...formData, age: e.target.value })}
                         />
                     </div>
 

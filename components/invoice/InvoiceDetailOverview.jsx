@@ -38,6 +38,9 @@ export default function InvoiceDetailOverview({ invoice, isOverdue = false }) {
           <EntityLink href={customerHref} className="font-semibold truncate block">
             {invoice.customer_name || 'N/A'}
           </EntityLink>
+          {invoice.customer_age != null && (
+            <p className="text-xs text-gray-600">Age {invoice.customer_age} years</p>
+          )}
           {(invoice.customer_email || invoice.customer_phone) && (
             <p className="text-xs text-gray-600 truncate">
               {[invoice.customer_email, invoice.customer_phone].filter(Boolean).join(' · ')}

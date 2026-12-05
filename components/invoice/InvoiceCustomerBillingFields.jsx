@@ -45,9 +45,12 @@ export default function InvoiceCustomerBillingFields({
                 />
             </div>
             <FormInput
-                name="customer_date_of_birth"
-                label="Date of birth"
-                type="date"
+                name="customer_age"
+                label="Age (years)"
+                type="number"
+                min={0}
+                max={120}
+                step={1}
                 size="sm"
                 isDisabled={fieldsDisabled}
             />

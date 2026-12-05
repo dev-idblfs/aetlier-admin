@@ -30,6 +30,7 @@ export default function NewUserPage() {
             first_name: '',
             last_name: '',
             phone: '',
+            age: '',
             user_type: 'PATIENT',
             is_active: true,
             is_verified: false,
@@ -46,6 +47,7 @@ export default function NewUserPage() {
                 email: data.email,
                 name: name,
                 phone: data.phone,
+                age: data.age,
                 password: data.password,
                 is_active: data.is_active,
                 user_type: data.user_type,
@@ -89,6 +91,7 @@ export default function NewUserPage() {
                             <FormInput name="last_name" label="Last Name" placeholder="Enter last name" isRequired />
                             <FormInput name="email" label="Email" type="email" placeholder="user@example.com" isRequired />
                             <FormInput name="phone" label="Phone" type="tel" placeholder="+91 9876543210" />
+                            <FormInput name="age" label="Age (years)" type="number" min={0} max={120} step={1} />
                         </FormRow>
                     </FormSectionCard>
 

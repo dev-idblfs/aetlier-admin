@@ -88,6 +88,9 @@ export default function AppointmentDetailBody({ appointment }) {
           {phone ? (
             <DetailRow icon={<Phone className="h-4 w-4" />} label="Phone" value={phone} />
           ) : null}
+          {appointment.patient_info?.age != null && (
+            <DetailRow label="Age" value={`${appointment.patient_info.age} years`} />
+          )}
           {appointment.booked_for_other ? (
             <p className="text-xs text-gray-500">Booked for someone else</p>
           ) : null}

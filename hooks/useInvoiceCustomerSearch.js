@@ -71,6 +71,7 @@ export function mapCustomerSearchRow(row) {
     billing_address: row.billing_address ?? null,
     gender: row.gender ?? "",
     date_of_birth: row.date_of_birth ?? "",
+    age: row.age ?? null,
     city: row.city ?? "",
     address: row.address ?? "",
     state_id: row.state_id ?? "",

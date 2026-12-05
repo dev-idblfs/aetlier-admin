@@ -34,6 +34,7 @@ export default function EditUserPage() {
             first_name: '',
             last_name: '',
             phone: '',
+            age: '',
             password: '',
             user_type: 'PATIENT',
             is_active: true,
@@ -59,6 +60,7 @@ export default function EditUserPage() {
                 first_name: firstName,
                 last_name: lastName,
                 phone: user.phone || '',
+                age: user.age ?? '',
                 password: '',
                 user_type: user.user_type || 'PATIENT',
                 is_active: user.is_active ?? true,
@@ -75,6 +77,7 @@ export default function EditUserPage() {
                 id: userId,
                 name: name,
                 phone: data.phone,
+                age: data.age,
                 is_active: data.is_active,
                 is_verified: data.is_verified,
                 user_type: data.user_type,
@@ -168,6 +171,7 @@ export default function EditUserPage() {
                                 description="Email cannot be changed"
                             />
                             <FormInput name="phone" label="Phone" type="tel" placeholder="+91 9876543210" />
+                            <FormInput name="age" label="Age (years)" type="number" min={0} max={120} step={1} isReadOnly={Boolean(user?.date_of_birth)} />
                         </FormRow>
                     </FormSectionCard>
 
