@@ -8,7 +8,7 @@
 // Force dynamic rendering - no SSR/static optimization needed for admin
 export const dynamic = 'force-dynamic';
 
-import { useState, useMemo } from 'react';
+import { Suspense, useState, useMemo } from 'react';
 import config from '@/config';
 import { downloadInvoicePdfDirect } from '@/utils/invoiceDownload';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -36,7 +36,7 @@ import {
     Input,
     Pagination,
 } from '@/lib/heroui';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { ListPageLayout, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, FormModal, LinkButton, BulkActionBar, EntityLink, StatusBadge } from '@/components/ui';
 import {
@@ -63,11 +63,25 @@ const statusOptions = [
 ];
 
 export default function InvoicesPage() {
+    return (
+        <Suspense fallback={null}>
+            <InvoicesList />
+        </Suspense>
+    );
+}
+
+function InvoicesList() {
     const router = useRouter();
+    // Deep links: ?search=, ?status=, ?customer_id= (dashboard, user and customer pages).
+    const searchParams = useSearchParams();
+    const customerId = searchParams.get('customer_id') || undefined;
     const [page, setPage] = useState(1);
-    const [search, setSearch] = useState('');
+    const [search, setSearch] = useState(() => searchParams.get('search') || '');
     const debouncedSearch = useDebounce(search, 350);
-    const [statusFilter, setStatusFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState(() => {
+        const fromUrl = (searchParams.get('status') || '').toUpperCase();
+        return statusOptions.some((o) => o.value === fromUrl) ? fromUrl : '';
+    });
     const [selectedInvoice, setSelectedInvoice] = useState(null);
 
     const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange, onClose: onDeleteClose } = useDisclosure();
@@ -85,6 +99,7 @@ export default function InvoicesPage() {
         page_size: 20,
         status: statusFilter || undefined,
         search: debouncedSearch || undefined,
+        customer_id: customerId,
     }, { skip: !canView });
 
     const [cancelInvoice, { isLoading: isCancelling }] = useCancelInvoiceMutation();
@@ -259,8 +274,16 @@ export default function InvoicesPage() {
                                 </SelectItem>
                             ))}
                         </Select>
-                        {(search || statusFilter) && (
-                            <Button variant="flat" size="sm" onPress={() => { setSearch(''); setStatusFilter(''); }}>
+                        {(search || statusFilter || customerId) && (
+                            <Button
+                                variant="flat"
+                                size="sm"
+                                onPress={() => {
+                                    setSearch('');
+                                    setStatusFilter('');
+                                    if (customerId) router.replace('/invoices');
+                                }}
+                            >
                                 Clear
                             </Button>
                         )}
@@ -271,6 +294,7 @@ export default function InvoicesPage() {
             {/* Results count */}
             <div className="text-sm text-gray-500">
                 {data?.total || 0} invoice{data?.total !== 1 ? 's' : ''}
+                {customerId ? ' for this customer' : ''}
             </div>
 
             <BulkActionBar

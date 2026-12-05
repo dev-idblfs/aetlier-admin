@@ -37,7 +37,7 @@ import {
 } from '@/lib/heroui';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import { ListPageLayout, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, FormModal, DetailModal, BulkActionBar } from '@/components/ui';
+import { Alert, ListPageLayout, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, FormModal, DetailModal, BulkActionBar } from '@/components/ui';
 import {
     useGetCustomersQuery,
     useCreateCustomerMutation,
@@ -97,7 +97,7 @@ export default function CustomersPage() {
     const canUpdate = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
     const canDelete = hasPermission(authUser, PERMISSIONS.CUSTOMER_DELETE);
 
-    const { data, isLoading, refetch } = useGetCustomersQuery({
+    const { data, isLoading, isError, error, refetch } = useGetCustomersQuery({
         page,
         page_size: 20,
         search: debouncedSearch || undefined,
@@ -353,6 +353,14 @@ export default function CustomersPage() {
                 </>
             )}
         >
+            {isError ? (
+                <Alert
+                    variant="danger"
+                    title="Could not load customers"
+                    message={typeof error?.data?.detail === 'string' ? error.data.detail : 'Please try again.'}
+                />
+            ) : null}
+
             {/* Results count */}
             <div className="text-sm text-gray-500">
                 {data?.total || 0} customer{data?.total !== 1 ? 's' : ''}

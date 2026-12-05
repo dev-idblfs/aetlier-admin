@@ -33,7 +33,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import { ListPageLayout, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, LinkButton, BulkActionBar, StatusBadge } from '@/components/ui';
+import { Alert, ListPageLayout, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, LinkButton, BulkActionBar, StatusBadge } from '@/components/ui';
 import {
     useGetExpensesQuery,
     useGetExpenseCategoriesQuery,
@@ -69,7 +69,7 @@ export default function ExpensesPage() {
     const canUpdate = hasPermission(authUser, PERMISSIONS.EXPENSE_UPDATE);
     const canDelete = hasPermission(authUser, PERMISSIONS.EXPENSE_DELETE);
 
-    const { data, isLoading, refetch } = useGetExpensesQuery({
+    const { data, isLoading, isError, error, refetch } = useGetExpensesQuery({
         page,
         page_size: 20,
         category_id: categoryFilter || undefined,
@@ -246,6 +246,14 @@ export default function ExpensesPage() {
                 </>
             )}
         >
+            {isError ? (
+                <Alert
+                    variant="danger"
+                    title="Could not load expenses"
+                    message={typeof error?.data?.detail === 'string' ? error.data.detail : 'Please try again.'}
+                />
+            ) : null}
+
             {/* Results count */}
             <div className="text-sm text-gray-500">
                 {data?.total || 0} expense{data?.total !== 1 ? 's' : ''}

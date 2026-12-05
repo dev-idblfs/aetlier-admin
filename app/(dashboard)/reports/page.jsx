@@ -1,5 +1,5 @@
 /**
- * Finance Reports Page
+ * Reports page
  * Dashboard-style reports with charts and export options
  */
 
@@ -44,16 +44,8 @@ import { formatCurrency, formatDate } from '@/utils/dateFormatters';
 import { useSelector } from 'react-redux';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { toast } from 'react-hot-toast';
-import { ymdFromLocalParts } from '@/utils/dateFormatters';
+import { REPORT_PERIODS, reportPeriodRange } from '@/utils/reportPeriods';
 
-const dateRanges = [
-    { value: 'this_month', label: 'This Month' },
-    { value: 'last_month', label: 'Last Month' },
-    { value: 'this_quarter', label: 'This Quarter' },
-    { value: 'last_quarter', label: 'Last Quarter' },
-    { value: 'this_year', label: 'This Year' },
-    { value: 'last_year', label: 'Last Year' },
-];
 
 export default function ReportsPage() {
     const [dateRange, setDateRange] = useState('this_month');
@@ -62,48 +54,7 @@ export default function ReportsPage() {
     const authUser = useSelector((s) => s.auth.user);
     const canViewReports = hasPermission(authUser, PERMISSIONS.REPORTS_VIEW);
 
-    // Calculate date range
-    const dateParams = useMemo(() => {
-        const now = new Date();
-        let start_date, end_date;
-
-        switch (dateRange) {
-            case 'this_month':
-                start_date = new Date(now.getFullYear(), now.getMonth(), 1);
-                end_date = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-                break;
-            case 'last_month':
-                start_date = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-                end_date = new Date(now.getFullYear(), now.getMonth(), 0);
-                break;
-            case 'this_quarter':
-                const q1 = Math.floor(now.getMonth() / 3) * 3;
-                start_date = new Date(now.getFullYear(), q1, 1);
-                end_date = new Date(now.getFullYear(), q1 + 3, 0);
-                break;
-            case 'last_quarter':
-                const q2 = Math.floor(now.getMonth() / 3) * 3 - 3;
-                start_date = new Date(now.getFullYear(), q2, 1);
-                end_date = new Date(now.getFullYear(), q2 + 3, 0);
-                break;
-            case 'this_year':
-                start_date = new Date(now.getFullYear(), 0, 1);
-                end_date = new Date(now.getFullYear(), 11, 31);
-                break;
-            case 'last_year':
-                start_date = new Date(now.getFullYear() - 1, 0, 1);
-                end_date = new Date(now.getFullYear() - 1, 11, 31);
-                break;
-            default:
-                start_date = new Date(now.getFullYear(), now.getMonth(), 1);
-                end_date = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-        }
-
-        return {
-            date_from: ymdFromLocalParts(start_date),
-            date_to: ymdFromLocalParts(end_date),
-        };
-    }, [dateRange]);
+    const dateParams = useMemo(() => reportPeriodRange(dateRange), [dateRange]);
 
     // Lazy-load only the active tab's data
     const { data: dashboard, isLoading: dashboardLoading } = useGetFinancialDashboardQuery(
@@ -181,7 +132,7 @@ export default function ReportsPage() {
                             size="sm"
                             classNames={{ trigger: 'bg-white' }}
                         >
-                            {dateRanges.map((range) => (
+                            {REPORT_PERIODS.map((range) => (
                                 <SelectItem key={range.value} value={range.value}>
                                     {range.label}
                                 </SelectItem>
