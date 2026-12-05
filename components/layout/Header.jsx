@@ -60,7 +60,7 @@ export default function Header() {
 
   return (
     <header className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-3 md:px-4 sticky top-0 z-30 relative">
-      <div className="flex items-center gap-1 md:hidden shrink-0">
+      <div className="flex items-center gap-1 lg:hidden shrink-0">
         <button
           type="button"
           onClick={() => setIsMobileOpen(!isMobileOpen)}
@@ -74,7 +74,7 @@ export default function Header() {
           <button
             type="button"
             onClick={handleBack}
-            className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"
+            className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors md:hidden"
             aria-label="Go back"
           >
             <ArrowLeft className="w-5 h-5 text-gray-700" />

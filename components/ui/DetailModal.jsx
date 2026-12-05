@@ -28,7 +28,7 @@ export default function DetailModal({
     size = 'lg',
     actions, // Custom actions to render in footer
 }) {
-    const isMobile = useMediaQuery('(max-width: 768px)');
+    const isMobile = useMediaQuery('(max-width: 639px)');
 
     const handleClose = () => {
         onClose?.();
@@ -39,38 +39,18 @@ export default function DetailModal({
         <Modal
             isOpen={isOpen}
             onOpenChange={onOpenChange}
-            size={isMobile ? 'full' : size}
+            size={isMobile ? 'sheet' : size}
             scrollBehavior="inside"
             placement={isMobile ? 'bottom' : 'center'}
             backdrop="opaque"
-            motionProps={{
-                variants: {
-                    enter: {
-                        y: 0,
-                        opacity: 1,
-                        transition: {
-                            duration: isMobile ? 0.32 : 0.2,
-                            ease: isMobile ? [0.22, 1, 0.36, 1] : 'easeOut',
-                        },
-                    },
-                    exit: {
-                        y: isMobile ? '100%' : -20,
-                        opacity: isMobile ? 1 : 0,
-                        transition: {
-                            duration: isMobile ? 0.25 : 0.15,
-                            ease: 'easeIn',
-                        },
-                    },
-                },
-            }}
             classNames={{
                 backdrop: 'bg-black/50 backdrop-blur-sm',
                 base: isMobile
-                    ? 'rounded-t-2xl rounded-b-none m-0 max-h-[92vh] bg-white shadow-2xl border-0 w-full'
+                    ? 'max-h-[92dvh] bg-white shadow-2xl border-0'
                     : 'border border-gray-200 bg-white shadow-xl',
-                header: 'border-b border-gray-100',
+                header: 'border-b border-gray-100 pb-3',
                 body: 'py-4',
-                footer: 'border-t border-gray-100',
+                footer: 'border-t border-gray-100 pt-4',
             }}
         >
             <ModalContent>

@@ -20,7 +20,7 @@ export const calculateLineItemTotal = (item) => {
  */
 export const calculateLineItemTax = (item) => {
   const itemTotal = calculateLineItemTotal(item);
-  return itemTotal * ((item.tax_rate || 0) / 100);
+  return itemTotal * ((Number(item.tax_rate) || 0) / 100);
 };
 
 /**
@@ -95,7 +95,7 @@ export const calculateInvoiceTotal = ({
       const itemTotal = calculateLineItemTotal(item);
       const share = itemTotal / subtotal;
       const taxableShare = itemTotal - discount * share;
-      totalTax += taxableShare * ((item.tax_rate || 0) / 100);
+      totalTax += taxableShare * ((Number(item.tax_rate) || 0) / 100);
     }
   }
   const beforeRound = Math.max(0, taxable + totalTax - coinsRedeemed);

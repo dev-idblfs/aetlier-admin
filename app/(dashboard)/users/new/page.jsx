@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Save } from '@/lib/icons';
-import { Button, SelectItem } from '@/lib/heroui';
+import { Button } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,13 +11,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useCreateUserMutation } from '@/redux/services/api';
 import { userSchema } from '@/lib/validation';
 import { Form } from '@/components/ui/Form';
-import { FormInput, FormSelect, FormSwitchRow, FormRow, FormDivider } from '@/components/ui/FormFields';
+import { FormInput, FormSwitchRow, FormRow, FormDivider } from '@/components/ui/FormFields';
 import { FormPageLayout, FormSectionCard, FormActions, FormCompactCard } from '@/components/ui';
-
-const USER_TYPES = [
-    { key: 'PATIENT', label: 'Patient' },
-    { key: 'DOCTOR', label: 'Doctor' },
-];
 
 export default function NewUserPage() {
     const router = useRouter();
@@ -33,7 +29,6 @@ export default function NewUserPage() {
             age: '',
             user_type: 'PATIENT',
             is_active: true,
-            is_verified: false,
         },
     });
 
@@ -48,7 +43,7 @@ export default function NewUserPage() {
                 name: name,
                 phone: data.phone,
                 age: data.age,
-                password: data.password,
+                password: data.password || undefined,
                 is_active: data.is_active,
                 user_type: data.user_type,
             }).unwrap();
@@ -101,33 +96,25 @@ export default function NewUserPage() {
                         <FormRow columns={2}>
                             <FormInput
                                 name="password"
-                                label="Password"
+                                label="Password (optional)"
                                 type="password"
-                                placeholder="Minimum 8 characters"
-                                isRequired
-                                description="Minimum 8 characters"
+                                autoComplete="new-password"
+                                placeholder="Leave blank to skip"
+                                description="Without a password the user signs in with Google or sets one via Forgot password."
                             />
-                            <FormSelect
-                                name="user_type"
-                                label="User Type"
-                                placeholder="Select persona"
-                                description="Persona only — staff access uses Manage Roles"
-                            >
-                                {USER_TYPES.map((type) => (
-                                    <SelectItem key={type.key} value={type.key}>{type.label}</SelectItem>
-                                ))}
-                            </FormSelect>
                         </FormRow>
+                        <p className="mt-3 text-xs text-default-500">
+                            Creates a patient account with a verified email. To add a doctor, use{' '}
+                            <Link href="/doctors/new" className="text-primary-600 underline underline-offset-2">
+                                Doctors → Add doctor
+                            </Link>
+                            {' '}so the profile and doctor role are set. Staff access is granted from Manage Roles.
+                        </p>
                         <div className="mt-3 space-y-2">
                             <FormSwitchRow
                                 name="is_active"
                                 label="Active Status"
                                 description="User can login and access the system"
-                            />
-                            <FormSwitchRow
-                                name="is_verified"
-                                label="Email Verified"
-                                description="Mark user's email as verified"
                             />
                         </div>
                     </FormSectionCard>

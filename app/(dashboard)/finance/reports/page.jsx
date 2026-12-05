@@ -44,6 +44,7 @@ import { formatCurrency, formatDate } from '@/utils/dateFormatters';
 import { useSelector } from 'react-redux';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { toast } from 'react-hot-toast';
+import { ymdFromLocalParts } from '@/utils/dateFormatters';
 
 const dateRanges = [
     { value: 'this_month', label: 'This Month' },
@@ -99,8 +100,8 @@ export default function ReportsPage() {
         }
 
         return {
-            date_from: start_date.toISOString().split('T')[0],
-            date_to: end_date.toISOString().split('T')[0],
+            date_from: ymdFromLocalParts(start_date),
+            date_to: ymdFromLocalParts(end_date),
         };
     }, [dateRange]);
 

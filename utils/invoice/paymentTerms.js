@@ -1,3 +1,4 @@
+import { addLocalDaysYmd } from "../dateFormatters";
 /**
  * Payment Terms Utilities
  * Centralized payment terms logic
@@ -19,30 +20,7 @@ export const PAYMENT_TERMS = [
  * @returns {Date} Calculated due date
  */
 export function getDefaultDueDate(term, invoiceDate = null) {
-  const today = new Date(invoiceDate || Date.now());
-  const date = new Date(today);
-
-  switch (term) {
-    case "DUE_ON_RECEIPT":
-      return date;
-    case "NET_7":
-      date.setDate(date.getDate() + 7);
-      return date;
-    case "NET_15":
-      date.setDate(date.getDate() + 15);
-      return date;
-    case "NET_30":
-      date.setDate(date.getDate() + 30);
-      return date;
-    case "NET_45":
-      date.setDate(date.getDate() + 45);
-      return date;
-    case "NET_60":
-      date.setDate(date.getDate() + 60);
-      return date;
-    default:
-      return date;
-  }
+  return addLocalDaysYmd(getPaymentTermDays(term), invoiceDate || new Date());
 }
 
 /**

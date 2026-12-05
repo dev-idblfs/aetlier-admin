@@ -3,7 +3,7 @@
 // Force dynamic rendering - no SSR/static optimization needed for admin
 export const dynamic = 'force-dynamic';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Save } from '@/lib/icons';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
@@ -35,14 +35,13 @@ import {
     InvoiceNotesFields,
 } from '@/components/invoice';
 import { InvoiceSection } from '@/components/ui';
-import { calculateInvoiceTotal } from '@/utils/invoice/calculations';
 import { getDefaultDueDate } from '@/utils/invoice/paymentTerms';
+import { formatLocalDateYmd } from '@/utils/dateFormatters';
 
 export default function NewInvoicePage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const appointmentId = searchParams.get('appointment_id');
-    const isDraftRef = useRef(false);
     const appointmentCreateStartedRef = useRef(false);
 
     // API Hooks
@@ -76,8 +75,8 @@ export default function NewInvoicePage() {
             customer_gender: '',
             customer_city: '',
             doctor_user_id: '',
-            invoice_date: new Date().toISOString().split('T')[0],
-            due_date: new Date().toISOString().split('T')[0],
+            invoice_date: formatLocalDateYmd(),
+            due_date: formatLocalDateYmd(),
             payment_terms: 'DUE_ON_RECEIPT',
             notes: '',
             terms_conditions: '',
@@ -95,7 +94,7 @@ export default function NewInvoicePage() {
         },
     });
 
-    const { control, watch, setValue, handleSubmit, reset } = methods;
+    const { control, watch, setValue, handleSubmit } = methods;
 
     // Local state for external components
     const [selectedCustomer, setSelectedCustomer] = useState(null);
@@ -123,19 +122,10 @@ export default function NewInvoicePage() {
     useEffect(() => {
         if (paymentTerms && invoiceDate) {
             const dueDate = getDefaultDueDate(paymentTerms, invoiceDate);
-            setValue('due_date', dueDate.toISOString().split('T')[0]);
+            setValue('due_date', dueDate);
         }
     }, [paymentTerms, invoiceDate, setValue]);
 
-    // Calculate totals using utility function
-    const calculations = useMemo(() => {
-        return calculateInvoiceTotal({
-            lineItems: lineItems || [],
-            discountType: discountType || 'PERCENTAGE',
-            discountValue: discountValue || 0,
-            coinsRedeemed: coinsRedeemed || 0,
-        });
-    }, [lineItems, discountType, discountValue, coinsRedeemed]);
 
 
     // Handle appointment-based creation
@@ -217,21 +207,15 @@ export default function NewInvoicePage() {
             };
 
             const result = await createInvoice(payload).unwrap();
-            toast.success(isDraftRef.current ? 'Invoice saved as draft' : 'Invoice created successfully');
+            toast.success('Invoice created as draft — send it or record a payment next');
             router.push(`/finance/invoices/${result.id}`);
         } catch (error) {
             toast.error(error.data?.detail || 'Failed to create invoice');
         }
     };
 
-    const handleSaveDraft = () => {
-        isDraftRef.current = true;
-        handleSubmit(onSubmit)();
-    };
-
     const handleCreate = () => {
-        isDraftRef.current = false;
-        handleSubmit(onSubmit)();
+        handleSubmit(onSubmit, () => toast.error('Please fix the highlighted fields'))();
     };
 
     if (appointmentId) {
@@ -255,12 +239,6 @@ export default function NewInvoicePage() {
             ]}
             actions={[
                 {
-                    label: 'Save as Draft',
-                    variant: 'flat',
-                    onClick: handleSaveDraft,
-                    loading: isCreating,
-                },
-                {
                     label: 'Create Invoice',
                     color: 'primary',
                     icon: <Save className="w-4 h-4" />,
@@ -270,8 +248,8 @@ export default function NewInvoicePage() {
             ]}
         >
             <Form methods={methods} onSubmit={onSubmit} className="contents">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-                    <div className="lg:col-span-8 space-y-3 min-w-0">
+                <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_20rem] gap-3 items-start">
+                    <div className="space-y-3 min-w-0">
                         <InvoiceSection title="Customer & invoice" compact>
                             <div className="space-y-3">
                                 <CustomerSelector
@@ -308,6 +286,7 @@ export default function NewInvoicePage() {
                                         onChange={field.onChange}
                                         services={services}
                                         isLoadingServices={isLoadingServices}
+                                        defaultTaxRate={settings?.default_tax_rate ?? 18}
                                         compact
                                     />
                                 )}
@@ -319,15 +298,15 @@ export default function NewInvoicePage() {
                         </InvoiceSection>
                     </div>
 
-                    <aside className="lg:col-span-4 min-w-0">
-                        <div className="lg:sticky lg:top-20 space-y-3">
+                    <aside className="min-w-0">
+                        <div className="xl:sticky xl:top-20 space-y-3">
                             <CalculationSummary
                                 lineItems={lineItems}
                                 discountType={discountType}
                                 discountValue={discountValue}
                                 coinsRedeemed={coinsRedeemed}
-                                onDiscountTypeChange={(val) => setValue('discount_type', val)}
-                                onDiscountValueChange={(val) => setValue('discount_value', val)}
+                                onDiscountTypeChange={(val) => setValue('discount_type', val, { shouldDirty: true })}
+                                onDiscountValueChange={(val) => setValue('discount_value', val, { shouldDirty: true })}
                                 compact
                             />
                         </div>

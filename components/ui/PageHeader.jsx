@@ -82,7 +82,7 @@ export default function PageHeader({
             )}
 
             {showMobileSyncedActions && (
-                <div className="md:hidden flex flex-col gap-2 w-full [&_button]:w-full [&_button]:min-h-10 [&_a]:block [&_a]:w-full [&_.flex]:flex-col [&_.flex]:w-full [&_.flex]:gap-2">
+                <div className="md:hidden w-full [&_button]:min-h-11 [&_button]:w-full [&_a]:block [&>.flex]:grid [&>.flex]:w-full [&>.flex]:grid-cols-2 [&>.flex]:gap-2 [&>.flex>*:last-child:nth-child(odd)]:col-span-2">
                     {syncedActions}
                 </div>
             )}

@@ -95,9 +95,9 @@ export default function RecordPaymentModal({
             classNames={{
                 backdrop: 'bg-black/50 backdrop-blur-sm',
                 base: 'border border-gray-200 bg-white shadow-xl',
-                header: 'border-b border-gray-100',
+                header: 'border-b border-gray-100 pb-3',
                 body: 'py-6',
-                footer: 'border-t border-gray-100',
+                footer: 'border-t border-gray-100 pt-4',
             }}
         >
             <ModalContent>

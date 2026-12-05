@@ -5,7 +5,7 @@
  */
 'use client';
 
-import { Children, isValidElement, useState } from 'react';
+import { Children, createContext, isValidElement, useContext, useState } from 'react';
 import {
   Avatar as HeroAvatar,
   Button as HeroButton,
@@ -13,6 +13,7 @@ import {
   Checkbox as HeroCheckbox,
   CheckboxGroup,
   Chip as HeroChip,
+  ComboBox as HeroComboBox,
   Description,
   Dropdown as HeroDropdown,
   FieldError,
@@ -240,18 +241,25 @@ export function Divider({ className, orientation = 'horizontal', ...rest }) {
   return <Separator orientation={orientation} className={className} {...rest} />;
 }
 
-const MODAL_SIZE = {
-  xs: 'xs',
-  sm: 'sm',
-  md: 'md',
-  lg: 'lg',
-  xl: 'lg',
-  '2xl': 'lg',
-  '3xl': 'lg',
-  '4xl': 'cover',
-  '5xl': 'cover',
-  full: 'full',
+/**
+ * Dialog width per v2 size. HeroUI v3 only ships xs–lg, and its container is
+ * `sm:w-fit`, which shrink-wraps the dialog on tablets; we widen the container
+ * and cap the dialog ourselves so sizes behave the same on phone, iPad and desktop.
+ * `sheet` = phone bottom sheet (auto height, rounded top, safe-area aware).
+ */
+const MODAL_DIALOG_WIDTH = {
+  xs: 'max-w-xs',
+  sm: 'max-w-sm',
+  md: 'max-w-md',
+  lg: 'max-w-lg',
+  xl: 'max-w-xl',
+  '2xl': 'max-w-2xl',
+  '3xl': 'max-w-3xl',
+  '4xl': 'max-w-4xl',
+  '5xl': 'max-w-5xl',
 };
+
+const ModalSlotsContext = createContext({ classNames: {}, size: 'md', hideCloseButton: false });
 
 export function Modal({
   isOpen,
@@ -263,7 +271,8 @@ export function Modal({
   children,
   className,
   classNames,
-  hideCloseButton,
+  hideCloseButton = false,
+  isDismissable = true,
   scrollBehavior,
   motionProps: _motion,
   ...rest
@@ -272,22 +281,29 @@ export function Modal({
     onOpenChange?.(open);
     if (!open) onClose?.();
   };
+  const isSheet = size === 'sheet';
+  const isFull = size === 'full';
+  const slots = { classNames: { ...classNames, base: cn(classNames?.base, className) }, size, hideCloseButton };
   return (
     <HeroModal>
       <HeroModal.Backdrop
         isOpen={isOpen}
         onOpenChange={handleOpenChange}
+        isDismissable={isDismissable}
         variant={backdrop === 'blur' ? 'blur' : backdrop === 'transparent' ? 'transparent' : 'opaque'}
         className={classNames?.backdrop}
         {...rest}
       >
         <HeroModal.Container
-          size={MODAL_SIZE[size] || 'md'}
-          placement={placement === 'bottom' ? 'bottom' : placement === 'top' ? 'top' : 'center'}
+          size={isFull ? 'full' : 'md'}
+          placement={isSheet || placement === 'bottom' ? 'bottom' : placement === 'top' ? 'top' : 'center'}
           scroll={scrollBehavior === 'outside' ? 'outside' : 'inside'}
-          className={cn(classNames?.base, className)}
+          className={cn(
+            !isFull && 'sm:w-full',
+            isSheet ? 'p-0 pt-6 sm:p-0 sm:pt-6' : !isFull && 'sm:px-6 sm:py-6 lg:p-10',
+          )}
         >
-          {children}
+          <ModalSlotsContext.Provider value={slots}>{children}</ModalSlotsContext.Provider>
         </HeroModal.Container>
       </HeroModal.Backdrop>
     </HeroModal>
@@ -295,28 +311,45 @@ export function Modal({
 }
 
 export function ModalContent({ children }) {
+  const { classNames, size, hideCloseButton } = useContext(ModalSlotsContext);
+  const isSheet = size === 'sheet';
   return (
-    <HeroModal.Dialog>
-      {(opts) => (typeof children === 'function' ? children(opts?.close) : children)}
+    <HeroModal.Dialog
+      className={cn(
+        isSheet
+          ? 'max-w-none rounded-t-2xl rounded-b-none px-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6'
+          : size !== 'full' && cn(MODAL_DIALOG_WIDTH[size] || 'max-w-md', 'p-4 sm:p-6'),
+        classNames?.base,
+      )}
+    >
+      {(opts) => (
+        <>
+          {!hideCloseButton && <HeroModal.CloseTrigger aria-label="Close" className="end-3 top-3 sm:end-4 sm:top-4" />}
+          {typeof children === 'function' ? children(opts?.close) : children}
+        </>
+      )}
     </HeroModal.Dialog>
   );
 }
 
 export function ModalHeader({ children, className }) {
+  const { classNames, hideCloseButton } = useContext(ModalSlotsContext);
   const isPlain = typeof children === 'string' || typeof children === 'number';
   return (
-    <HeroModal.Header className={className}>
+    <HeroModal.Header className={cn(!hideCloseButton && 'pe-10', classNames?.header, className)}>
       {isPlain ? <HeroModal.Heading>{children}</HeroModal.Heading> : children}
     </HeroModal.Header>
   );
 }
 
-export function ModalBody(props) {
-  return <HeroModal.Body {...props} />;
+export function ModalBody({ className, ...props }) {
+  const { classNames } = useContext(ModalSlotsContext);
+  return <HeroModal.Body className={cn(classNames?.body, className)} {...props} />;
 }
 
-export function ModalFooter(props) {
-  return <HeroModal.Footer {...props} />;
+export function ModalFooter({ className, ...props }) {
+  const { classNames } = useContext(ModalSlotsContext);
+  return <HeroModal.Footer className={cn(classNames?.footer, className)} {...props} />;
 }
 
 function firstKey(keys) {
@@ -420,6 +453,102 @@ export function Select({
         </HeroSelect.Popover>
         {errorMessage ? <FieldError>{errorMessage}</FieldError> : null}
       </HeroSelect>
+    </div>
+  );
+}
+
+/**
+ * Type-to-filter single select (HeroUI ComboBox). Popover renders in a portal,
+ * so it is not clipped inside scrollable tables or modals.
+ * items: [{ id, label, description? }]
+ */
+export function SearchableSelect({
+  items = [],
+  selectedKey,
+  onSelectionChange,
+  label,
+  placeholder = 'Search…',
+  emptyLabel = 'No matches',
+  isDisabled,
+  isRequired,
+  className,
+  'aria-label': ariaLabel,
+}) {
+  return (
+    <div className={cn('w-full min-w-0 flex flex-col gap-1', className)}>
+      {label ? <span className="text-xs font-medium text-gray-600 leading-none">{label}</span> : null}
+      <HeroComboBox
+        fullWidth
+        aria-label={ariaLabel || label || placeholder}
+        selectedKey={selectedKey == null || selectedKey === '' ? null : String(selectedKey)}
+        onSelectionChange={(key) => onSelectionChange?.(key == null ? null : String(key))}
+        isDisabled={isDisabled}
+        isRequired={isRequired}
+      >
+        <HeroComboBox.InputGroup>
+          <HeroInput placeholder={placeholder} className="min-h-10" />
+          <HeroComboBox.Trigger />
+        </HeroComboBox.InputGroup>
+        <HeroComboBox.Popover>
+          <ListBox renderEmptyState={() => <div className="px-3 py-2 text-sm text-gray-500">{emptyLabel}</div>}>
+            {items.map((item) => (
+              <ListBox.Item key={String(item.id)} id={String(item.id)} textValue={item.label}>
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate">{item.label}</span>
+                  {item.description ? <span className="truncate text-xs text-gray-500">{item.description}</span> : null}
+                </div>
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </HeroComboBox.Popover>
+      </HeroComboBox>
+    </div>
+  );
+}
+
+/**
+ * Free-text input with tap-to-pick suggestions (HeroUI ComboBox, custom values allowed).
+ * Unlike Select, any typed value is kept and shown as-is.
+ */
+export function SuggestInput({
+  value,
+  onValueChange,
+  suggestions = [],
+  label,
+  placeholder,
+  isRequired,
+  isDisabled,
+  className,
+  'aria-label': ariaLabel,
+}) {
+  return (
+    <div className={cn('w-full min-w-0 flex flex-col gap-1', className)}>
+      {label ? <span className="text-xs font-medium text-gray-600 leading-none">{label}</span> : null}
+      <HeroComboBox
+        fullWidth
+        allowsCustomValue
+        allowsEmptyCollection
+        aria-label={ariaLabel || label || placeholder}
+        inputValue={value ?? ''}
+        onInputChange={(next) => onValueChange?.(next)}
+        isRequired={isRequired}
+        isDisabled={isDisabled}
+      >
+        <HeroComboBox.InputGroup>
+          <HeroInput placeholder={placeholder} className="min-h-10" />
+          <HeroComboBox.Trigger />
+        </HeroComboBox.InputGroup>
+        <HeroComboBox.Popover>
+          <ListBox>
+            {suggestions.map((option) => (
+              <ListBox.Item key={option} id={option} textValue={option}>
+                {option}
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </HeroComboBox.Popover>
+      </HeroComboBox>
     </div>
   );
 }

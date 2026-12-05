@@ -388,12 +388,13 @@ export const api = createApi({
 
     // POST /admin/users - Create new user
     createUser: builder.mutation({
-      query: ({ email, name, phone, age, password, is_active }) => ({
+      query: ({ email, name, phone, age, password, is_active, user_type }) => ({
         url: "/admin/users",
         method: "POST",
         body: {
           email,
           name,
+          ...(user_type ? { user_type } : {}),
           ...(phone ? { phone } : {}),
           ...(age !== undefined ? { age } : {}),
           ...(password ? { password } : {}),
@@ -405,10 +406,11 @@ export const api = createApi({
 
     // PATCH /admin/users/:id - Update user
     updateUser: builder.mutation({
-      query: ({ id, name, phone, age, password, is_active, is_verified }) => ({
+      query: ({ id, name, phone, age, password, is_active, is_verified, user_type }) => ({
         url: `/admin/users/${id}`,
         method: "PATCH",
         body: {
+          ...(user_type ? { user_type } : {}),
           ...(name !== undefined ? { name } : {}),
           ...(phone !== undefined ? { phone } : {}),
           ...(age !== undefined ? { age } : {}),

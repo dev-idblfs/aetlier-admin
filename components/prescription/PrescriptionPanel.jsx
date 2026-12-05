@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { Button, Input, Textarea, Spinner, Select, SelectItem } from '@/lib/heroui'
+import { Button, Input, Textarea, Spinner, Select, SelectItem, SuggestInput, Switch } from '@/lib/heroui'
 import { toast } from 'react-hot-toast'
-import { FileText, Plus, Save, Send, Trash2 } from '@/lib/icons'
+import { Copy, FileText, Plus, Save, Send, Trash2 } from '@/lib/icons'
 import {
   useCreatePrescriptionMutation,
   useGetAppointmentPrescriptionsQuery,
@@ -116,7 +116,13 @@ const DEFAULT_DURATION = '5 days'
 const DEFAULT_QUANTITY = QUANTITY_OPTIONS[0]
 const DEFAULT_FORM = FORM_PRESETS[0]
 
+const newRowKey = () =>
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random()}`
+
 const emptyItem = () => ({
+  _key: newRowKey(),
   medicine_name: '',
   dosage: '',
   frequency: '',
@@ -148,6 +154,7 @@ function mapItemFromApi(item) {
     : item.form_tags || DEFAULT_FORM.tags
   const description = item.description || DEFAULT_FORM.description
   return {
+    _key: item.id || newRowKey(),
     medicine_name: item.medicine_name || '',
     dosage: item.dosage || '',
     frequency: item.frequency || '',
@@ -188,7 +195,7 @@ export default function PrescriptionPanel({
   appointmentId,
   appointmentStatus,
   doctorUserId,
-  autoFocus = false,
+  autoFocus: _autoFocus = false,
 }) {
   const user = useSelector((s) => s.auth.user)
   const canCreate = hasPermission(user, PERMISSIONS.PRESCRIPTION_CREATE_OWN)
@@ -220,9 +227,11 @@ export default function PrescriptionPanel({
   const [dispenseAsWritten, setDispenseAsWritten] = useState(true)
   const [items, setItems] = useState([emptyItem()])
   const [locallyCompleted, setLocallyCompleted] = useState(false)
+  const [isRevising, setIsRevising] = useState(false)
 
   const activeRx = useMemo(() => pickActivePrescription(prescriptions), [prescriptions])
   const isSent = activeRx?.status === 'sent'
+  const showSentView = isSent && !isRevising
   const isCompleted =
     locallyCompleted || String(appointmentStatus || '').toLowerCase() === 'completed'
 
@@ -277,7 +286,6 @@ export default function PrescriptionPanel({
   if (!canPrescribeHere) {
     return (
       <div
-        id={autoFocus ? 'prescribe-panel' : undefined}
         className="rounded-xl border border-gray-200 bg-gray-50 p-4"
       >
         <h3 className="text-sm font-semibold text-gray-900">E-Prescription</h3>
@@ -347,6 +355,15 @@ export default function PrescriptionPanel({
       toast.error('Diagnosis is required')
       return false
     }
+    const unnamed = items.findIndex(
+      (item) =>
+        !item.medicine_name.trim() &&
+        [item.dosage, item.frequency, item.instructions].some((v) => String(v || '').trim())
+    )
+    if (unnamed !== -1) {
+      toast.error(`Medicine ${unnamed + 1}: enter the medicine name or remove the row`)
+      return false
+    }
     if (!payload.items.length) {
       toast.error('Add at least one medicine')
       return false
@@ -373,6 +390,7 @@ export default function PrescriptionPanel({
       } else {
         await createPrescription({ appointmentId, ...payload }).unwrap()
       }
+      setIsRevising(false)
       toast.success('Draft prescription saved')
     } catch (err) {
       toast.error(err?.data?.detail || 'Failed to save prescription')
@@ -400,10 +418,18 @@ export default function PrescriptionPanel({
       }
       if (!rxId) throw new Error('Missing prescription id')
       await sendPrescription({ prescriptionId: rxId, appointmentId }).unwrap()
+      setIsRevising(false)
       toast.success('Prescription emailed to the patient')
     } catch (err) {
       toast.error(err?.data?.detail || 'Failed to send prescription')
     }
+  }
+
+  const duplicateItem = (index) => {
+    setItems((prev) => {
+      const copy = { ...prev[index], _key: newRowKey(), medicine_name: '' }
+      return [...prev.slice(0, index + 1), copy, ...prev.slice(index + 1)]
+    })
   }
 
   const updateItem = (index, field, value) => {
@@ -429,16 +455,18 @@ export default function PrescriptionPanel({
     )
   }
 
-  const appendFrequencyChip = (index, chip) => {
+  const toggleFrequencyChip = (index, chip) => {
     setItems((prev) =>
       prev.map((item, i) => {
         if (i !== index) return item
-        const existing = (item.frequency || '').trim()
-        if (existing.includes(chip)) return item
-        return {
-          ...item,
-          frequency: existing ? `${existing} | ${chip}` : chip,
-        }
+        const parts = (item.frequency || '')
+          .split('|')
+          .map((part) => part.trim())
+          .filter(Boolean)
+        const next = parts.includes(chip)
+          ? parts.filter((part) => part !== chip)
+          : [...parts, chip]
+        return { ...item, frequency: next.join(' | ') }
       })
     )
   }
@@ -459,7 +487,6 @@ export default function PrescriptionPanel({
   if (!isCompleted) {
     return (
       <div
-        id={autoFocus ? 'prescribe-panel' : undefined}
         className="rounded-xl border border-amber-200 bg-amber-50 p-4"
       >
         <h3 className="text-sm font-semibold text-amber-900">E-Prescription</h3>
@@ -499,19 +526,31 @@ export default function PrescriptionPanel({
     </div>
   ) : null
 
-  if (isSent) {
+  if (showSentView) {
     return (
       <div
-        id={autoFocus ? 'prescribe-panel' : undefined}
         className="rounded-xl border border-gray-200 bg-white p-4 space-y-3"
       >
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-gray-900">E-Prescription</h3>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-            Sent
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-gray-900">E-Prescription</h3>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+              Sent
+            </span>
+          </div>
+          {canCreate && (
+            <Button size="sm" variant="flat" className="min-h-10" onPress={() => setIsRevising(true)}>
+              Issue revised prescription
+            </Button>
+          )}
         </div>
         {demographicsStrip}
+        {activeRx.allergies && (
+          <div>
+            <p className="text-xs text-gray-500">Allergies</p>
+            <p className="text-sm text-gray-900">{activeRx.allergies}</p>
+          </div>
+        )}
         {activeRx.symptoms && (
           <div>
             <p className="text-xs text-gray-500">Symptoms</p>
@@ -600,277 +639,289 @@ export default function PrescriptionPanel({
     )
   }
 
+  const sectionTitle = 'text-xs font-semibold uppercase tracking-wide text-gray-500'
+  const isSaving = isCreating || isUpdating
+
   return (
-    <div
-      id={autoFocus ? 'prescribe-panel' : undefined}
-      className="rounded-xl border border-gray-200 bg-white p-4 space-y-4"
-    >
-      <div className="flex items-center justify-between gap-2">
+    <div className="@container rounded-xl border border-gray-200 bg-white p-3 sm:p-4 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-gray-900">E-Prescription</h3>
-        <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
-          {activeRx ? 'Draft' : 'New'}
-        </span>
+        <div className="flex items-center gap-2">
+          {isRevising && (
+            <Button size="sm" variant="light" className="min-h-10" onPress={() => setIsRevising(false)}>
+              Cancel revision
+            </Button>
+          )}
+          <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+            {isRevising ? 'Revision (new prescription)' : activeRx ? 'Draft' : 'New'}
+          </span>
+        </div>
       </div>
 
       {demographicsStrip}
 
-      <Textarea
-        label="Diagnosis"
-        labelPlacement="outside"
-        placeholder="Primary diagnosis"
-        isRequired
-        value={diagnosis}
-        onValueChange={setDiagnosis}
-        minRows={2}
-        classNames={{ inputWrapper: 'bg-white border border-gray-200' }}
-      />
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Select
-          label="Known allergies"
-          labelPlacement="outside"
-          selectedKeys={[allergySelectKey]}
-          onSelectionChange={(keys) => {
-            const val = Array.from(keys)[0] || 'NKDA'
-            setAllergies(val)
-            if (val !== 'Other') setAllergyOther('')
-          }}
-          classNames={{ trigger: 'bg-white border border-gray-200' }}
-        >
-          {ALLERGY_OPTIONS.map((opt) => (
-            <SelectItem key={opt.key} textValue={opt.label}>
-              {opt.label}
-            </SelectItem>
-          ))}
-        </Select>
-        <Select
-          label="Follow-up"
-          labelPlacement="outside"
-          selectedKeys={
-            FOLLOW_UP_OPTIONS.includes(followUp) ? [followUp] : []
-          }
-          onSelectionChange={(keys) => {
-            const val = Array.from(keys)[0]
-            setFollowUp(val ? String(val) : '')
-          }}
-          classNames={{ trigger: 'bg-white border border-gray-200' }}
-        >
-          {FOLLOW_UP_OPTIONS.map((opt) => (
-            <SelectItem key={opt} textValue={opt}>
-              {opt}
-            </SelectItem>
-          ))}
-        </Select>
-      </div>
-      {allergies === 'Other' && (
-        <Input
-          label="Specify allergy"
-          labelPlacement="outside"
-          placeholder="e.g. Lidocaine"
-          value={allergyOther}
-          onValueChange={setAllergyOther}
-          classNames={{ inputWrapper: 'bg-white border border-gray-200' }}
+      <section className="space-y-3" aria-label="Clinical details">
+        <p className={sectionTitle}>Clinical</p>
+        <div className="grid gap-3 @2xl:grid-cols-2">
+          <Textarea
+            label="Chief complaints / symptoms"
+            placeholder="e.g. Itchy rash on forearms for 2 weeks"
+            value={symptoms}
+            onValueChange={setSymptoms}
+            minRows={2}
+          />
+          <Textarea
+            label="Relevant history"
+            placeholder="Past conditions, current medication"
+            value={medicalHistory}
+            onValueChange={setMedicalHistory}
+            minRows={2}
+          />
+        </div>
+        <Textarea
+          label="Diagnosis"
+          placeholder="Primary / provisional diagnosis"
+          isRequired
+          value={diagnosis}
+          onValueChange={setDiagnosis}
+          minRows={2}
         />
-      )}
-
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-gray-700">Medicines</p>
-        {items.map((item, index) => (
-          <div
-            key={`med-${index}`}
-            className="grid gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3 sm:grid-cols-2"
+        <div className="grid gap-3 @2xl:grid-cols-2">
+          <Select
+            label="Known allergies"
+            selectedKeys={[allergySelectKey]}
+            onSelectionChange={(keys) => {
+              const val = Array.from(keys)[0] || 'NKDA'
+              setAllergies(val)
+              if (val !== 'Other') setAllergyOther('')
+            }}
           >
+            {ALLERGY_OPTIONS.map((opt) => (
+              <SelectItem key={opt.key} textValue={opt.label}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </Select>
+          {allergies === 'Other' && (
             <Input
-              label="Medicine"
-              size="sm"
-              value={item.medicine_name}
-              onValueChange={(v) => updateItem(index, 'medicine_name', v)}
-              classNames={{ inputWrapper: 'bg-white' }}
+              label="Specify allergy"
+              placeholder="e.g. Lidocaine"
+              value={allergyOther}
+              onValueChange={setAllergyOther}
             />
-            <Input
-              label="Dosage / strength"
-              size="sm"
-              placeholder="e.g. 500mg"
-              value={item.dosage}
-              onValueChange={(v) => updateItem(index, 'dosage', v)}
-              classNames={{ inputWrapper: 'bg-white' }}
-            />
-            <Select
-              label="Form"
-              size="sm"
-              selectedKeys={[item.form_preset || DEFAULT_FORM.key]}
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0]
-                if (val) applyFormPreset(index, String(val))
-              }}
-              classNames={{ trigger: 'bg-white' }}
-            >
-              {FORM_PRESETS.map((opt) => (
-                <SelectItem key={opt.key} textValue={opt.label}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </Select>
-            <Select
-              label="Duration"
-              size="sm"
-              selectedKeys={[item.duration || DEFAULT_DURATION]}
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0]
-                updateItem(index, 'duration', val ? String(val) : DEFAULT_DURATION)
-              }}
-              classNames={{ trigger: 'bg-white' }}
-            >
-              {DURATION_OPTIONS.map((opt) => (
-                <SelectItem key={opt} textValue={opt}>
-                  {opt}
-                </SelectItem>
-              ))}
-            </Select>
-            <div className="sm:col-span-2 space-y-2">
-              <Input
-                label="Frequency / schedule"
-                size="sm"
-                placeholder="Tap chips below or type"
-                value={item.frequency}
-                onValueChange={(v) => updateItem(index, 'frequency', v)}
-                classNames={{ inputWrapper: 'bg-white' }}
-              />
-              <div className="flex flex-wrap gap-1">
-                {FREQ_CHIPS.map((chip) => (
-                  <Button
-                    key={chip}
-                    size="sm"
-                    variant="flat"
-                    className="h-7 min-w-0 px-2 text-xs"
-                    onPress={() => appendFrequencyChip(index, chip)}
-                  >
-                    {chip}
-                  </Button>
-                ))}
+          )}
+        </div>
+      </section>
+
+      <section className="space-y-3" aria-label="Medicines">
+        <div className="flex items-center justify-between gap-2">
+          <p className={sectionTitle}>Medicines ({items.length})</p>
+          <Switch isSelected={dispenseAsWritten} onValueChange={setDispenseAsWritten} className="text-sm">
+            Dispense as written
+          </Switch>
+        </div>
+        {items.map((item, index) => (
+          <div key={item._key} className="rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-3">
+            <div className="flex items-start gap-2">
+              <span className="mt-2.5 text-xs font-semibold text-gray-400 tabular-nums">{index + 1}.</span>
+              <div className="grid min-w-0 flex-1 gap-3 @xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <Input
+                  label="Medicine"
+                  isRequired
+                  placeholder="Name (brand or generic)"
+                  value={item.medicine_name}
+                  onValueChange={(v) => updateItem(index, 'medicine_name', v)}
+                />
+                <Input
+                  label="Strength"
+                  placeholder="e.g. 500 mg"
+                  value={item.dosage}
+                  onValueChange={(v) => updateItem(index, 'dosage', v)}
+                />
               </div>
-            </div>
-            <Select
-              label="Meal timing"
-              size="sm"
-              selectedKeys={[item.meal_timing || 'after_food']}
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0]
-                updateItem(index, 'meal_timing', val ? String(val) : 'after_food')
-              }}
-              classNames={{ trigger: 'bg-white' }}
-            >
-              {MEAL_OPTIONS.map((opt) => (
-                <SelectItem key={opt.key} textValue={opt.label}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </Select>
-            <Select
-              label="Refills"
-              size="sm"
-              selectedKeys={[item.refills || '0']}
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0]
-                updateItem(index, 'refills', val != null ? String(val) : '0')
-              }}
-              classNames={{ trigger: 'bg-white' }}
-            >
-              {REFILL_OPTIONS.map((opt) => (
-                <SelectItem key={opt.key} textValue={opt.label}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </Select>
-            <Select
-              label="Quantity"
-              size="sm"
-              selectedKeys={[
-                QUANTITY_OPTIONS.includes(item.quantity)
-                  ? item.quantity
-                  : DEFAULT_QUANTITY,
-              ]}
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0]
-                updateItem(
-                  index,
-                  'quantity',
-                  val ? String(val) : DEFAULT_QUANTITY
-                )
-              }}
-              classNames={{ trigger: 'bg-white' }}
-            >
-              {QUANTITY_OPTIONS.map((opt) => (
-                <SelectItem key={opt} textValue={opt}>
-                  {opt}
-                </SelectItem>
-              ))}
-            </Select>
-            <Select
-              label="Storage"
-              size="sm"
-              selectedKeys={[
-                STORAGE_OPTIONS.includes(item.storage)
-                  ? item.storage
-                  : DEFAULT_STORAGE,
-              ]}
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0]
-                updateItem(
-                  index,
-                  'storage',
-                  val ? String(val) : DEFAULT_STORAGE
-                )
-              }}
-              classNames={{ trigger: 'bg-white' }}
-            >
-              {STORAGE_OPTIONS.map((opt) => (
-                <SelectItem key={opt} textValue={opt}>
-                  {opt}
-                </SelectItem>
-              ))}
-            </Select>
-            <div className="sm:col-span-2 flex gap-2">
-              <Input
-                label="Instructions (SIG)"
-                size="sm"
-                className="flex-1"
-                placeholder="Optional — defaults from frequency"
-                value={item.instructions}
-                onValueChange={(v) => updateItem(index, 'instructions', v)}
-                classNames={{ inputWrapper: 'bg-white' }}
-              />
-              {items.length > 1 && (
+              <div className="flex shrink-0 flex-col gap-1 pt-5">
                 <Button
                   isIconOnly
+                  size="sm"
                   variant="light"
-                  color="danger"
-                  className="self-end"
-                  aria-label="Remove medicine"
-                  onPress={() => setItems((prev) => prev.filter((_, i) => i !== index))}
+                  className="min-w-10 min-h-10"
+                  aria-label={`Copy schedule of medicine ${index + 1} to a new row`}
+                  title="Copy schedule to a new medicine"
+                  onPress={() => duplicateItem(index)}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Copy className="h-4 w-4" />
                 </Button>
-              )}
+                {items.length > 1 && (
+                  <Button
+                    isIconOnly
+                    size="sm"
+                    variant="light"
+                    color="danger"
+                    className="min-w-10 min-h-10"
+                    aria-label={`Remove medicine ${index + 1}`}
+                    onPress={() => setItems((prev) => prev.filter((_, i) => i !== index))}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
             </div>
+
+            <div className="space-y-2">
+              <Input
+                label="Frequency / schedule"
+                placeholder="Tap below or type, e.g. 1-0-1"
+                value={item.frequency}
+                onValueChange={(v) => updateItem(index, 'frequency', v)}
+              />
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick frequency">
+                {FREQ_CHIPS.map((chip) => {
+                  const active = (item.frequency || '').split('|').map((p) => p.trim()).includes(chip)
+                  return (
+                    <Button
+                      key={chip}
+                      size="sm"
+                      variant={active ? 'solid' : 'flat'}
+                      color={active ? 'primary' : 'default'}
+                      aria-pressed={active}
+                      className="min-h-9 min-w-0 px-2.5 text-xs"
+                      onPress={() => toggleFrequencyChip(index, chip)}
+                    >
+                      {chip}
+                    </Button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="grid gap-3 grid-cols-2 @2xl:grid-cols-4">
+              <Select
+                label="Form"
+                selectedKeys={[item.form_preset || DEFAULT_FORM.key]}
+                onSelectionChange={(keys) => {
+                  const val = Array.from(keys)[0]
+                  if (val) applyFormPreset(index, String(val))
+                }}
+              >
+                {FORM_PRESETS.map((opt) => (
+                  <SelectItem key={opt.key} textValue={opt.label}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </Select>
+              <Select
+                label="Meal timing"
+                selectedKeys={[item.meal_timing || 'after_food']}
+                onSelectionChange={(keys) => {
+                  const val = Array.from(keys)[0]
+                  updateItem(index, 'meal_timing', val ? String(val) : 'after_food')
+                }}
+              >
+                {MEAL_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.key} textValue={opt.label}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </Select>
+              <SuggestInput
+                label="Duration"
+                placeholder="e.g. 5 days"
+                value={item.duration}
+                onValueChange={(v) => updateItem(index, 'duration', v)}
+                suggestions={DURATION_OPTIONS}
+              />
+              <SuggestInput
+                label="Quantity"
+                placeholder="e.g. 10 tablets"
+                value={item.quantity}
+                onValueChange={(v) => updateItem(index, 'quantity', v)}
+                suggestions={QUANTITY_OPTIONS}
+              />
+              <Select
+                label="Refills"
+                selectedKeys={[item.refills || '0']}
+                onSelectionChange={(keys) => {
+                  const val = Array.from(keys)[0]
+                  updateItem(index, 'refills', val != null ? String(val) : '0')
+                }}
+              >
+                {REFILL_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.key} textValue={opt.label}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </Select>
+              <SuggestInput
+                label="Storage"
+                className="col-span-1 @2xl:col-span-3"
+                value={item.storage}
+                onValueChange={(v) => updateItem(index, 'storage', v)}
+                suggestions={STORAGE_OPTIONS}
+              />
+            </div>
+
+            <Input
+              label="Instructions (SIG)"
+              placeholder="Optional — defaults from frequency"
+              value={item.instructions}
+              onValueChange={(v) => updateItem(index, 'instructions', v)}
+            />
           </div>
         ))}
         <Button
           type="button"
           variant="flat"
-          size="sm"
+          className="min-h-10 w-full @xl:w-auto"
           startContent={<Plus className="h-4 w-4" />}
           onPress={() => setItems((prev) => [...prev, emptyItem()])}
         >
           Add medicine
         </Button>
-      </div>
+      </section>
 
-      <div className="flex flex-wrap gap-2 pt-1">
+      <section className="space-y-3" aria-label="Plan">
+        <p className={sectionTitle}>Plan</p>
+        <div className="grid gap-3 @2xl:grid-cols-2">
+          <Textarea
+            label="Investigations"
+            description="One per line"
+            placeholder={'e.g. CBC\nVitamin D'}
+            value={investigations}
+            onValueChange={setInvestigations}
+            minRows={2}
+          />
+          <Textarea
+            label="Advice"
+            description="One per line"
+            placeholder={'e.g. Use sunscreen SPF 50\nAvoid hot showers'}
+            value={advice}
+            onValueChange={setAdvice}
+            minRows={2}
+          />
+        </div>
+        <div className="grid gap-3 @2xl:grid-cols-2">
+          <SuggestInput
+            label="Follow-up"
+            placeholder="e.g. Review in 7 days"
+            value={followUp}
+            onValueChange={setFollowUp}
+            suggestions={FOLLOW_UP_OPTIONS}
+          />
+          <Input
+            label="Notes"
+            placeholder="Internal / additional notes"
+            value={notes}
+            onValueChange={setNotes}
+          />
+        </div>
+      </section>
+
+      <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-3 @md:flex-row @md:justify-end">
         <Button
-          color="primary"
           variant="flat"
-          isLoading={isCreating || isUpdating}
+          className="min-h-11"
+          isLoading={isSaving && !isSending}
+          isDisabled={isSaving || isSending}
           startContent={<Save className="h-4 w-4" />}
           onPress={handleSaveDraft}
         >
@@ -879,7 +930,9 @@ export default function PrescriptionPanel({
         {canSend && (
           <Button
             color="primary"
-            isLoading={isCreating || isUpdating || isSending}
+            className="min-h-11"
+            isLoading={isSending}
+            isDisabled={isSaving || isSending}
             startContent={<Send className="h-4 w-4" />}
             onPress={handleSend}
           >

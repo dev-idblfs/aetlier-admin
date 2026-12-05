@@ -28,6 +28,7 @@ import { expenseSchema } from '@/lib/validation';
 import { Form } from '@/components/ui/Form';
 import { FormInput, FormTextarea, FormSelect, FormSwitchRow, FormRow, FormDivider } from '@/components/ui/FormFields';
 import { FormPageLayout, FormSectionCard, FormActions, FormCompactCard, RelatedLinks } from '@/components/ui';
+import { formatLocalDateYmd } from '@/utils/dateFormatters';
 import {
     useGetExpenseQuery,
     useUpdateExpenseMutation,
@@ -62,7 +63,7 @@ export default function EditExpensePage({ params }) {
             description: '',
             amount: '',
             tax_amount: '',
-            expense_date: new Date().toISOString().split('T')[0],
+            expense_date: formatLocalDateYmd(),
             payment_method: 'CASH',
             payment_status: 'PAID',
             reference_number: '',
@@ -87,7 +88,7 @@ export default function EditExpensePage({ params }) {
                 description: expense.description || '',
                 amount: expense.amount?.toString() || '',
                 tax_amount: expense.tax_amount?.toString() || '',
-                expense_date: expense.expense_date || new Date().toISOString().split('T')[0],
+                expense_date: expense.expense_date || formatLocalDateYmd(),
                 payment_method: expense.payment_method || 'CASH',
                 payment_status: expense.payment_status || 'PAID',
                 reference_number: expense.payment_reference || '',

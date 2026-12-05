@@ -1,33 +1,47 @@
 /**
- * Line Items Table Component
- * Handles add/edit/remove line items with service dropdown
+ * Line Items editor
+ * - Searchable service picker (fills description + price).
+ * - Numeric fields keep the raw text while typing (so they can be cleared and
+ *   retyped) and are normalized on blur; the Zod schema coerces on submit.
+ * - Layout follows the space it is given (container query), not the viewport:
+ *   a compact grid when ≥ 36rem wide, stacked cards otherwise. Works the same
+ *   inside a sidebar layout on iPad, a phone, or a wide desktop.
  */
 'use client';
 
 import { useMemo, useCallback, memo, useState } from 'react';
-import {
-    Table,
-    TableHeader,
-    TableBody,
-    TableColumn,
-    TableRow,
-    TableCell,
-    Input,
-    Button,
-    Select,
-    SelectItem,
-    Tooltip,
-} from '@/lib/heroui';
-import { Plus, Trash2, Search } from '@/lib/icons';
+import { Input, Button, SearchableSelect } from '@/lib/heroui';
+import { Plus, Trash2 } from '@/lib/icons';
 import { calculateLineItemTotal, calculateLineItemTax } from '@/utils/invoice/calculations';
+import { cn } from '@/utils/cn';
+
+const NUMERIC_FIELDS = new Set(['quantity', 'unit_price', 'tax_rate']);
+
+const GRID_COLS = 'grid-cols-[minmax(0,1fr)_4.5rem_7rem_5rem_6.5rem_2.75rem]';
+const GRID_COLS_NO_TAX = 'grid-cols-[minmax(0,1fr)_4.5rem_7rem_6.5rem_2.75rem]';
+const GRID_COLS_READONLY = 'grid-cols-[minmax(0,1fr)_4.5rem_7rem_5rem_6.5rem]';
+
+const formatMoney = (value) => `₹${(Number(value) || 0).toFixed(2)}`;
 
 function resolveServiceDisplayName(item, services = []) {
     if (item.service_name) return item.service_name;
     const matched = services.find(
         (s) => item.service_id && String(s.id) === String(item.service_id)
     );
-    if (matched?.name) return matched.name;
-    return item.description || '-';
+    return matched?.name || null;
+}
+
+function normalizeNumber(field, raw) {
+    const n = Number(raw);
+    if (field === 'quantity') return Number.isFinite(n) && n >= 1 ? n : 1;
+    if (field === 'tax_rate') return Number.isFinite(n) ? Math.min(Math.max(n, 0), 100) : 0;
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+}
+
+/** Stored server total is authoritative only when the row cannot be edited. */
+function lineTotal(item, readonly) {
+    if (readonly && item.line_total != null && item.line_total !== '') return Number(item.line_total) || 0;
+    return calculateLineItemTotal(item) + calculateLineItemTax(item);
 }
 
 function LineItemsTable({
@@ -38,21 +52,33 @@ function LineItemsTable({
     readonly = false,
     showTax = true,
     compact = false,
+    defaultTaxRate = 0,
 }) {
     const [tableError, setTableError] = useState('');
 
+    const serviceOptions = useMemo(
+        () => services.map((s) => ({
+            id: String(s.id),
+            label: s.name,
+            description: s.price != null ? formatMoney(s.price) : undefined,
+        })),
+        [services]
+    );
+
     const handleAddItem = useCallback(() => {
         setTableError('');
-        const newItem = {
-            id: Date.now(),
-            service_id: null,
-            description: '',
-            quantity: 1,
-            unit_price: 0,
-            tax_rate: 0,
-        };
-        onChange([...items, newItem]);
-    }, [items, onChange]);
+        onChange([
+            ...items,
+            {
+                id: crypto.randomUUID(),
+                service_id: null,
+                description: '',
+                quantity: 1,
+                unit_price: 0,
+                tax_rate: Number(defaultTaxRate) || 0,
+            },
+        ]);
+    }, [items, onChange, defaultTaxRate]);
 
     const handleRemoveItem = useCallback((index) => {
         if (items.length === 1) {
@@ -72,385 +98,191 @@ function LineItemsTable({
             if (service) {
                 updated[index] = {
                     ...updated[index],
+                    service_name: service.name,
                     description: service.name,
                     unit_price: parseFloat(service.price) || 0,
                 };
             }
         }
 
-        if (field === 'quantity' || field === 'unit_price' || field === 'tax_rate') {
-            updated[index][field] = parseFloat(value) || 0;
-        }
-
         onChange(updated);
     }, [items, services, onChange]);
 
-    const columns = useMemo(() => {
-        const cols = [
-            { key: 'service', label: 'Service', width: '25%' },
-            { key: 'description', label: 'Description', width: '25%' },
-            { key: 'quantity', label: 'Qty', width: '10%' },
-            { key: 'unit_price', label: 'Price', width: '15%' },
-            { key: 'total', label: 'Total', width: '15%' },
-        ];
+    const handleNumberBlur = useCallback((index, field) => {
+        const current = items[index]?.[field];
+        const normalized = normalizeNumber(field, current);
+        if (current !== normalized) handleItemChange(index, field, normalized);
+    }, [items, handleItemChange]);
 
-        if (showTax === true) {
-            cols.splice(4, 0, { key: 'tax_rate', label: 'Tax %', width: '10%' });
-        }
+    const numberInput = (item, index, field, extra) => (
+        <Input
+            type="number"
+            inputMode="decimal"
+            size="sm"
+            aria-label={extra.label}
+            value={item[field] == null ? '' : String(item[field])}
+            onValueChange={(value) => handleItemChange(index, field, value)}
+            onBlur={() => handleNumberBlur(index, field)}
+            min={extra.min}
+            max={extra.max}
+            step={extra.step}
+            startContent={extra.start}
+            endContent={extra.end}
+        />
+    );
 
-        if (readonly === false) {
-            cols.push({ key: 'actions', label: '', width: '5%' });
-        }
+    const qtyInput = (item, index) => numberInput(item, index, 'quantity', { label: 'Quantity', min: '1', step: '1' });
+    const priceInput = (item, index) => numberInput(item, index, 'unit_price', { label: 'Unit price', min: '0', step: '0.01', start: '₹' });
+    const taxInput = (item, index) => numberInput(item, index, 'tax_rate', { label: 'Tax %', min: '0', max: '100', step: '0.01', end: '%' });
 
-        return cols.filter(col => col && col.key && col.label !== undefined);
-    }, [showTax, readonly]);
-
-    const outerGap = compact ? 'space-y-2' : 'space-y-4';
-    const mobileGap = compact ? 'space-y-2' : 'space-y-3';
-
-    const renderDesktopCell = (column, item, rowIndex) => {
-        if (column.key === 'service') {
+    const itemCell = (item, index) => {
+        if (readonly) {
+            const serviceName = resolveServiceDisplayName(item, services);
             return (
-                <TableCell key={column.key}>
-                    {!readonly ? (
-                        <Select
-                            size="sm"
-                            placeholder="Select service"
-                            selectedKeys={item.service_id ? [String(item.service_id)] : []}
-                            onSelectionChange={(keys) => {
-                                const selectedKey = Array.from(keys)[0];
-                                if (selectedKey) {
-                                    handleItemChange(rowIndex, 'service_id', selectedKey);
-                                }
-                            }}
-                            isDisabled={isLoadingServices}
-                            startContent={<Search className="w-3 h-3" />}
-                        >
-                            {services.map((service) => (
-                                <SelectItem key={String(service.id)} value={String(service.id)}>
-                                    {service.name}
-                                </SelectItem>
-                            ))}
-                        </Select>
-                    ) : (
-                        <span className="text-sm text-gray-600">
-                            {resolveServiceDisplayName(item, services)}
-                        </span>
+                <div className="min-w-0">
+                    <p className="text-sm text-gray-900 break-words">{item.description || serviceName || '—'}</p>
+                    {serviceName && serviceName !== item.description && (
+                        <p className="text-xs text-gray-500 truncate">{serviceName}</p>
                     )}
-                </TableCell>
+                </div>
             );
         }
-
-        if (column.key === 'description') {
-            return (
-                <TableCell key={column.key}>
-                    {!readonly ? (
-                        <Input
-                            size="sm"
-                            value={item.description}
-                            onValueChange={(value) => handleItemChange(rowIndex, 'description', value)}
-                            placeholder="Item description"
-                            isRequired
-                        />
-                    ) : (
-                        <span className="text-sm">{item.description}</span>
-                    )}
-                </TableCell>
-            );
-        }
-
-        if (column.key === 'quantity') {
-            return (
-                <TableCell key={column.key}>
-                    {!readonly ? (
-                        <Input
-                            type="number"
-                            size="sm"
-                            value={String(item.quantity)}
-                            onValueChange={(value) => handleItemChange(rowIndex, 'quantity', parseFloat(value) || 1)}
-                            min="1"
-                            step="1"
-                        />
-                    ) : (
-                        <span className="text-sm">{item.quantity}</span>
-                    )}
-                </TableCell>
-            );
-        }
-
-        if (column.key === 'unit_price') {
-            return (
-                <TableCell key={column.key}>
-                    {!readonly ? (
-                        <Input
-                            type="number"
-                            size="sm"
-                            value={String(item.unit_price)}
-                            onValueChange={(value) => handleItemChange(rowIndex, 'unit_price', parseFloat(value) || 0)}
-                            min="0"
-                            step="0.01"
-                            startContent="₹"
-                        />
-                    ) : (
-                        <span className="text-sm">₹{item.unit_price}</span>
-                    )}
-                </TableCell>
-            );
-        }
-
-        if (column.key === 'tax_rate') {
-            return (
-                <TableCell key={column.key}>
-                    {!readonly ? (
-                        <Input
-                            type="number"
-                            size="sm"
-                            value={String(item.tax_rate)}
-                            onValueChange={(value) => handleItemChange(rowIndex, 'tax_rate', parseFloat(value) || 0)}
-                            min="0"
-                            max="100"
-                            step="0.01"
-                            endContent="%"
-                        />
-                    ) : (
-                        <span className="text-sm">{item.tax_rate}%</span>
-                    )}
-                </TableCell>
-            );
-        }
-
-        if (column.key === 'total') {
-            return (
-                <TableCell key={column.key}>
-                    <div className="text-sm font-semibold">
-                        ₹{(Number(item.line_total) || (calculateLineItemTotal(item) + calculateLineItemTax(item))).toFixed(2)}
-                    </div>
-                </TableCell>
-            );
-        }
-
-        if (column.key === 'actions') {
-            return (
-                <TableCell key={column.key}>
-                    <Tooltip content="Remove item" color="danger">
-                        <Button
-                            isIconOnly
-                            size="sm"
-                            variant="light"
-                            color="danger"
-                            onPress={() => handleRemoveItem(rowIndex)}
-                            isDisabled={items.length === 1}
-                        >
-                            <Trash2 className="w-4 h-4" />
-                        </Button>
-                    </Tooltip>
-                </TableCell>
-            );
-        }
-
         return (
-            <TableCell key={column.key}>
-                <span className="text-sm text-gray-400">—</span>
-            </TableCell>
+            <div className="flex min-w-0 flex-col gap-1.5">
+                <SearchableSelect
+                    aria-label="Service"
+                    placeholder={isLoadingServices ? 'Loading services…' : 'Search service (optional)'}
+                    items={serviceOptions}
+                    selectedKey={item.service_id}
+                    onSelectionChange={(key) => key && handleItemChange(index, 'service_id', key)}
+                    isDisabled={isLoadingServices}
+                />
+                <Input
+                    size="sm"
+                    aria-label="Description"
+                    value={item.description ?? ''}
+                    onValueChange={(value) => handleItemChange(index, 'description', value)}
+                    placeholder="Description (shown on invoice)"
+                    isRequired
+                />
+            </div>
         );
     };
 
+    const removeButton = (index) => (
+        <Button
+            isIconOnly
+            size="sm"
+            variant="light"
+            color="danger"
+            aria-label={`Remove item ${index + 1}`}
+            onPress={() => handleRemoveItem(index)}
+            isDisabled={items.length === 1}
+            className="min-w-10 min-h-10"
+        >
+            <Trash2 className="w-4 h-4" />
+        </Button>
+    );
+
+    const gridCols = readonly ? GRID_COLS_READONLY : showTax ? GRID_COLS : GRID_COLS_NO_TAX;
+    const readonlyNumber = (value, prefix = '', suffix = '') => (
+        <span className="text-sm text-gray-800 tabular-nums">{prefix}{value}{suffix}</span>
+    );
+
+    const emptyState = (
+        <div className="text-center py-6 text-gray-500 border border-dashed border-gray-200 rounded-lg">
+            <p className="text-sm">No items added yet</p>
+        </div>
+    );
+
     return (
-        <div className={outerGap}>
-            <div className={`${mobileGap} md:hidden`}>
+        <div className={cn('@container', compact ? 'space-y-2' : 'space-y-4')}>
+            {/* Narrow container: stacked cards */}
+            <div className={cn('@xl:hidden', compact ? 'space-y-2' : 'space-y-3')}>
+                {items.length === 0 && emptyState}
                 {items.map((item, index) => (
-                    <div
-                        key={item.id || index}
-                        className="bg-white border border-gray-200 rounded-lg p-3 shadow-sm relative"
-                    >
-                        {!readonly && (
-                            <button
-                                type="button"
-                                onClick={() => handleRemoveItem(index)}
-                                className="absolute right-2 top-2 p-2 rounded-full hover:bg-gray-100 text-gray-500"
-                                disabled={items.length === 1}
-                            >
-                                <Trash2 className="w-4 h-4" />
-                            </button>
-                        )}
-
-                        <div className="flex flex-col gap-3">
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs font-semibold text-gray-600">Service</span>
-                                {!readonly ? (
-                                    <Select
-                                        size="sm"
-                                        placeholder="Select service"
-                                        selectedKeys={item.service_id ? [String(item.service_id)] : []}
-                                        onSelectionChange={(keys) => {
-                                            const selectedKey = Array.from(keys)[0];
-                                            if (selectedKey) {
-                                                handleItemChange(index, 'service_id', selectedKey);
-                                            }
-                                        }}
-                                        isDisabled={isLoadingServices}
-                                        startContent={<Search className="w-3 h-3" />}
-                                    >
-                                        {services.map((service) => (
-                                            <SelectItem key={String(service.id)} value={String(service.id)}>
-                                                {service.name}
-                                            </SelectItem>
-                                        ))}
-                                    </Select>
-                                ) : (
-                                    <span className="text-sm text-gray-700">
-                                        {resolveServiceDisplayName(item, services)}
-                                    </span>
-                                )}
+                    <div key={item.id || index} className="bg-white border border-gray-200 rounded-lg p-3 shadow-sm">
+                        <div className="flex items-start gap-2">
+                            <span className="mt-2 text-xs font-semibold text-gray-400 tabular-nums">{index + 1}.</span>
+                            <div className="min-w-0 flex-1">{itemCell(item, index)}</div>
+                            {!readonly && removeButton(index)}
+                        </div>
+                        <div className={cn('mt-3 grid gap-2', showTax ? 'grid-cols-3' : 'grid-cols-2')}>
+                            <div className="flex min-w-0 flex-col gap-1">
+                                <span className="text-xs font-medium text-gray-600">Qty</span>
+                                {readonly ? readonlyNumber(item.quantity) : qtyInput(item, index)}
                             </div>
-
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs font-semibold text-gray-600">Description</span>
-                                {!readonly ? (
-                                    <Input
-                                        size="sm"
-                                        value={item.description}
-                                        onValueChange={(value) => handleItemChange(index, 'description', value)}
-                                        placeholder="Item description"
-                                        isRequired
-                                    />
-                                ) : (
-                                    <span className="text-sm text-gray-800">{item.description}</span>
-                                )}
+                            <div className="flex min-w-0 flex-col gap-1">
+                                <span className="text-xs font-medium text-gray-600">Unit price</span>
+                                {readonly ? readonlyNumber(item.unit_price, '₹') : priceInput(item, index)}
                             </div>
-
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="flex flex-col gap-1">
-                                    <span className="text-xs font-semibold text-gray-600">Quantity</span>
-                                    {!readonly ? (
-                                        <Input
-                                            type="number"
-                                            size="sm"
-                                            value={String(item.quantity)}
-                                            onValueChange={(value) => handleItemChange(index, 'quantity', parseFloat(value) || 1)}
-                                            min="1"
-                                            step="1"
-                                        />
-                                    ) : (
-                                        <span className="text-sm text-gray-800">{item.quantity}</span>
-                                    )}
-                                </div>
-
-                                <div className="flex flex-col gap-1">
-                                    <span className="text-xs font-semibold text-gray-600">Unit Price</span>
-                                    {!readonly ? (
-                                        <Input
-                                            type="number"
-                                            size="sm"
-                                            value={String(item.unit_price)}
-                                            onValueChange={(value) => handleItemChange(index, 'unit_price', parseFloat(value) || 0)}
-                                            min="0"
-                                            step="0.01"
-                                            startContent="₹"
-                                        />
-                                    ) : (
-                                        <span className="text-sm text-gray-800">₹{item.unit_price}</span>
-                                    )}
-                                </div>
-                            </div>
-
                             {showTax && (
-                                <div className="flex flex-col gap-1">
-                                    <span className="text-xs font-semibold text-gray-600">Tax %</span>
-                                    {!readonly ? (
-                                        <Input
-                                            type="number"
-                                            size="sm"
-                                            value={String(item.tax_rate)}
-                                            onValueChange={(value) => handleItemChange(index, 'tax_rate', parseFloat(value) || 0)}
-                                            min="0"
-                                            max="100"
-                                            step="0.01"
-                                            endContent="%"
-                                        />
-                                    ) : (
-                                        <span className="text-sm text-gray-800">{item.tax_rate}%</span>
-                                    )}
+                                <div className="flex min-w-0 flex-col gap-1">
+                                    <span className="text-xs font-medium text-gray-600">Tax</span>
+                                    {readonly ? readonlyNumber(item.tax_rate, '', '%') : taxInput(item, index)}
                                 </div>
                             )}
-
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold text-gray-600">Line total</span>
-                                <span className="text-sm font-semibold text-gray-900">
-                                    ₹{(calculateLineItemTotal(item) + calculateLineItemTax(item)).toFixed(2)}
-                                </span>
-                            </div>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between border-t border-gray-100 pt-2">
+                            <span className="text-xs font-medium text-gray-600">Line total</span>
+                            <span className="text-sm font-semibold text-gray-900 tabular-nums">{formatMoney(lineTotal(item, readonly))}</span>
                         </div>
                     </div>
                 ))}
-
-                {items.length === 0 && (
-                    <div className="text-center py-6 text-gray-500 border border-dashed border-gray-200 rounded-lg">
-                        <p className="text-sm">No items added yet</p>
-                        <p className="text-xs mt-1">Tap &quot;Add Line Item&quot; to start adding services</p>
-                    </div>
-                )}
             </div>
 
-            {/* Desktop Table */}
-            <div className="hidden md:block border border-gray-200 rounded-lg overflow-hidden">
-                <div className="overflow-x-auto">
-                    <div className="min-w-[720px]">
-                        <Table
-                            aria-label="Invoice line items"
-                            removeWrapper
-                            size={compact ? 'sm' : 'md'}
-                            classNames={{
-                                th: `bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 ${compact ? 'text-xs' : ''}`,
-                                td: compact ? 'py-1' : 'py-2',
-                            }}
-                        >
-                            <TableHeader>
-                                {columns.filter(Boolean).map((column) => (
-                                    <TableColumn key={column.key} width={column.width}>
-                                        {column.label}
-                                    </TableColumn>
-                                ))}
-                            </TableHeader>
-                            <TableBody>
-                                {items.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={columns.length}>
-                                            <div className="text-center py-8 text-gray-500">
-                                                <p className="text-sm">No items added yet</p>
-                                                <p className="text-xs mt-1">Click &quot;Add Line Item&quot; to start adding services</p>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ) : (
-                                    items.map((item, rowIndex) => (
-                                        <TableRow key={item.id || rowIndex}>
-                                            {columns.filter(Boolean).map((column) => renderDesktopCell(column, item, rowIndex))}
-                                        </TableRow>
-                                    ))
-                                )}
-                            </TableBody>
-                        </Table>
-                    </div>
+            {/* Wide container: compact grid */}
+            <div className="hidden @xl:block border border-gray-200 rounded-lg" role="table" aria-label="Invoice line items">
+                <div
+                    role="row"
+                    className={cn('grid gap-2 items-center bg-gray-50 border-b border-gray-200 px-3 py-2 rounded-t-lg text-xs font-semibold text-gray-700', gridCols)}
+                >
+                    <span role="columnheader">Item</span>
+                    <span role="columnheader">Qty</span>
+                    <span role="columnheader">Price</span>
+                    {(showTax || readonly) && <span role="columnheader">Tax</span>}
+                    <span role="columnheader" className="text-right">Total</span>
+                    {!readonly && <span role="columnheader" className="sr-only">Actions</span>}
                 </div>
+                {items.length === 0 && <div className="p-3">{emptyState}</div>}
+                {items.map((item, index) => (
+                    <div
+                        key={item.id || index}
+                        role="row"
+                        className={cn(
+                            'grid gap-2 px-3 border-b border-gray-100 last:border-b-0',
+                            readonly ? 'items-center' : 'items-start',
+                            compact ? 'py-2' : 'py-3',
+                            gridCols,
+                        )}
+                    >
+                        <div role="cell" className="min-w-0">{itemCell(item, index)}</div>
+                        <div role="cell">{readonly ? readonlyNumber(item.quantity) : qtyInput(item, index)}</div>
+                        <div role="cell">{readonly ? readonlyNumber(item.unit_price, '₹') : priceInput(item, index)}</div>
+                        {(showTax || readonly) && (
+                            <div role="cell">{readonly ? readonlyNumber(item.tax_rate, '', '%') : taxInput(item, index)}</div>
+                        )}
+                        <div role="cell" className={cn('text-right text-sm font-semibold text-gray-900 tabular-nums', !readonly && 'pt-2.5')}>
+                            {formatMoney(lineTotal(item, readonly))}
+                        </div>
+                        {!readonly && <div role="cell" className="flex justify-end">{removeButton(index)}</div>}
+                    </div>
+                ))}
             </div>
 
-            {/* Add Item Button */}
             {!readonly && (
                 <div className="space-y-2">
                     {tableError && (
-                        <p className="text-sm text-red-600" role="alert">
-                            {tableError}
-                        </p>
+                        <p className="text-sm text-red-600" role="alert">{tableError}</p>
                     )}
                     <Button
                         color="primary"
                         variant="flat"
                         startContent={<Plus className="w-4 h-4" />}
                         onPress={handleAddItem}
-                        fullWidth
+                        className="w-full @xl:w-auto min-h-10"
                     >
-                        Add Line Item
+                        Add line item
                     </Button>
                 </div>
             )}

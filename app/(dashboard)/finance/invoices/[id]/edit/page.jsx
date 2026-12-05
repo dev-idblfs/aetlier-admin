@@ -14,6 +14,7 @@ import {
     useGetInvoiceQuery,
     useUpdateInvoiceMutation,
     useGetServicesQuery,
+    useGetInvoiceSettingsQuery,
     useGetDoctorsQuery,
     useGetUserWalletQuery,
 } from '@/redux/services/api';
@@ -32,11 +33,14 @@ import { InvoiceSection, InvoiceAlert, InvoiceEmptyState, RelatedLinks } from '@
 import { calculateInvoiceTotal } from '@/utils/invoice/calculations';
 import { formatCurrency } from '@/utils/dateFormatters';
 import { getDefaultDueDate } from '@/utils/invoice/paymentTerms';
+import { formatLocalDateYmd } from '@/utils/dateFormatters';
 import {
     useInvoiceCustomerSearch,
     formatCustomerAddressForForm,
     parseCustomerAddressForPayload,
 } from '@/hooks/useInvoiceCustomerSearch';
+
+const EDITABLE_STATUSES = ['DRAFT', 'SENT'];
 
 export default function EditInvoicePage({ params }) {
     const unwrappedParams = use(params);
@@ -46,6 +50,7 @@ export default function EditInvoicePage({ params }) {
     const { data: invoice, isLoading, error } = useGetInvoiceQuery(unwrappedParams.id);
     const [updateInvoice, { isLoading: isUpdating }] = useUpdateInvoiceMutation();
     const { data: servicesData } = useGetServicesQuery();
+    const { data: settings } = useGetInvoiceSettingsQuery();
     const { data: doctorsData, isLoading: isLoadingDoctors } = useGetDoctorsQuery();
     const services = servicesData || [];
     const {
@@ -79,8 +84,8 @@ export default function EditInvoicePage({ params }) {
             customer_gender: '',
             customer_city: '',
             doctor_user_id: '',
-            invoice_date: new Date().toISOString().split('T')[0],
-            due_date: new Date().toISOString().split('T')[0],
+            invoice_date: formatLocalDateYmd(),
+            due_date: formatLocalDateYmd(),
             payment_terms: 'DUE_ON_RECEIPT',
             notes: '',
             terms_conditions: '',
@@ -157,10 +162,10 @@ export default function EditInvoicePage({ params }) {
             doctor_user_id: invoice.doctor_user_id ? String(invoice.doctor_user_id) : '',
             invoice_date: invoice.invoice_date
                 ? String(invoice.invoice_date).slice(0, 10)
-                : new Date().toISOString().split('T')[0],
+                : formatLocalDateYmd(),
             due_date: invoice.due_date
                 ? String(invoice.due_date).slice(0, 10)
-                : new Date().toISOString().split('T')[0],
+                : formatLocalDateYmd(),
             payment_terms: invoice.payment_terms || 'DUE_ON_RECEIPT',
             notes: invoice.notes || '',
             terms_conditions: invoice.terms || '',
@@ -199,58 +204,17 @@ export default function EditInvoicePage({ params }) {
         });
     }, [lineItems, discountType, discountValue, coinsRedeemed]);
 
-    // Handle payment terms change side effect
-    useEffect(() => {
-        // Only update due date if dirty? 
-        // Or if we change payment terms explicitly.
-        // If we load existing, due_date is set.
-        // If user changes payment_terms, update due_date.
-        // But initialization also fires this effect.
-        // Ideally we check if `payment_terms` field is dirty or touched.
-        // But `reset` sets `isDirty` to false. 
-        // So safe to assume if `payment_terms` or `invoice_date` changes after loading?
-        // Actually, simplest is: if user changes payment_terms, we want logic.
-        // But simpler: just let it calc. If it matches existing, no unexpected change.
-    }, [paymentTerms, invoiceDate, setValue]);
-
-    // Better hook for payment terms:
-    // We can't easily detect "user change" vs "programmatic change" in useEffect easily without ref.
-    // But `InvoiceDetailsFields` removed the prop.
-    // Let's implement logic: when `paymentTerms` changes, recalc due date, UNLESS it was just reset.
-    // If we rely on watcher, it fires on reset too.
-    // We can compare with `invoice.due_date` if matches logic?
-    // Let's keep it simple: if `payment_terms` changes, update `due_date`.
-    // But we need to avoid overwriting the `due_date` loaded from DB if it was custom?
-    // If DB `due_date` matches `payment_terms` logic, fine.
-    // We'll rely on the manual edit of due date if needed.
-    // Actually, `InvoiceDetailsFields` allows editing due date.
-    // If I put `useEffect` here, it will overwrite manual `due_date` edits if `payment_terms` or `invoice_date` logic runs.
-
-    const handlePaymentTermsChange = (term) => {
-        const dueDate = getDefaultDueDate(term, invoiceDate);
-        setValue('payment_terms', term);
-        setValue('due_date', dueDate.toISOString().split('T')[0]);
-    };
-
-    // We don't have the prop on `InvoiceDetailsFields` anymore.
-    // So `InvoiceDetailsFields` changes `payment_terms` field directly.
-    // So we MUST use `useEffect` or `onChange` on the field Controller.
-    // But `InvoiceDetailsFields` uses `FormSelect`.
-    // We can't attach handler there without modifying `InvoiceDetailsFields`.
-    // Modification: Use `useEffect` properly.
-    // To avoid loop/overwrite on initial load:
-    // Check if `methods.formState.isDirty`?
-    // Or just accept the behavior that PaymentTerms drives DueDate.
+    // Payment terms / invoice date drive the due date once the user edits either.
     useEffect(() => {
         if (methods.formState.dirtyFields.payment_terms || methods.formState.dirtyFields.invoice_date) {
             const dueDate = getDefaultDueDate(paymentTerms, invoiceDate);
-            setValue('due_date', dueDate.toISOString().split('T')[0]);
+            setValue('due_date', dueDate);
         }
     }, [paymentTerms, invoiceDate, methods.formState.dirtyFields, setValue]);
 
 
     // Submit handler
-    const onSubmit = async (data, asDraft = false) => {
+    const onSubmit = async (data) => {
         clearErrors('root');
 
         if (invoice && invoice.status === 'PAID') {
@@ -283,7 +247,6 @@ export default function EditInvoicePage({ params }) {
                 discount_type: data.discount_type,
                 discount_value: data.discount_value,
                 coins_redeemed: data.coins_redeemed || 0,
-                status: asDraft ? 'DRAFT' : invoice?.status || 'DRAFT',
                 line_items: data.line_items.map(item => ({
                     service_id: item.service_id || undefined,
                     description: item.description,
@@ -301,15 +264,7 @@ export default function EditInvoicePage({ params }) {
         }
     };
 
-    const handleSaveDraft = handleSubmit(
-        (data) => onSubmit(data, true),
-        onInvalid
-    );
-
-    const handleUpdateInvoice = handleSubmit(
-        (data) => onSubmit(data, false),
-        onInvalid
-    );
+    const handleUpdateInvoice = handleSubmit(onSubmit, onInvalid);
 
     if (isLoading) {
         return (
@@ -339,13 +294,15 @@ export default function EditInvoicePage({ params }) {
         );
     }
 
-    // Prevent editing paid invoices
-    if (invoice.status === 'PAID') {
+    // Backend accepts edits only while DRAFT or SENT (no payment recorded, not cancelled).
+    if (!EDITABLE_STATUSES.includes(invoice.status)) {
         return (
             <InvoiceEmptyState
                 icon={<AlertCircle className="w-16 h-16 text-warning" />}
-                title="Cannot Edit Paid Invoice"
-                message="This invoice has been paid and cannot be edited."
+                title="This invoice can no longer be edited"
+                message={invoice.status === 'CANCELLED'
+                    ? 'Cancelled invoices are read-only.'
+                    : 'A payment has been recorded on this invoice, so its line items and totals are locked.'}
                 actions={[
                     {
                         label: 'View Invoice',
@@ -362,24 +319,13 @@ export default function EditInvoicePage({ params }) {
         );
     }
 
-    // Build actions array
-    const actions = [];
-    if (invoice.status === 'DRAFT') {
-        actions.push({
-            label: 'Save as Draft',
-            variant: 'flat',
-            icon: <Save className="w-4 h-4" />,
-            onPress: handleSaveDraft,
-            loading: isUpdating,
-        });
-    }
-    actions.push({
-        label: 'Update Invoice',
+    const actions = [{
+        label: 'Save changes',
         color: 'primary',
         icon: <Save className="w-4 h-4" />,
         onPress: handleUpdateInvoice,
         loading: isUpdating,
-    });
+    }];
 
     return (
         <InvoiceLayout
@@ -393,7 +339,7 @@ export default function EditInvoicePage({ params }) {
             ]}
             actions={actions}
         >
-            <Form methods={methods} onSubmit={(data) => onSubmit(data, false)} className="contents">
+            <Form methods={methods} onSubmit={onSubmit} className="contents">
                 <FormErrorSummary error={methods.formState.errors.root?.message} className="mb-3" />
 
                 <RelatedLinks
@@ -440,8 +386,8 @@ export default function EditInvoicePage({ params }) {
                     />
                 )}
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-                    <div className="lg:col-span-8 space-y-3 min-w-0">
+                <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_20rem] gap-3 items-start">
+                    <div className="space-y-3 min-w-0">
                         <InvoiceSection title="Customer & invoice" compact>
                             <div className="space-y-3">
                                 <CustomerSelector
@@ -480,6 +426,7 @@ export default function EditInvoicePage({ params }) {
                                         items={field.value}
                                         onChange={field.onChange}
                                         services={services}
+                                        defaultTaxRate={settings?.default_tax_rate ?? 18}
                                         compact
                                     />
                                 )}
@@ -496,8 +443,8 @@ export default function EditInvoicePage({ params }) {
                         </InvoiceSection>
                     </div>
 
-                    <aside className="lg:col-span-4 min-w-0">
-                        <div className="lg:sticky lg:top-20 space-y-3">
+                    <aside className="min-w-0">
+                        <div className="xl:sticky xl:top-20 space-y-3">
                             {invoice?.user_id && (
                                 <CoinsRedemption
                                     value={coinsRedeemed}
@@ -514,8 +461,8 @@ export default function EditInvoicePage({ params }) {
                                 discountType={discountType}
                                 discountValue={discountValue}
                                 coinsRedeemed={coinsRedeemed}
-                                onDiscountTypeChange={(type) => setValue('discount_type', type)}
-                                onDiscountValueChange={(value) => setValue('discount_value', value)}
+                                onDiscountTypeChange={(type) => setValue('discount_type', type, { shouldDirty: true })}
+                                onDiscountValueChange={(value) => setValue('discount_value', value, { shouldDirty: true })}
                                 compact
                             />
                         </div>

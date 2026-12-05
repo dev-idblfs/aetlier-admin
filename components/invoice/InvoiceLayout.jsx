@@ -4,7 +4,7 @@
  */
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Button } from '@/lib/heroui';
 import { Download, Printer, Mail, Eye } from '@/lib/icons';
 import PageHeader from '@/components/ui/PageHeader';
@@ -16,8 +16,10 @@ function getStatusColor(status) {
             return 'bg-success-100 text-success-700 border-success-300';
         case 'PARTIALLY_PAID':
             return 'bg-warning-100 text-warning-700 border-warning-300';
-        case 'UNPAID':
+        case 'OVERDUE':
             return 'bg-danger-100 text-danger-700 border-danger-300';
+        case 'SENT':
+            return 'bg-blue-50 text-blue-700 border-blue-200';
         case 'DRAFT':
             return 'bg-gray-100 text-gray-700 border-gray-300';
         case 'CANCELLED':
@@ -37,6 +39,13 @@ export default function InvoiceLayout({
     className = '',
     compact = true,
 }) {
+    // Header actions are memoized by label/state; read handlers through a ref so
+    // a button never fires a stale closure from an earlier render.
+    const actionsRef = useRef(actions);
+    useEffect(() => {
+        actionsRef.current = actions;
+    });
+
     const actionsKey = actions
         .map((action, index) => `${index}:${action.label}:${action.loading}:${action.disabled}`)
         .join('|');
@@ -51,7 +60,10 @@ export default function InvoiceLayout({
                         color={action.color || 'default'}
                         variant={action.variant || 'flat'}
                         startContent={action.icon}
-                        onPress={action.onPress || action.onClick}
+                        onPress={() => {
+                            const latest = actionsRef.current[index];
+                            (latest?.onPress || latest?.onClick)?.();
+                        }}
                         isDisabled={action.disabled}
                         isLoading={action.loading}
                         className={`text-sm ${action.className || ''}`}
@@ -87,7 +99,7 @@ export default function InvoiceLayout({
                         <span
                             className={`px-2 py-0.5 text-xs font-semibold rounded-full border ${getStatusColor(status)}`}
                         >
-                            {status.replace('_', ' ')}
+                            {status.replaceAll('_', ' ')}
                         </span>
                     )}
                 </div>

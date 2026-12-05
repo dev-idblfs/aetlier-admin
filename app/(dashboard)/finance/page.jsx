@@ -37,7 +37,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ListPageLayout, StatusBadge, LinkButton } from '@/components/ui';
 import { useGetFinancialDashboardQuery, useGetInvoicesQuery, useGetExpensesQuery } from '@/redux/services/api';
-import { formatDate, formatCurrency } from '@/utils/dateFormatters';
+import { formatDate, formatCurrency, ymdFromLocalParts } from '@/utils/dateFormatters';
 import { useSelector } from 'react-redux';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 
@@ -82,8 +82,8 @@ function getDateRange(rangeKey) {
     }
 
     return {
-        date_from: dateFrom.toISOString().split('T')[0],
-        date_to: dateTo.toISOString().split('T')[0],
+        date_from: ymdFromLocalParts(dateFrom),
+        date_to: ymdFromLocalParts(dateTo),
     };
 }
 

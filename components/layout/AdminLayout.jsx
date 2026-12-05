@@ -127,7 +127,7 @@ export default function AdminLayout({ children }) {
                 {/* Main content - responsive margin */}
                 <div className={`
                     min-h-screen flex flex-col transition-all duration-300
-                    ${isCollapsed ? 'md:ml-[80px]' : 'md:ml-[280px]'}
+                    ${isCollapsed ? 'lg:ml-[80px]' : 'lg:ml-[280px]'}
                 `}>
                     <Header />
                     <main className="flex-1 px-3 py-3 md:px-4 md:py-4">
