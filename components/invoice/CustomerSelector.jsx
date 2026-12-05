@@ -19,6 +19,7 @@ import {
     SelectItem,
     Textarea,
     Spinner,
+    OptionImage,
 } from '@/lib/heroui';
 import { Search, Plus, User, Mail, Phone, MapPin, Building2 } from '@/lib/icons';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -315,7 +316,7 @@ export default function CustomerSelector({
                                 >
                                     <div className="flex flex-col gap-1">
                                         <div className="flex items-center gap-2">
-                                            <User className="w-4 h-4 text-gray-400" />
+                                            <OptionImage src={customer.picture} name={customer.display_name} className="size-6" />
                                             <span className="font-medium">{customer.display_name}</span>
                                         </div>
                                         <div className="flex items-center gap-4 text-xs text-gray-500">
@@ -365,7 +366,7 @@ export default function CustomerSelector({
                 ) : (
                     <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
                         <div className="flex items-start gap-3">
-                            <User className="w-5 h-5 text-gray-600 mt-1" />
+                            <OptionImage src={selectedCustomer?.picture} name={selectedCustomer?.display_name} className="size-10" />
                             <div>
                                 <p className="font-semibold text-gray-900">{selectedCustomer?.display_name}</p>
                                 {selectedCustomer?.email && (

@@ -458,9 +458,49 @@ export function Select({
 }
 
 /**
+ * Small image for picker options: round for people, rounded square for things.
+ * Falls back to initials (people) or a neutral tile (things) when there is no
+ * image or it fails to load.
+ */
+export function OptionImage({ src, name, shape = 'circle', className }) {
+  const [failed, setFailed] = useState(false);
+  const round = shape === 'circle' ? 'rounded-full' : 'rounded-md';
+  const base = cn('size-8 shrink-0 border border-gray-200 bg-gray-100', round, className);
+  if (src && !failed) {
+    return <img src={src} alt="" className={cn(base, 'object-cover')} onError={() => setFailed(true)} loading="lazy" />;
+  }
+  const initials = String(name || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+  return (
+    <span aria-hidden className={cn(base, 'flex items-center justify-center text-[11px] font-semibold text-gray-500')}>
+      {initials || '•'}
+    </span>
+  );
+}
+
+/** One picker option: optional image, label, and a muted description line. */
+export function OptionLabel({ item, withImage = false }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2.5">
+      {withImage ? <OptionImage src={item.imageUrl} name={item.label} shape={item.imageShape} /> : null}
+      <div className="flex min-w-0 flex-col">
+        <span className="truncate">{item.label}</span>
+        {item.description ? <span className="truncate text-xs text-gray-500">{item.description}</span> : null}
+      </div>
+    </div>
+  );
+}
+
+/**
  * Type-to-filter single select (HeroUI ComboBox). Popover renders in a portal,
  * so it is not clipped inside scrollable tables or modals.
- * items: [{ id, label, description? }]
+ * items: [{ id, label, description?, imageUrl?, imageShape?: 'circle' | 'square' }]
+ * Pass `withImages` to reserve an image slot (fallback initials) for every option;
+ * the selected option's image is also shown inside the field.
  */
 export function SearchableSelect({
   items = [],
@@ -469,23 +509,41 @@ export function SearchableSelect({
   label,
   placeholder = 'Search…',
   emptyLabel = 'No matches',
+  description,
+  errorMessage,
+  isInvalid,
   isDisabled,
   isRequired,
+  withImages = false,
   className,
   'aria-label': ariaLabel,
 }) {
+  const key = selectedKey == null || selectedKey === '' ? null : String(selectedKey);
+  const selected = key ? items.find((item) => String(item.id) === key) : null;
+  const showImages = withImages || items.some((item) => item.imageUrl);
   return (
     <div className={cn('w-full min-w-0 flex flex-col gap-1', className)}>
-      {label ? <span className="text-xs font-medium text-gray-600 leading-none">{label}</span> : null}
+      {label ? (
+        <span className="text-xs font-medium text-gray-600 leading-none">
+          {label}
+          {isRequired ? <span className="text-danger"> *</span> : null}
+        </span>
+      ) : null}
       <HeroComboBox
         fullWidth
         aria-label={ariaLabel || label || placeholder}
-        selectedKey={selectedKey == null || selectedKey === '' ? null : String(selectedKey)}
-        onSelectionChange={(key) => onSelectionChange?.(key == null ? null : String(key))}
+        selectedKey={key}
+        onSelectionChange={(next) => onSelectionChange?.(next == null ? null : String(next))}
         isDisabled={isDisabled}
         isRequired={isRequired}
+        isInvalid={isInvalid || Boolean(errorMessage)}
       >
         <HeroComboBox.InputGroup>
+          {showImages && selected ? (
+            <span className="flex items-center ps-2">
+              <OptionImage src={selected.imageUrl} name={selected.label} shape={selected.imageShape} className="size-6" />
+            </span>
+          ) : null}
           <HeroInput placeholder={placeholder} className="min-h-10" />
           <HeroComboBox.Trigger />
         </HeroComboBox.InputGroup>
@@ -493,16 +551,15 @@ export function SearchableSelect({
           <ListBox renderEmptyState={() => <div className="px-3 py-2 text-sm text-gray-500">{emptyLabel}</div>}>
             {items.map((item) => (
               <ListBox.Item key={String(item.id)} id={String(item.id)} textValue={item.label}>
-                <div className="flex min-w-0 flex-col">
-                  <span className="truncate">{item.label}</span>
-                  {item.description ? <span className="truncate text-xs text-gray-500">{item.description}</span> : null}
-                </div>
+                <OptionLabel item={item} withImage={showImages} />
                 <ListBox.ItemIndicator />
               </ListBox.Item>
             ))}
           </ListBox>
         </HeroComboBox.Popover>
       </HeroComboBox>
+      {description && !errorMessage ? <span className="text-xs text-gray-500">{description}</span> : null}
+      {errorMessage ? <span className="text-xs text-danger" role="alert">{errorMessage}</span> : null}
     </div>
   );
 }

@@ -17,6 +17,7 @@ import { Form } from '@/components/ui/Form';
 import {
   FormInput,
   FormSelect,
+  FormSearchableSelect,
   FormTextarea,
   FormRow,
   FormDivider,
@@ -44,6 +45,8 @@ import {
 import { withUserPermissions } from '@/utils/navAccess';
 import AccessDenied from '@/components/AccessDenied';
 import { cn } from '@/utils/cn';
+import { doctorOptions, serviceOptions } from '@/utils/pickerOptions';
+import { normalizeApiList } from '@/utils/normalizeApiList';
 
 const CLINIC_LABEL = 'Aetlier Wellness Clinic';
 
@@ -132,9 +135,10 @@ export default function NewAppointmentPage() {
   );
   const createPatient = (data) => createCustomer(data).unwrap();
 
-  const { data: doctorsData } = useGetDoctorsQuery(undefined, { skip: !canReadDoctors });
+  // New bookings: only doctors who can take appointments (backend enforces this too).
+  const { data: doctorsData } = useGetDoctorsQuery({ is_active: true }, { skip: !canReadDoctors });
   const [createAppointment, { isLoading }] = useCreateAppointmentMutation();
-  const doctors = doctorsData?.doctors || doctorsData || [];
+  const doctorItems = useMemo(() => doctorOptions(doctorsData), [doctorsData]);
 
   const methods = useForm({
     resolver: zodResolver(appointmentSchema),
@@ -168,13 +172,14 @@ export default function NewAppointmentPage() {
     () => (Array.isArray(doctorServices) ? doctorServices : []),
     [doctorServices],
   );
+  const serviceItems = useMemo(() => serviceOptions(serviceList), [serviceList]);
   const availableSlots = useMemo(() => {
     const list = Array.isArray(slots) ? slots : [];
     return list.filter((s) => s.is_available !== false);
   }, [slots]);
 
   const selectedService = serviceList.find((s) => String(s.service_id) === String(serviceId));
-  const selectedDoctor = doctors.find((d) => String(d.user_id || d.id) === String(doctorId));
+  const selectedDoctor = normalizeApiList(doctorsData).find((d) => String(d.user_id || d.id) === String(doctorId));
   const feePreview = useMemo(() => {
     if (mode === 'online') {
       const fee = selectedDoctor?.consultation_fee;
@@ -368,27 +373,16 @@ export default function NewAppointmentPage() {
 
           <FormSectionCard embedded title="Booking">
             <FormRow columns={2}>
-              <FormSelect
+              <FormSearchableSelect
                 name="doctor_id"
                 label="Doctor"
-                placeholder="Select doctor"
+                placeholder="Search doctor"
+                items={doctorItems}
                 isRequired
                 isDisabled={!canReadDoctors}
-              >
-                {doctors.map((doctor) => {
-                  const id = doctor.user_id || doctor.id;
-                  const name =
-                    doctor.name ||
-                    `${doctor.first_name || ''} ${doctor.last_name || ''}`.trim() ||
-                    doctor.email ||
-                    String(id);
-                  return (
-                    <SelectItem key={id} value={id} textValue={name}>
-                      {name}
-                    </SelectItem>
-                  );
-                })}
-              </FormSelect>
+                withImages
+                emptyLabel="No active doctors"
+              />
               <FormSelect name="consultation_mode" label="Mode" isRequired>
                 <SelectItem key="in_person" value="in_person" textValue="In-clinic">
                   In-clinic
@@ -397,23 +391,16 @@ export default function NewAppointmentPage() {
                   Online
                 </SelectItem>
               </FormSelect>
-              <FormSelect
+              <FormSearchableSelect
                 name="service_id"
                 label="Service"
-                placeholder={doctorId ? 'Select service' : 'Select doctor first'}
+                placeholder={doctorId ? 'Search service' : 'Select doctor first'}
+                items={serviceItems}
                 isRequired
                 isDisabled={!doctorId || loadingServices}
-              >
-                {serviceList.map((svc) => (
-                  <SelectItem
-                    key={svc.service_id}
-                    value={svc.service_id}
-                    textValue={svc.name || svc.service_id}
-                  >
-                    {svc.name || svc.service_id}
-                  </SelectItem>
-                ))}
-              </FormSelect>
+                withImages
+                emptyLabel="This doctor offers no services in this mode"
+              />
               {mode === 'online' ? (
                 <FormSelect name="media_mode" label="Media" placeholder="Video">
                   <SelectItem key="video" value="video">Video</SelectItem>

@@ -45,6 +45,7 @@ export {
   FormInput,
   FormTextarea,
   FormSelect,
+  FormSearchableSelect,
   FormSwitchRow,
   FormDivider,
   FormTagInput,

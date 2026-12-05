@@ -53,7 +53,7 @@ export default function NewInvoicePage() {
         keepUnusedDataFor: 600,
     });
     const { data: settings } = useGetInvoiceSettingsQuery();
-    const { data: doctorsData, isLoading: isLoadingDoctors } = useGetDoctorsQuery();
+    const { data: doctorsData, isLoading: isLoadingDoctors } = useGetDoctorsQuery({ is_active: true });
     const {
         handleSearchCustomers,
         handleCreateCustomer,

@@ -6,7 +6,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Input, Textarea, Select, SelectItem, Switch, Button, DatePicker } from '@/lib/heroui';
+import { Input, Textarea, Select, SelectItem, Switch, Button, DatePicker, SearchableSelect } from '@/lib/heroui';
 import { X } from '@/lib/icons';
 import { Controller, useFormContext } from 'react-hook-form';
 import { parseDate } from '@internationalized/date';
@@ -207,6 +207,48 @@ export function FormTextarea({
  * Form Select
  * Styled select with outside label
  */
+/**
+ * FormSearchableSelect — react-hook-form bound SearchableSelect (type to filter,
+ * optional option images). items: see utils/pickerOptions.js.
+ */
+export function FormSearchableSelect({
+    name,
+    control,
+    items = [],
+    label,
+    placeholder,
+    description,
+    isRequired = false,
+    isDisabled = false,
+    withImages = false,
+    emptyLabel,
+    className = '',
+}) {
+    const activeControl = useFormControl(control);
+    return (
+        <Controller
+            name={name}
+            control={activeControl}
+            render={({ field, fieldState: { error } }) => (
+                <SearchableSelect
+                    label={label}
+                    placeholder={placeholder}
+                    description={description}
+                    items={items}
+                    selectedKey={field.value || null}
+                    onSelectionChange={(key) => field.onChange(key || '')}
+                    isRequired={isRequired}
+                    isDisabled={isDisabled}
+                    withImages={withImages}
+                    emptyLabel={emptyLabel}
+                    errorMessage={error?.message}
+                    className={className}
+                />
+            )}
+        />
+    );
+}
+
 export function FormSelect({
     name,
     control,

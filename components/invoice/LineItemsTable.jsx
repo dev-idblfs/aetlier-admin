@@ -14,6 +14,7 @@ import { Input, Button, SearchableSelect } from '@/lib/heroui';
 import { Plus, Trash2 } from '@/lib/icons';
 import { calculateLineItemTotal, calculateLineItemTax } from '@/utils/invoice/calculations';
 import { cn } from '@/utils/cn';
+import { serviceOptions as serviceOptionsFrom } from '@/utils/pickerOptions';
 
 const NUMERIC_FIELDS = new Set(['quantity', 'unit_price', 'tax_rate']);
 
@@ -56,14 +57,7 @@ function LineItemsTable({
 }) {
     const [tableError, setTableError] = useState('');
 
-    const serviceOptions = useMemo(
-        () => services.map((s) => ({
-            id: String(s.id),
-            label: s.name,
-            description: s.price != null ? formatMoney(s.price) : undefined,
-        })),
-        [services]
-    );
+    const serviceOptions = useMemo(() => serviceOptionsFrom(services), [services]);
 
     const handleAddItem = useCallback(() => {
         setTableError('');
@@ -156,6 +150,7 @@ function LineItemsTable({
                     selectedKey={item.service_id}
                     onSelectionChange={(key) => key && handleItemChange(index, 'service_id', key)}
                     isDisabled={isLoadingServices}
+                    withImages
                 />
                 <Input
                     size="sm"

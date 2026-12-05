@@ -30,6 +30,7 @@ import {
     Input,
     Select,
     SelectItem,
+    SearchableSelect,
     useDisclosure,
     Textarea,
     Chip,
@@ -79,6 +80,9 @@ import {
     escapeCsvValue,
 } from '@/features/appointments/utils';
 import AppointmentListCard from '@/features/appointments/components/AppointmentListCard';
+import { doctorOptions } from '@/utils/pickerOptions';
+
+const ALL_DOCTORS = 'all-doctors';
 
 export default function AppointmentsPage() {
     const router = useRouter();
@@ -138,7 +142,11 @@ export default function AppointmentsPage() {
     const [appointmentToComplete, setAppointmentToComplete] = useState(null);
 
     const services = servicesData?.services || servicesData || [];
-    const doctors = doctorsData?.doctors || doctorsData || [];
+    // Filter covers inactive doctors too (their past visits); deleted ones are excluded by the API.
+    const doctorFilterItems = useMemo(
+        () => [{ id: ALL_DOCTORS, label: 'All doctors' }, ...doctorOptions(doctorsData)],
+        [doctorsData]
+    );
     const rawAppointments = data?.appointments || [];
     const pageSize = 10;
 
@@ -650,33 +658,16 @@ export default function AppointmentsPage() {
                         </SelectItem>
                     ))}
                 </Select>
-                <Select
+                <SearchableSelect
                     label="Doctor"
-                    placeholder="All Doctors"
-                    selectedKeys={filters.doctor_id ? [filters.doctor_id] : ['all-doctors']}
-                    onSelectionChange={(keys) => {
-                        const value = Array.from(keys)[0] || '';
-                        handleFilterChange('doctor_id', value === 'all-doctors' ? '' : value);
-                    }}
-                    size="sm"
-                >
-                    <SelectItem key="all-doctors" value="all-doctors" textValue="All Doctors">
-                        All Doctors
-                    </SelectItem>
-                    {doctors.map((doctor) => {
-                        const doctorId = doctor.user_id || doctor.id;
-                        const doctorName =
-                            doctor.name ||
-                            `${doctor.first_name || ''} ${doctor.last_name || ''}`.trim() ||
-                            doctor.email ||
-                            String(doctorId);
-                        return (
-                            <SelectItem key={doctorId} value={doctorId} textValue={doctorName}>
-                                {doctorName}
-                            </SelectItem>
-                        );
-                    })}
-                </Select>
+                    placeholder="All doctors"
+                    items={doctorFilterItems}
+                    selectedKey={filters.doctor_id || ALL_DOCTORS}
+                    onSelectionChange={(key) =>
+                        handleFilterChange('doctor_id', !key || key === ALL_DOCTORS ? '' : key)
+                    }
+                    withImages
+                />
                 <Select
                     label="Service"
                     placeholder="All Services"

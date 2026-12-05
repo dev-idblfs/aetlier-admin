@@ -136,7 +136,7 @@ export default function DoctorsPage() {
             render: (row) => (
                 <div className="flex items-center gap-3">
                     <Avatar
-                        src={row?.profile_image}
+                        src={row?.avatar_url || row?.profile_image}
                         name={`${row?.first_name || ''} ${row?.last_name || ''}`.trim()}
                         size="sm"
                     />
@@ -442,7 +442,7 @@ export default function DoctorsPage() {
                     <div className="space-y-4 md:space-y-6">
                         <div className="flex items-center gap-3 md:gap-4">
                             <Avatar
-                                src={selectedDoctor.profile_image}
+                                src={selectedDoctor.avatar_url || selectedDoctor.profile_image}
                                 name={`${selectedDoctor.first_name || ''} ${selectedDoctor.last_name || ''}`.trim()}
                                 className="w-16 h-16 md:w-20 md:h-20"
                             />
@@ -538,7 +538,7 @@ export default function DoctorsPage() {
                 onOpenChange={onDeleteOpenChange}
                 onConfirm={handleDeleteConfirm}
                 title="Delete Doctor"
-                message={`Are you sure you want to delete Dr. ${selectedDoctor?.first_name} ${selectedDoctor?.last_name}? This action cannot be undone.`}
+                message={`Dr. ${selectedDoctor?.first_name} ${selectedDoctor?.last_name} will be removed from the doctor list, booking and every doctor picker, and can no longer sign in. Past appointments, invoices and prescriptions keep their history. Doctors with upcoming appointments must have them reassigned or cancelled first.`}
                 confirmLabel="Delete"
                 type="danger"
                 isLoading={isDeleting}
@@ -564,7 +564,7 @@ function DoctorMobileCard({ doctor, onClick, actions }) {
         <MobileCard onClick={onClick} actions={actions}>
             <MobileCard.Header>
                 <Avatar
-                    src={doctor.profile_image}
+                    src={doctor.avatar_url || doctor.profile_image}
                     name={`${doctor.first_name || ''} ${doctor.last_name || ''}`.trim()}
                     size="sm"
                     className="w-10 h-10"

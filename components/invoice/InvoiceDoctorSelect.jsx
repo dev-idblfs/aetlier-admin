@@ -1,42 +1,34 @@
 'use client';
 
-import { SelectItem } from '@/lib/heroui';
-import { FormSelect } from '@/components/ui/FormFields';
+import { FormSearchableSelect } from '@/components/ui/FormFields';
+import { doctorOptions } from '@/utils/pickerOptions';
 
-const normalizeDoctors = (data) =>
-    Array.isArray(data) ? data : data?.doctors || data?.items || [];
-
-const doctorId = (doctor) => doctor?.user_id || doctor?.id;
-
-const doctorLabel = (doctor) => {
-    const name = [doctor?.first_name, doctor?.last_name].filter(Boolean).join(' ').trim();
-    const specialties = Array.isArray(doctor?.specializations)
-        ? doctor.specializations.filter(Boolean).join(', ')
-        : '';
-    return [name || 'Doctor', specialties].filter(Boolean).join(' · ');
-};
-
-/** Attending-doctor picker for standalone invoices. Appointment invoices derive this server-side. */
-export default function InvoiceDoctorSelect({ doctorsData, isLoading = false, disabled = false }) {
-    const doctors = normalizeDoctors(doctorsData).filter((doctor) => doctorId(doctor));
+/**
+ * Attending-doctor picker for standalone invoices (searchable, with photos).
+ * Appointment invoices derive this server-side. `currentDoctor` keeps an
+ * already-assigned doctor visible even if they are no longer active.
+ */
+export default function InvoiceDoctorSelect({ doctorsData, isLoading = false, disabled = false, currentDoctor = null }) {
+    const items = doctorOptions(doctorsData);
+    if (currentDoctor?.id && !items.some((item) => item.id === String(currentDoctor.id))) {
+        items.unshift({
+            id: String(currentDoctor.id),
+            label: currentDoctor.name ? `Dr. ${currentDoctor.name}` : 'Assigned doctor',
+            description: 'No longer active',
+            imageShape: 'circle',
+        });
+    }
 
     return (
-        <FormSelect
+        <FormSearchableSelect
             name="doctor_user_id"
             label="Attending Doctor"
-            placeholder={isLoading ? 'Loading doctors…' : 'Select doctor'}
-            size="sm"
+            placeholder={isLoading ? 'Loading doctors…' : 'Search doctor'}
+            items={items}
+            withImages
             isDisabled={disabled || isLoading}
             description="Shown on the invoice and PDF"
-        >
-            {doctors.map((doctor) => {
-                const id = String(doctorId(doctor));
-                return (
-                    <SelectItem key={id} value={id} textValue={doctorLabel(doctor)}>
-                        {doctorLabel(doctor)}
-                    </SelectItem>
-                );
-            })}
-        </FormSelect>
+            emptyLabel="No active doctor matches"
+        />
     );
 }

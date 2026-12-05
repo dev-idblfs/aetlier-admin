@@ -52,7 +52,7 @@ export default function EditInvoicePage({ params }) {
     const [updateInvoice, { isLoading: isUpdating }] = useUpdateInvoiceMutation();
     const { data: servicesData } = useGetServicesQuery();
     const { data: settings } = useGetInvoiceSettingsQuery();
-    const { data: doctorsData, isLoading: isLoadingDoctors } = useGetDoctorsQuery();
+    const { data: doctorsData, isLoading: isLoadingDoctors } = useGetDoctorsQuery({ is_active: true });
     const services = servicesData || [];
     const {
         handleSearchCustomers,
@@ -412,6 +412,7 @@ export default function EditInvoicePage({ params }) {
                                     doctorsData={doctorsData}
                                     isLoading={isLoadingDoctors}
                                     disabled={customerLocked || Boolean(invoice.appointment_id)}
+                                    currentDoctor={invoice.doctor_user_id ? { id: invoice.doctor_user_id, name: invoice.doctor_name } : null}
                                 />
                                 <div className="border-t border-gray-100 pt-3">
                                     <InvoiceDetailsFields compact />

@@ -3,7 +3,7 @@
 import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useMemo, useState } from 'react';
 import { Save } from '@/lib/icons';
-import { Button, SelectItem } from '@/lib/heroui';
+import { Button, OptionLabel, SelectItem } from '@/lib/heroui';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-hot-toast';
@@ -34,7 +34,7 @@ import {
     RelatedLinks,
 } from '@/components/ui';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
-import { normalizeApiList } from '@/utils/normalizeApiList';
+import { doctorOptions as toDoctorOptions } from '@/utils/pickerOptions';
 
 const FEE_FIELDS = [
     { key: 'name', label: 'Charge name', type: 'text', required: true },
@@ -86,25 +86,15 @@ export default function ServiceForm({
     const authUser = useSelector((s) => s.auth.user);
     const canAssignDoctors = hasPermission(authUser, PERMISSIONS.DOCTOR_UPDATE);
     const { data: categories } = useGetCategoriesQuery({ type: 'SERVICE' });
+    // Only doctors who can take bookings can be given a service (deleted ones never appear).
     const { data: doctorsData } = useGetDoctorsQuery(
-        { active_only: false },
+        { is_active: true },
         { skip: !canAssignDoctors }
     );
     const [uploadServiceImage] = useUploadServiceImageMutation();
     const [pendingImageFile, setPendingImageFile] = useState(null);
 
-    const doctorOptions = useMemo(() => {
-        const list = normalizeApiList(doctorsData);
-        return list
-            .map((d) => ({
-                id: d.user_id || d.id,
-                name:
-                    d.name ||
-                    [d.first_name, d.last_name].filter(Boolean).join(' ') ||
-                    'Doctor',
-            }))
-            .filter((d) => d.id);
-    }, [doctorsData]);
+    const doctorOptions = useMemo(() => toDoctorOptions(doctorsData), [doctorsData]);
 
     const defaultValues = {
         name: initialData?.name || '',
@@ -430,8 +420,8 @@ export default function ServiceForm({
                                     description="Requires doctor.update.any"
                                 >
                                     {doctorOptions.map((doc) => (
-                                        <SelectItem key={String(doc.id)} value={String(doc.id)}>
-                                            {doc.name}
+                                        <SelectItem key={doc.id} value={doc.id} textValue={doc.label}>
+                                            <OptionLabel item={doc} withImage />
                                         </SelectItem>
                                     ))}
                                 </FormSelect>

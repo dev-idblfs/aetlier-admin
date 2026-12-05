@@ -428,7 +428,7 @@ export const api = createApi({
         url: `/admin/users/${userId}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["User", "Customer", "Appointment", "Invoice"],
+      invalidatesTags: ["User", "Customer", "Appointment", "Invoice", "Doctor"],
     }),
 
     // GET /admin/users/:id/permissions - Get user's permissions
@@ -683,7 +683,7 @@ export const api = createApi({
         method: "DELETE",
       }),
       transformResponse: (response) => response ?? { success: true },
-      invalidatesTags: ["Doctor"],
+      invalidatesTags: ["Doctor", "User"],
     }),
 
     // =========================================================================
@@ -1621,7 +1621,7 @@ export const api = createApi({
         method: "DELETE",
         body,
       }),
-      invalidatesTags: ["User", "Customer", "Appointment", "Invoice"],
+      invalidatesTags: ["User", "Customer", "Appointment", "Invoice", "Doctor"],
     }),
     bulkDeleteRoles: builder.mutation({
       query: (body) => ({
@@ -1637,7 +1637,7 @@ export const api = createApi({
         method: "DELETE",
         body,
       }),
-      invalidatesTags: ["Doctor"],
+      invalidatesTags: ["Doctor", "User"],
     }),
     bulkDeleteLeads: builder.mutation({
       query: (body) => ({
