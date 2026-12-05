@@ -1,309 +1,229 @@
+/**
+ * Permissions — the catalog of every permission, grouped by module and
+ * resource, with the roles that hold each one. Assign permissions from a
+ * role (/roles/[id]) or a user's Access tab; this page is for browsing and
+ * adding new permission definitions.
+ */
 'use client';
 
-import { useState } from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-    Card,
-    CardBody,
-    CardHeader,
-    Button,
-    useDisclosure,
-    Spinner,
-    Chip,
-} from '@/lib/heroui';
-import {
-    Key,
-    Plus,
-    Lock,
-    ChevronDown,
-    ChevronUp,
-} from '@/lib/icons';
+import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Button, SelectItem, Spinner } from '@/lib/heroui';
+import { ChevronDown, ChevronRight, Plus } from '@/lib/icons';
 import {
-    useGetPermissionsQuery,
-    useCreatePermissionMutation,
-} from '@/redux/services/api';
-import {
+    Alert,
+    DEFAULT_FORM_OPTIONS,
+    EmptyState,
+    FormInput,
+    FormModal,
+    FormSelect,
+    FormTextarea,
     ListPageLayout,
     SearchInput,
-    EmptyState,
-    FormModal,
-    FormInput,
-    FormTextarea,
-    DEFAULT_FORM_OPTIONS,
-    Alert,
-    StatusBadge,
 } from '@/components/ui';
 import { permissionCreateSchema } from '@/lib/validation';
-import { useFormSubmit } from '@/hooks/useFormSubmit';
-import { useSelector } from 'react-redux';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import {
+    useCreatePermissionMutation,
+    useGetPermissionsQuery,
+    useGetRolesQuery,
+} from '@/redux/services/api';
+import { buildCatalog, humanize, moduleLabel, SCOPE_LABELS } from '@/utils/permissionCatalog';
+import { hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
+
+const EMPTY_FORM = { resource: '', action: '', scope: 'any', category: 'system', description: '' };
+
+function RolesHolding({ roles }) {
+    if (!roles.length) return <span className="text-xs text-gray-400">No roles</span>;
+    return (
+        <span className="flex flex-wrap gap-1">
+            {roles.slice(0, 4).map((role) => (
+                <Link
+                    key={role.id}
+                    href={`/roles/${role.id}`}
+                    className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700 hover:bg-primary-50 hover:text-primary-700"
+                >
+                    {role.name}
+                </Link>
+            ))}
+            {roles.length > 4 ? <span className="text-xs text-gray-500">+{roles.length - 4}</span> : null}
+        </span>
+    );
+}
 
 export default function PermissionsPage() {
     const authUser = useSelector((s) => s.auth.user);
     const canView = hasPermission(authUser, PERMISSIONS.PERMISSION_READ);
-    const canCreate = hasPermission(authUser, PERMISSIONS.PERMISSION_CREATE);
+    const canCreate = hasAnyPermission(authUser, [PERMISSIONS.PERMISSION_CREATE, PERMISSIONS.PERMISSION_ASSIGN]);
 
-    const { data: permissions = [], isLoading, error } = useGetPermissionsQuery({}, { skip: !canView });
-    const [createPermission, { isLoading: isCreating }] = useCreatePermissionMutation();
+    const { data: permissions = [], isLoading, error } = useGetPermissionsQuery(undefined, { skip: !canView });
+    const { data: roles = [] } = useGetRolesQuery(undefined, { skip: !canView });
+    const [createPermission, { isLoading: creating }] = useCreatePermissionMutation();
 
-    const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
-    const [searchQuery, setSearchQuery] = useState('');
+    const [query, setQuery] = useState('');
+    const [collapsed, setCollapsed] = useState(() => new Set());
+    const [isCreateOpen, setCreateOpen] = useState(false);
 
     const methods = useForm({
         ...DEFAULT_FORM_OPTIONS,
         resolver: zodResolver(permissionCreateSchema),
-        defaultValues: { name: '', description: '' },
+        defaultValues: EMPTY_FORM,
     });
+    const draft = useWatch({ control: methods.control });
+    const preview = `${draft.resource || 'resource'}.${draft.action || 'action'}.${draft.scope || 'any'}`;
 
-    const handleCreate = () => {
-        methods.reset({ name: '', description: '' });
-        onOpen();
+    const modules = useMemo(() => buildCatalog(permissions, { query }), [permissions, query]);
+    const categories = useMemo(
+        () => [...new Set(['system', ...permissions.map((p) => p.category).filter(Boolean)])],
+        [permissions],
+    );
+    const rolesByPermission = useMemo(() => {
+        const map = new Map();
+        for (const role of roles) {
+            for (const permission of role.permissions || []) {
+                map.set(permission.id, [...(map.get(permission.id) || []), role]);
+            }
+        }
+        return map;
+    }, [roles]);
+
+    const openCreate = () => {
+        methods.reset(EMPTY_FORM);
+        setCreateOpen(true);
     };
 
-    const { handleSubmit: submitHandler, isSubmitting } = useFormSubmit(methods, {
-        fallbackMessage: 'Failed to create permission',
-        onSubmit: async (data) => {
+    const submit = methods.handleSubmit(async (data) => {
+        try {
             await createPermission({
-                name: data.name.toLowerCase(),
+                resource: data.resource,
+                action: data.action,
+                scope: data.scope,
+                category: data.category || undefined,
                 description: data.description || undefined,
             }).unwrap();
-        },
-        onSuccess: () => {
-            toast.success('Permission created successfully');
-            onClose();
-        },
+            toast.success(`Created ${data.resource}.${data.action}.${data.scope}`);
+            setCreateOpen(false);
+        } catch (err) {
+            toast.error(typeof err?.data?.detail === 'string' ? err.data.detail : 'Failed to create permission');
+        }
     });
-
-    const onSubmit = methods.handleSubmit(submitHandler);
-
-    if (isLoading) {
-        return (
-            <div className="flex justify-center py-12">
-                <Spinner size="lg" />
-            </div>
-        );
-    }
 
     if (!canView) {
         return (
             <ListPageLayout title="Permissions" breadcrumbs={[{ label: 'Permissions' }]}>
-                <Alert
-                    variant="warning"
-                    title="Access Denied"
-                    message="You do not have permission to view permissions."
-                />
+                <Alert variant="warning" title="Access denied" message="You do not have permission to view permissions." />
             </ListPageLayout>
         );
     }
 
-    if (error) {
-        return (
-            <ListPageLayout title="Permissions" breadcrumbs={[{ label: 'Permissions' }]}>
-                <Alert
-                    variant="danger"
-                    title="Failed to load permissions"
-                    message={error?.data?.detail || error?.message || 'Unable to fetch permissions. Please try again.'}
-                />
-            </ListPageLayout>
-        );
-    }
-
-    const groupedPermissions = permissions.reduce((acc, perm) => {
-        const [resource] = perm.name.split('.');
-        if (!acc[resource]) acc[resource] = [];
-        acc[resource].push(perm);
-        return acc;
-    }, {});
-
-    const filteredGroups = Object.entries(groupedPermissions).reduce((acc, [resource, perms]) => {
-        if (!searchQuery) {
-            acc[resource] = perms;
-            return acc;
-        }
-
-        const filteredPerms = perms.filter(p =>
-            p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            p.description?.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-
-        if (filteredPerms.length > 0) {
-            acc[resource] = filteredPerms;
-        }
-        return acc;
-    }, {});
-
-    const getActionColor = (permName) => {
-        if (permName.includes('.create')) return 'success';
-        if (permName.includes('.read')) return 'primary';
-        if (permName.includes('.update')) return 'warning';
-        if (permName.includes('.delete')) return 'danger';
-        return 'default';
-    };
-
-    const getScopeBadge = (permName) => {
-        if (permName.endsWith('.own')) return { text: 'own', color: 'secondary' };
-        if (permName.endsWith('.any')) return { text: 'any', color: 'primary' };
-        if (permName.endsWith('.assigned')) return { text: 'assigned', color: 'warning' };
-        return null;
-    };
+    const toggle = (key) => setCollapsed((prev) => {
+        const next = new Set(prev);
+        if (next.has(key)) next.delete(key);
+        else next.add(key);
+        return next;
+    });
 
     return (
         <ListPageLayout
             title="Permissions"
             breadcrumbs={[{ label: 'Permissions' }]}
             actions={canCreate ? (
-                <Button
-                    color="primary"
-                    size="sm"
-                    startContent={<Plus className="w-4 h-4" />}
-                    onPress={handleCreate}
-                >
-                    Add Permission
+                <Button color="primary" size="sm" startContent={<Plus className="h-4 w-4" />} onPress={openCreate}>
+                    Add permission
                 </Button>
             ) : null}
-            toolbar={(
-                <SearchInput
-                    value={searchQuery}
-                    onChange={setSearchQuery}
-                    placeholder="Search permissions..."
-                />
-            )}
+            toolbar={<SearchInput value={query} onChange={setQuery} placeholder="Search permissions…" />}
         >
-            <div className="space-y-4">
-                {Object.entries(filteredGroups).map(([resource, perms], index) => (
-                    <PermissionGroup
-                        key={resource}
-                        resource={resource}
-                        permissions={perms}
-                        getActionColor={getActionColor}
-                        getScopeBadge={getScopeBadge}
-                        index={index}
-                    />
-                ))}
-            </div>
+            <p className="text-sm text-gray-500">
+                {permissions.length} permissions. Assign them from a <Link href="/roles" className="text-primary-600 hover:underline">role</Link> or a user&apos;s Access tab.
+            </p>
 
-            {Object.keys(filteredGroups).length === 0 && (
-                <EmptyState
-                    icon="search"
-                    title="No permissions found"
-                    description="No permissions found matching your search."
-                />
-            )}
+            {isLoading ? <div className="flex justify-center py-16"><Spinner size="lg" /></div> : null}
+            {error ? <Alert variant="danger" title="Failed to load permissions" message={error?.data?.detail || 'Please try again.'} /> : null}
+            {!isLoading && !error && modules.length === 0 ? (
+                <EmptyState icon="search" title="No permissions found" description="Try another search." />
+            ) : null}
+
+            {modules.map((module) => {
+                const open = Boolean(query.trim()) || !collapsed.has(module.key);
+                return (
+                    <section key={module.key} className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+                        <button
+                            type="button"
+                            onClick={() => toggle(module.key)}
+                            aria-expanded={open}
+                            className="flex min-h-12 w-full items-center gap-2 bg-gray-50/80 px-4 text-left"
+                        >
+                            <span className="font-semibold text-gray-900">{module.label}</span>
+                            <span className="rounded-full bg-white px-2 py-0.5 text-xs text-gray-500 ring-1 ring-gray-200">{module.ids.length}</span>
+                            <span className="ml-auto text-gray-400">{open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</span>
+                        </button>
+                        {open ? (
+                            <div className="divide-y divide-gray-100">
+                                {module.resources.map((resource) => (
+                                    <div key={resource.key} className="px-4 py-3">
+                                        <h3 className="mb-2 text-sm font-semibold text-gray-800">{resource.label}</h3>
+                                        <ul className="space-y-2">
+                                            {resource.permissions.map((permission) => (
+                                                <li key={permission.id} className="flex flex-col gap-1 rounded-lg bg-gray-50 px-3 py-2 md:flex-row md:items-center md:gap-4">
+                                                    <div className="min-w-0 md:w-1/3">
+                                                        <p className="text-sm font-medium text-gray-900">
+                                                            {humanize(permission.action)} · {SCOPE_LABELS[permission.scope] || permission.scope}
+                                                        </p>
+                                                        <p className="truncate font-mono text-xs text-gray-500">{permission.name}</p>
+                                                    </div>
+                                                    <p className="min-w-0 flex-1 text-xs text-gray-500">{permission.description || '—'}</p>
+                                                    <div className="md:w-1/4 md:text-right">
+                                                        <RolesHolding roles={rolesByPermission.get(permission.id) || []} />
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : null}
+                    </section>
+                );
+            })}
 
             <FormModal
-                isOpen={isOpen}
-                onOpenChange={onOpenChange}
-                onClose={onClose}
-                onSubmit={onSubmit}
-                title="Create Permission"
+                isOpen={isCreateOpen}
+                onOpenChange={setCreateOpen}
+                onClose={() => setCreateOpen(false)}
+                onSubmit={submit}
+                title="Add permission"
                 submitLabel="Create"
-                isLoading={isCreating || isSubmitting}
+                isLoading={creating}
             >
                 <FormProvider {...methods}>
-                    <div className="space-y-4">
-                        <FormInput
-                            name="name"
-                            label="Permission Name"
-                            placeholder="e.g., appointment.create.any"
-                            description="Format: resource.action.scope (e.g., appointment.read.own)"
-                        />
-                        <FormTextarea
-                            name="description"
-                            label="Description"
-                            placeholder="Describe what this permission allows..."
-                            minRows={2}
-                        />
-                        <div className="bg-gray-50 p-3 rounded-lg">
-                            <p className="text-sm font-medium text-gray-700 mb-2">Permission Format Guide:</p>
-                            <ul className="text-xs text-gray-500 space-y-1">
-                                <li><strong>resource:</strong> appointment, user, doctor, service, etc.</li>
-                                <li><strong>action:</strong> create, read, update, delete, manage</li>
-                                <li><strong>scope:</strong> own (own records), any (all records), assigned (assigned records)</li>
-                            </ul>
+                    <div className="space-y-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <FormInput name="resource" label="Resource" placeholder="e.g. invoice" isRequired />
+                            <FormInput name="action" label="Action" placeholder="e.g. export" isRequired />
+                            <FormSelect name="scope" label="Scope" isRequired>
+                                {Object.entries(SCOPE_LABELS).map(([value, label]) => (
+                                    <SelectItem key={value} value={value} textValue={label}>{label}</SelectItem>
+                                ))}
+                            </FormSelect>
                         </div>
+                        <FormSelect name="category" label="Module">
+                            {categories.map((category) => (
+                                <SelectItem key={category} value={category} textValue={moduleLabel(category)}>
+                                    {moduleLabel(category)}
+                                </SelectItem>
+                            ))}
+                        </FormSelect>
+                        <FormTextarea name="description" label="Description" placeholder="What does this allow?" minRows={2} />
+                        <p className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-600">
+                            Will be created as <code className="font-mono text-gray-900">{preview}</code>. New permissions do nothing until the app checks them in code.
+                        </p>
                     </div>
                 </FormProvider>
             </FormModal>
         </ListPageLayout>
-    );
-}
-
-function PermissionGroup({ resource, permissions, getActionColor, getScopeBadge, index }) {
-    const [isExpanded, setIsExpanded] = useState(true);
-
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.05 }}
-        >
-            <Card className="border border-gray-200">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
-                    <div className="flex items-center gap-2">
-                        <Key className="w-5 h-5 text-primary-600" />
-                        <h3 className="text-lg font-semibold capitalize">{resource}</h3>
-                        <Chip size="sm" variant="flat">{permissions.length}</Chip>
-                    </div>
-                    <Button
-                        isIconOnly
-                        variant="light"
-                        size="sm"
-                        onPress={() => setIsExpanded(!isExpanded)}
-                    >
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                    </Button>
-                </CardHeader>
-                <AnimatePresence>
-                    {isExpanded && (
-                        <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            <CardBody className="pt-0">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-3">
-                                    {permissions.map((perm) => {
-                                        const scope = getScopeBadge(perm.name);
-                                        return (
-                                            <div
-                                                key={perm.id}
-                                                className="flex flex-col gap-1 p-2 md:p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
-                                            >
-                                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
-                                                    <div className="flex items-center gap-2 min-w-0">
-                                                        <Lock className="w-3 h-3 text-gray-400 shrink-0" />
-                                                        <span className="text-xs md:text-sm font-mono font-medium truncate">{perm.name}</span>
-                                                    </div>
-                                                    <div className="flex gap-1 shrink-0">
-                                                        <StatusBadge 
-                                                            status={perm.name.split('.')[1]} 
-                                                            showIcon={false}
-                                                            size="sm"
-                                                            label={perm.name.split('.')[1]}
-                                                        />
-                                                        {scope && (
-                                                            <Chip size="sm" color={scope.color} variant="dot">
-                                                                {scope.text}
-                                                            </Chip>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                                {perm.description && (
-                                                    <p className="text-xs text-gray-500 mt-1 line-clamp-2">{perm.description}</p>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </CardBody>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </Card>
-        </motion.div>
     );
 }

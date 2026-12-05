@@ -98,6 +98,7 @@ export const api = createApi({
     "Service",
     "Role",
     "Permission",
+    "UserAccess",
     "Invoice",
     "Expense",
     "ExpenseCategory",
@@ -335,11 +336,13 @@ export const api = createApi({
 
     // GET /admin/users - List all users with roles
     getUsers: builder.query({
-      query: ({ skip = 0, limit = 100 } = {}) => {
+      query: ({ skip = 0, limit = 100, role_id, q } = {}) => {
         const params = new URLSearchParams({
           skip: skip.toString(),
           limit: limit.toString(),
         });
+        if (role_id) params.set("role_id", role_id);
+        if (q) params.set("q", q);
         return `/admin/users?${params.toString()}`;
       },
       providesTags: ["User"],
@@ -396,22 +399,27 @@ export const api = createApi({
       invalidatesTags: ["User", "Customer", "Appointment", "Invoice", "Doctor"],
     }),
 
-    // POST /admin/users/:id/assign-role - Assign role to user
-    assignUserRole: builder.mutation({
-      query: ({ userId, roleId }) => ({
-        url: `/admin/users/${userId}/assign-role?role_id=${roleId}`,
-        method: "POST",
-      }),
-      invalidatesTags: ["User"],
+    // GET /admin/users/:id/access - Roles, role grants, overrides, effective permissions
+    getUserAccess: builder.query({
+      query: (userId) => `/admin/users/${userId}/access`,
+      providesTags: (result, error, userId) => [{ type: "UserAccess", id: userId }],
     }),
 
-    // DELETE /admin/users/:id/revoke-role - Revoke role from user
-    revokeUserRole: builder.mutation({
-      query: ({ userId, roleId }) => ({
-        url: `/admin/users/${userId}/revoke-role?role_id=${roleId}`,
-        method: "DELETE",
+    // PUT /admin/users/:id/access - Replace roles and/or set overrides (null = inherit)
+    updateUserAccess: builder.mutation({
+      query: ({ userId, role_ids, overrides }) => ({
+        url: `/admin/users/${userId}/access`,
+        method: "PUT",
+        body: {
+          ...(role_ids ? { role_ids } : {}),
+          ...(overrides ? { overrides } : {}),
+        },
       }),
-      invalidatesTags: ["User"],
+      invalidatesTags: (result, error, { userId }) => [
+        "User",
+        "Role",
+        { type: "UserAccess", id: userId },
+      ],
     }),
 
     // =========================================================================
@@ -448,6 +456,12 @@ export const api = createApi({
       providesTags: ["Role"],
     }),
 
+    // GET /admin/roles/:id - Single role with permissions and member count
+    getRole: builder.query({
+      query: (id) => `/admin/roles/${id}`,
+      providesTags: ["Role"],
+    }),
+
     // POST /admin/roles - Create role
     createRole: builder.mutation({
       query: (data) => ({
@@ -474,7 +488,7 @@ export const api = createApi({
         url: `/admin/roles/${id}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["Role"],
+      invalidatesTags: ["Role", "User", "UserAccess"],
     }),
 
     // GET /admin/permissions - List all permissions
@@ -493,22 +507,26 @@ export const api = createApi({
       invalidatesTags: ["Permission"],
     }),
 
-    // POST /admin/roles/:id/permissions - Add permission to role
-    addPermissionToRole: builder.mutation({
-      query: ({ roleId, permissionId }) => ({
-        url: `/admin/roles/${roleId}/permissions/${permissionId}`,
-        method: "POST",
+    // PUT /admin/roles/:id/permissions - Replace a role's permissions
+    setRolePermissions: builder.mutation({
+      query: ({ roleId, permissionIds }) => ({
+        url: `/admin/roles/${roleId}/permissions`,
+        method: "PUT",
+        body: { permission_ids: permissionIds },
       }),
-      invalidatesTags: ["Role"],
+      invalidatesTags: ["Role", "UserAccess", "Navigation"],
     }),
 
-    // DELETE /admin/roles/:id/permissions/:permissionId - Remove permission from role
-    removePermissionFromRole: builder.mutation({
-      query: ({ roleId, permissionId }) => ({
-        url: `/admin/roles/${roleId}/permissions/${permissionId}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: ["Role"],
+    // GET /admin/roles/:id/users - Role members
+    getRoleMembers: builder.query({
+      query: (roleId) => `/admin/roles/${roleId}/users`,
+      providesTags: (result, error, roleId) => [{ type: "Role", id: `members-${roleId}` }, "User"],
+    }),
+
+    // GET /admin/access/pages - Admin pages and the permissions that open them
+    getAccessPages: builder.query({
+      query: () => "/admin/access/pages",
+      providesTags: ["Navigation", "Permission"],
     }),
 
     // =========================================================================
@@ -1556,19 +1574,21 @@ export const {
   useCreateUserMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,
-  useAssignUserRoleMutation,
-  useRevokeUserRoleMutation,
+  useGetUserAccessQuery,
+  useUpdateUserAccessMutation,
   useGetUserPreferencesQuery,
   useUpdateUserPreferencesMutation,
   useGetRolesQuery,
+  useGetRoleQuery,
   useCreateRoleMutation,
   useUpdateRoleMutation,
   useDeleteRoleMutation,
   // Permissions
   useGetPermissionsQuery,
   useCreatePermissionMutation,
-  useAddPermissionToRoleMutation,
-  useRemovePermissionFromRoleMutation,
+  useSetRolePermissionsMutation,
+  useGetRoleMembersQuery,
+  useGetAccessPagesQuery,
   // Doctors
   useGetDoctorsQuery,
   useGetDoctorQuery,

@@ -1,0 +1,137 @@
+/**
+ * User detail — profile summary and the Access tab (roles, page access,
+ * permission overrides). Open with ?tab=access to land on Access.
+ */
+'use client';
+
+import { Suspense, useState } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useSelector } from 'react-redux';
+import { Avatar, Button, Spinner, Tab, Tabs } from '@/lib/heroui';
+import { Edit, Shield, User as UserIcon } from '@/lib/icons';
+import {
+    Alert,
+    DetailRow,
+    EntityLink,
+    FormPageLayout,
+    SectionCard,
+    StatusBadge,
+} from '@/components/ui';
+import UserAccessPanel from '@/features/users/UserAccessPanel';
+import { useGetUserQuery } from '@/redux/services/api';
+import { formatDate } from '@/utils/dateFormatters';
+import { hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
+
+function ProfileTab({ user }) {
+    return (
+        <div className="space-y-4">
+            <SectionCard title="Profile">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <DetailRow label="Email" value={user.email} />
+                    <DetailRow label="Phone" value={user.phone} />
+                    <DetailRow label="Status" value={<StatusBadge status={user.is_active !== false ? 'active' : 'inactive'} />} />
+                    <DetailRow label="Type" value={<StatusBadge status={user.user_type || 'PATIENT'} showIcon={false} />} />
+                    <DetailRow label="Joined" value={formatDate(user.created_at)} />
+                    <DetailRow
+                        label="Roles"
+                        value={(user.roles || []).length
+                            ? <div className="flex flex-wrap gap-1">{user.roles.map((r) => <StatusBadge key={r.id} status={r.name} showIcon={false} />)}</div>
+                            : 'No roles'}
+                    />
+                </div>
+            </SectionCard>
+            <SectionCard title="Related records">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-lg bg-gray-50 p-3">
+                        <p className="mb-1 text-xs text-gray-500">Appointments</p>
+                        <EntityLink href={user.email ? `/appointments?q=${encodeURIComponent(user.email)}` : '/appointments'} className="text-sm">
+                            View appointments
+                        </EntityLink>
+                    </div>
+                    <div className="rounded-lg bg-gray-50 p-3">
+                        <p className="mb-1 text-xs text-gray-500">Invoices</p>
+                        <EntityLink href={user.email ? `/finance/invoices?search=${encodeURIComponent(user.email)}` : '/finance/invoices'} className="text-sm">
+                            View invoices
+                        </EntityLink>
+                    </div>
+                </div>
+            </SectionCard>
+        </div>
+    );
+}
+
+function UserDetail() {
+    const { id } = useParams();
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const authUser = useSelector((s) => s.auth.user);
+    const canEdit = hasPermission(authUser, PERMISSIONS.USER_UPDATE_ANY);
+    const canSeeAccess = hasAnyPermission(authUser, [
+        PERMISSIONS.USER_MANAGE_ROLES,
+        PERMISSIONS.PERMISSION_READ,
+        PERMISSIONS.PERMISSION_ASSIGN,
+    ]);
+    const [tab, setTab] = useState(searchParams.get('tab') === 'access' && canSeeAccess ? 'access' : 'profile');
+
+    const { data: user, isLoading, isError } = useGetUserQuery(id);
+
+    if (isLoading) return <div className="flex justify-center py-24"><Spinner size="lg" /></div>;
+    if (isError || !user) {
+        return (
+            <FormPageLayout title="User" breadcrumbs={[{ label: 'Users', href: '/users' }, { label: 'Not found' }]}>
+                <Alert variant="warning" title="User not found" message="They may have been deleted." />
+            </FormPageLayout>
+        );
+    }
+
+    const changeTab = (key) => {
+        setTab(key);
+        router.replace(key === 'access' ? `/users/${id}?tab=access` : `/users/${id}`, { scroll: false });
+    };
+
+    return (
+        <FormPageLayout
+            title={user.name || user.email}
+            breadcrumbs={[{ label: 'Users', href: '/users' }, { label: user.name || user.email }]}
+            cancelHref="/users"
+            actions={canEdit ? (
+                <Button size="sm" variant="flat" startContent={<Edit className="h-4 w-4" />} onPress={() => router.push(`/users/${id}/edit`)}>
+                    Edit profile
+                </Button>
+            ) : null}
+        >
+            <div className="mb-4 flex items-center gap-4">
+                <Avatar src={user.picture || undefined} name={user.name || user.email} className="h-14 w-14" />
+                <div className="min-w-0">
+                    <p className="truncate text-lg font-semibold text-gray-900">{user.name || 'Unnamed user'}</p>
+                    <p className="truncate text-sm text-gray-500">{user.email}</p>
+                </div>
+            </div>
+
+            <Tabs
+                aria-label="User sections"
+                selectedKey={tab}
+                onSelectionChange={changeTab}
+                variant="underlined"
+                classNames={{ tabList: 'w-full overflow-x-auto', panel: 'pt-4' }}
+            >
+                <Tab key="profile" title={<span className="flex items-center gap-2"><UserIcon className="h-4 w-4" />Profile</span>}>
+                    <ProfileTab user={user} />
+                </Tab>
+                {canSeeAccess ? (
+                    <Tab key="access" title={<span className="flex items-center gap-2"><Shield className="h-4 w-4" />Access</span>}>
+                        <UserAccessPanel userId={id} />
+                    </Tab>
+                ) : null}
+            </Tabs>
+        </FormPageLayout>
+    );
+}
+
+export default function UserDetailPage() {
+    return (
+        <Suspense fallback={<div className="flex justify-center py-24"><Spinner size="lg" /></div>}>
+            <UserDetail />
+        </Suspense>
+    );
+}

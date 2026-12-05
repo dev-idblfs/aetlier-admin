@@ -159,7 +159,7 @@ export const PERMISSIONS = {
   USER_UPDATE_ANY: "user.update.any",
   USER_UPDATE_OWN: "user.update.own",
   USER_DELETE: "user.delete.any",
-  USER_ROLE_MANAGE: "user.role.manage",
+  USER_MANAGE_ROLES: "user.manage_roles.any",
 
   // Roles & Permissions (Admin only)
   ROLE_READ: "role.read.any",

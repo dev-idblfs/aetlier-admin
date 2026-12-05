@@ -264,14 +264,15 @@ export default function NavigationManagementPage() {
     }, [navItems]);
 
     // Permissions list
-    const allPermissions = useMemo(() => {
-        if (!permissionsData?.permissions) return [];
-        return permissionsData.permissions.map((p) => ({
+    // GET /admin/permissions returns a bare array of { id, name, description, ... }
+    const allPermissions = useMemo(
+        () => (Array.isArray(permissionsData) ? permissionsData : []).map((p) => ({
             id: p.id,
-            name: `${p.resource}.${p.action}.${p.scope}`,
+            name: p.name,
             description: p.description,
-        }));
-    }, [permissionsData]);
+        })),
+        [permissionsData],
+    );
 
     const presetHint = useMemo(() => {
         const hrefPerms = getPresetPermissionsForHref(formData.href, navPresets);

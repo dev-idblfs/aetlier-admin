@@ -8,16 +8,12 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-    Users as UsersIcon,
-    Search,
     Shield,
     Eye,
-    X,
-    ChevronDown,
-    Plus,
     Edit,
     Trash2,
     UserPlus,
+    Key,
 } from '@/lib/icons';
 import {
     Button,
@@ -26,43 +22,29 @@ import {
     useDisclosure,
     Avatar,
     Chip,
-    Input,
-    Switch,
     Pagination,
 } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
 import {
     ListPageLayout,
     StatusBadge,
-    Card,
-    SearchInput,
-    FilterPanel,
     ResponsiveTable,
     MobileCard,
     ConfirmModal,
-    FormModal,
-    DetailModal,
-    DetailRow,
-    FormRow,
-    FormSwitchRow,
     BulkActionBar,
     FilterBar,
     Alert,
-    EntityLink,
-    SectionCard,
 } from '@/components/ui';
 import {
     useGetUsersQuery,
     useGetRolesQuery,
     useDeleteUserMutation,
     useBulkDeleteUsersMutation,
-    useAssignUserRoleMutation,
-    useRevokeUserRoleMutation,
 } from '@/redux/services/api';
+import QuickRolesModal from '@/features/users/QuickRolesModal';
 import { formatDate } from '@/utils/dateFormatters';
-import { motion } from 'framer-motion';
 import { useSelector } from 'react-redux';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 
@@ -71,13 +53,11 @@ export default function UsersPage() {
     const [search, setSearch] = useState('');
     const [roleFilter, setRoleFilter] = useState('');
     const [selectedUser, setSelectedUser] = useState(null);
-    const [selectedRoleId, setSelectedRoleId] = useState('');
+    const [rolesUser, setRolesUser] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
     // Modals
-    const { isOpen: isDetailOpen, onOpen: onDetailOpen, onOpenChange: onDetailOpenChange, onClose: onDetailClose } = useDisclosure();
-    const { isOpen: isRoleOpen, onOpen: onRoleOpen, onOpenChange: onRoleOpenChange } = useDisclosure();
     const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange, onClose: onDeleteClose } = useDisclosure();
 
     const authUser = useSelector((s) => s.auth.user);
@@ -85,13 +65,21 @@ export default function UsersPage() {
     const canCreate = hasPermission(authUser, PERMISSIONS.USER_CREATE);
     const canUpdate = hasPermission(authUser, PERMISSIONS.USER_UPDATE_ANY);
     const canView = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
+    const canManageRoles = hasPermission(authUser, PERMISSIONS.USER_MANAGE_ROLES);
+    const canSeeAccess = hasAnyPermission(authUser, [
+        PERMISSIONS.USER_MANAGE_ROLES,
+        PERMISSIONS.PERMISSION_READ,
+        PERMISSIONS.PERMISSION_ASSIGN,
+    ]);
 
     // API hooks
-    const { data: usersData, isLoading, isError, error, refetch } = useGetUsersQuery({}, { skip: !canView });
+    // Role filter runs on the server; text search filters the loaded page.
+    const { data: usersData, isLoading, isError, error, refetch } = useGetUsersQuery(
+        { limit: 500, role_id: roleFilter || undefined },
+        { skip: !canView },
+    );
     const { data: rolesData } = useGetRolesQuery(undefined, { skip: !canView });
     const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
-    const [assignRole, { isLoading: isAssigning }] = useAssignUserRoleMutation();
-    const [revokeRole, { isLoading: isRevoking }] = useRevokeUserRoleMutation();
 
     // Reset page when filters change
     useEffect(() => {
@@ -117,14 +105,8 @@ export default function UsersPage() {
                 user.email?.toLowerCase().includes(searchLower)
             );
         }
-        if (roleFilter) {
-            filtered = filtered.filter(user => {
-                const userRoles = user.roles?.map(r => r.name) || [];
-                return userRoles.includes(roleFilter);
-            });
-        }
         return filtered;
-    }, [usersArray, search, roleFilter]);
+    }, [usersArray, search]);
 
     // Pagination
     const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
@@ -145,14 +127,11 @@ export default function UsersPage() {
         isBulkLoading,
     } = useBulkDeleteAction(useBulkDeleteUsersMutation, 'users');
 
-    // Role filter options
-    const roleOptions = useMemo(() => {
-        const uniqueRoles = new Set();
-        usersArray.forEach(user => {
-            (user.roles || []).forEach(role => uniqueRoles.add(role.name));
-        });
-        return Array.from(uniqueRoles).map(name => ({ value: name, label: name }));
-    }, [usersArray]);
+    // Role filter options: every role, so empty roles can be found too
+    const roleOptions = useMemo(
+        () => roles.map((role) => ({ value: role.id, label: `${role.name} (${role.user_count ?? 0})` })),
+        [roles],
+    );
 
     // Active filters count
     const activeFiltersCount = [search, roleFilter].filter(Boolean).length;
@@ -172,14 +151,11 @@ export default function UsersPage() {
     };
 
     const handleViewDetails = (user) => {
-        setSelectedUser(user);
-        onDetailOpen();
+        router.push(`/users/${user.id}`);
     };
 
-    const handleRoleManagement = (user) => {
-        setSelectedUser(user);
-        setSelectedRoleId('');
-        onRoleOpen();
+    const handleManageAccess = (user) => {
+        router.push(`/users/${user.id}?tab=access`);
     };
 
     const handleDeleteClick = (user) => {
@@ -198,42 +174,6 @@ export default function UsersPage() {
             toast.error(error.data?.detail || 'Failed to delete user');
         }
     };
-
-    const handleAssignRole = async () => {
-        if (!selectedUser || !selectedRoleId) return;
-        try {
-            await assignRole({
-                userId: selectedUser.id,
-                roleId: selectedRoleId,
-            }).unwrap();
-            toast.success('Role assigned successfully');
-            refetch();
-            setSelectedRoleId('');
-        } catch (error) {
-            toast.error(error.data?.detail || 'Failed to assign role');
-        }
-    };
-
-    const handleRevokeRole = async (roleId) => {
-        if (!selectedUser) return;
-        try {
-            await revokeRole({
-                userId: selectedUser.id,
-                roleId: roleId,
-            }).unwrap();
-            toast.success('Role revoked successfully');
-            refetch();
-        } catch (error) {
-            toast.error(error.data?.detail || 'Failed to revoke role');
-        }
-    };
-
-    // Get roles user doesn't have yet
-    const availableRoles = useMemo(() => {
-        if (!selectedUser) return roles;
-        const userRoleIds = (selectedUser.roles || []).map(r => r.id);
-        return roles.filter(role => !userRoleIds.includes(role.id));
-    }, [selectedUser, roles]);
 
     const columns = [
         {
@@ -380,12 +320,15 @@ export default function UsersPage() {
                     description: search || roleFilter ? 'Try adjusting your filters' : 'No users in the system yet',
                 }}
                 actions={[
-                    { key: 'view', label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: handleViewDetails },
+                    { key: 'view', label: 'View details', icon: <Eye className="w-4 h-4" />, onClick: handleViewDetails },
+                    ...(canManageRoles
+                        ? [{ key: 'role', label: 'Change roles', icon: <Shield className="w-4 h-4" />, onClick: setRolesUser }]
+                        : []),
+                    ...(canSeeAccess
+                        ? [{ key: 'access', label: 'Manage access', icon: <Key className="w-4 h-4" />, onClick: handleManageAccess }]
+                        : []),
                     ...(canUpdate
-                        ? [
-                            { key: 'edit', label: 'Edit User', icon: <Edit className="w-4 h-4" />, onClick: handleEditUser },
-                            { key: 'role', label: 'Manage Roles', icon: <Shield className="w-4 h-4" />, onClick: handleRoleManagement },
-                        ]
+                        ? [{ key: 'edit', label: 'Edit user', icon: <Edit className="w-4 h-4" />, onClick: handleEditUser }]
                         : []),
                     ...(canDelete
                         ? [{ key: 'delete', label: 'Delete', icon: <Trash2 className="w-4 h-4" />, onClick: handleDeleteClick, danger: true }]
@@ -415,139 +358,7 @@ export default function UsersPage() {
                 </div>
             )}
 
-            {/* Create/Edit User Modal - REMOVED, using dedicated pages now */}
-
-            {/* Detail Modal */}
-            <DetailModal
-                isOpen={isDetailOpen}
-                onOpenChange={onDetailOpenChange}
-                title="User Details"
-                editLabel={canUpdate ? "Edit User" : undefined}
-                onEdit={canUpdate ? () => handleEditUser(selectedUser) : undefined}
-            >
-                {selectedUser && (
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-4">
-                            <Avatar
-                                src={selectedUser.picture || selectedUser.photo_url}
-                                name={selectedUser.name}
-                                size="lg"
-                                className="w-16 h-16"
-                            />
-                            <div>
-                                <h3 className="text-lg font-semibold">{selectedUser.name}</h3>
-                                <p className="text-gray-500">{selectedUser.email}</p>
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <DetailRow label="Phone" value={selectedUser.phone} />
-                            <DetailRow label="Status" value={
-                                <StatusBadge status={selectedUser.is_active !== false ? 'active' : 'inactive'} />
-                            } />
-                            <DetailRow label="Joined" value={formatDate(selectedUser.created_at)} />
-                            <DetailRow label="Type" value={
-                                <StatusBadge status={selectedUser.user_type || 'PATIENT'} showIcon={false} />
-                            } />
-                            <DetailRow label="Roles" value={
-                                <div className="flex flex-wrap gap-1">
-                                    {(selectedUser.roles || []).map(role => (
-                                        <StatusBadge key={role.id} status={role.name} showIcon={false} />
-                                    ))}
-                                    {(!selectedUser.roles || selectedUser.roles.length === 0) && 'No roles'}
-                                </div>
-                            } />
-                        </div>
-
-                        {/* Related Records */}
-                        <SectionCard title="Related Records" embedded className="mt-6">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div className="p-3 bg-gray-50 rounded-lg">
-                                    <p className="text-xs text-gray-500 mb-1">Appointments</p>
-                                    <EntityLink 
-                                        href={selectedUser.email ? `/appointments?q=${encodeURIComponent(selectedUser.email)}` : '/appointments'}
-                                        className="text-sm"
-                                    >
-                                        View appointments
-                                    </EntityLink>
-                                    {!selectedUser.email && (
-                                        <p className="text-xs text-gray-400 mt-1">Search by name in appointments list</p>
-                                    )}
-                                </div>
-                                <div className="p-3 bg-gray-50 rounded-lg">
-                                    <p className="text-xs text-gray-500 mb-1">Invoices</p>
-                                    <EntityLink 
-                                        href={selectedUser.email ? `/finance/invoices?search=${encodeURIComponent(selectedUser.email)}` : '/finance/invoices'}
-                                        className="text-sm"
-                                    >
-                                        View invoices
-                                    </EntityLink>
-                                    {!selectedUser.email && (
-                                        <p className="text-xs text-gray-400 mt-1">Search by email in invoices list</p>
-                                    )}
-                                </div>
-                            </div>
-                        </SectionCard>
-                    </div>
-                )}
-            </DetailModal>
-
-            {/* Role Management Modal */}
-            <FormModal
-                isOpen={isRoleOpen}
-                onOpenChange={onRoleOpenChange}
-                title="Manage Roles"
-                showFooter={false}
-            >
-                {selectedUser && (
-                    <div className="space-y-6">
-                        <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                            <Avatar src={selectedUser.picture} name={selectedUser.name} size="sm" />
-                            <div>
-                                <p className="font-medium">{selectedUser.name}</p>
-                                <p className="text-sm text-gray-500">{selectedUser.email}</p>
-                            </div>
-                        </div>
-                        <div>
-                            <h4 className="text-sm font-medium text-gray-700 mb-2">Current Roles</h4>
-                            <div className="flex flex-wrap gap-2">
-                                {(selectedUser.roles || []).length > 0 ? (
-                                    selectedUser.roles.map(role => (
-                                        <Chip key={role.id} onClose={() => handleRevokeRole(role.id)} variant="flat" color="primary" isDisabled={isRevoking}>
-                                            {role.name}
-                                        </Chip>
-                                    ))
-                                ) : (
-                                    <span className="text-gray-400 text-sm">No roles assigned</span>
-                                )}
-                            </div>
-                        </div>
-                        {availableRoles.length > 0 && (
-                            <div>
-                                <h4 className="text-sm font-medium text-gray-700 mb-2">Assign New Role</h4>
-                                <div className="flex flex-col sm:flex-row gap-2">
-                                    <Select
-                                        placeholder="Select a role"
-                                        selectedKeys={selectedRoleId ? [selectedRoleId] : []}
-                                        onSelectionChange={(keys) => setSelectedRoleId(Array.from(keys)[0] || '')}
-                                        className="flex-1"
-                                        size="sm"
-                                    >
-                                        {availableRoles.map((role) => (
-                                            <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>
-                                        ))}
-                                    </Select>
-                                    <Button color="primary" onPress={handleAssignRole} isLoading={isAssigning} isDisabled={!selectedRoleId} className="w-full sm:w-auto">
-                                        Assign
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
-                        <div className="flex justify-end pt-4 border-t border-gray-100">
-                            <Button variant="flat" onPress={() => onRoleOpenChange(false)}>Done</Button>
-                        </div>
-                    </div>
-                )}
-            </FormModal>
+            <QuickRolesModal user={rolesUser} onClose={() => setRolesUser(null)} />
 
             {/* Delete Confirmation Modal */}
             <ConfirmModal
