@@ -270,6 +270,7 @@ export default function DoctorForm({
 
                 <FormDivider />
 
+                {isDoctor && (
                 <FormSectionCard
                     embedded
                     title="E-Prescription pad"
@@ -351,6 +352,7 @@ export default function DoctorForm({
                         </div>
                     </div>
                 </FormSectionCard>
+                )}
 
                 <FormDivider />
 
