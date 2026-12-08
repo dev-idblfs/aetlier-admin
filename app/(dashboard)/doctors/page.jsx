@@ -9,6 +9,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useState, useEffect, useMemo } from 'react';
+import { doctorDisplayName } from '@/utils/pickerOptions';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useRouter } from 'next/navigation';
 import {
@@ -538,7 +539,7 @@ export default function DoctorsPage() {
                 onOpenChange={onDeleteOpenChange}
                 onConfirm={handleDeleteConfirm}
                 title="Delete Doctor"
-                message={`Dr. ${selectedDoctor?.first_name} ${selectedDoctor?.last_name} will be removed from the doctor list, booking and every doctor picker, and can no longer sign in. Past appointments, invoices and prescriptions keep their history. Doctors with upcoming appointments must have them reassigned or cancelled first.`}
+                message={`${doctorDisplayName(selectedDoctor)} will be removed from the doctor list, booking and every doctor picker, and can no longer sign in. Past appointments, invoices and prescriptions keep their history. Doctors with upcoming appointments must have them reassigned or cancelled first.`}
                 confirmLabel="Delete"
                 type="danger"
                 isLoading={isDeleting}

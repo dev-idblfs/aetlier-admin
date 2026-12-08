@@ -19,13 +19,18 @@ export function doctorName(doctor) {
   return full || doctor?.name || "Doctor";
 }
 
+export function doctorDisplayName(doctor) {
+  const name = doctorName(doctor);
+  return doctor?.honorific ? `${doctor.honorific} ${name}` : name;
+}
+
 export function doctorOption(doctor) {
   const specialties = Array.isArray(doctor?.specializations)
     ? doctor.specializations.filter(Boolean).join(", ")
     : "";
   return {
     id: String(doctor?.user_id || doctor?.id),
-    label: `Dr. ${doctorName(doctor)}`,
+    label: doctorDisplayName(doctor),
     description: specialties || undefined,
     imageUrl: doctor?.avatar_url || doctor?.profile_image || undefined,
     imageShape: "circle",

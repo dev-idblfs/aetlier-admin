@@ -2,6 +2,7 @@
 
 import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Save } from '@/lib/icons';
 import { Button, SelectItem } from '@/lib/heroui';
 import { useForm, useWatch } from 'react-hook-form';
@@ -9,6 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-hot-toast';
 
 import { doctorSchema } from '@/lib/validation';
+import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { Form, DEFAULT_FORM_OPTIONS } from '@/components/ui/Form';
 import {
     FormInput,
@@ -50,6 +52,9 @@ export default function DoctorForm({
             is_active: true,
             accepts_online_consultation: false,
             can_prescribe: false,
+            practitioner_type: 'DOCTOR',
+            honorific: 'Dr.',
+            is_published: false,
             registration_number: '',
             registration_council: '',
             rx_practice_address: '',
@@ -61,6 +66,28 @@ export default function DoctorForm({
     const { formState: { isSubmitting } } = methods;
     const wantsOnline = useWatch({ control: methods.control, name: 'accepts_online_consultation' });
     const wantsPrescribe = useWatch({ control: methods.control, name: 'can_prescribe' });
+    const practitionerType = useWatch({ control: methods.control, name: 'practitioner_type' });
+    const isDoctor = practitionerType === 'DOCTOR';
+    const authUser = useSelector((s) => s.auth.user);
+    const canManageTitle = hasPermission(authUser, PERMISSIONS.PRACTITIONER_MANAGE_TITLE);
+    const canPublish = hasPermission(authUser, PERMISSIONS.PRACTITIONER_PUBLISH);
+
+    // Only send identity/publishing fields the signed-in user may change, so a plain
+    // doctor editor never triggers a 403. Non-doctors never carry clinical flags.
+    const handleSubmit = (values) => {
+        const { honorific, practitioner_type, is_published, ...rest } = values;
+        const payload = { ...rest };
+        if (canManageTitle) {
+            payload.practitioner_type = practitioner_type;
+            payload.honorific = honorific === 'Dr.' ? 'Dr.' : null;
+        }
+        if (canPublish) payload.is_published = is_published;
+        if (practitioner_type !== 'DOCTOR') {
+            payload.can_prescribe = false;
+            payload.accepts_online_consultation = false;
+        }
+        return onSubmit(payload);
+    };
     const needsRegistration = wantsOnline || wantsPrescribe;
     const [uploadRxAsset, { isLoading: isUploading }] = useUploadDoctorRxAssetMutation();
     const { data: rxAssets } = useGetDoctorRxAssetsQuery(doctorId, {
@@ -95,7 +122,7 @@ export default function DoctorForm({
     };
 
     return (
-        <Form methods={methods} onSubmit={onSubmit}>
+        <Form methods={methods} onSubmit={handleSubmit}>
             <FormCompactCard
                 footer={(
                     <FormActions inline>
@@ -111,6 +138,29 @@ export default function DoctorForm({
                     </FormActions>
                 )}
             >
+                <FormSectionCard embedded title="Practitioner">
+                    <FormRow>
+                        <FormSelect name="practitioner_type" label="Category" isDisabled={!canManageTitle}>
+                            <SelectItem key="DOCTOR">Doctor (licensed)</SelectItem>
+                            <SelectItem key="THERAPIST">Therapist</SelectItem>
+                            <SelectItem key="TECHNICIAN">Technician</SelectItem>
+                            <SelectItem key="LASER_TECHNICIAN">Laser technician</SelectItem>
+                            <SelectItem key="COSMETOLOGIST">Cosmetologist</SelectItem>
+                            <SelectItem key="NURSE">Nurse</SelectItem>
+                        </FormSelect>
+                        <FormSelect name="honorific" label="Title" isDisabled={!canManageTitle}>
+                            <SelectItem key="Dr.">Dr.</SelectItem>
+                            <SelectItem key="none">No title</SelectItem>
+                        </FormSelect>
+                    </FormRow>
+                    <FormSwitchRow
+                        name="is_published"
+                        label="Show on website"
+                        description="Published practitioners appear on the public site and can be booked. Requires practitioner.publish.any."
+                        isDisabled={!canPublish}
+                    />
+                </FormSectionCard>
+
                 <FormSectionCard embedded title="Basic Information">
                     <FormRow columns={2}>
                         <FormInput
@@ -310,6 +360,7 @@ export default function DoctorForm({
                         label="Active Status"
                         description="Doctor profile is active in admin (public listing still requires publish/verification)"
                     />
+                    {isDoctor && (<>
                     <FormSwitchRow
                         name="accepts_online_consultation"
                         label="Online consultations"
@@ -320,6 +371,7 @@ export default function DoctorForm({
                         label="E-prescriptions"
                         description="Requires registration number, practice address, and a doctor stamp"
                     />
+                    </>)}
                 </FormSectionCard>
             </FormCompactCard>
         </Form>

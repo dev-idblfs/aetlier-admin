@@ -139,6 +139,8 @@ export const PERMISSIONS = {
   DOCTOR_READ_ANY: "doctor.read.any",
   DOCTOR_CREATE: "doctor.create.any",
   DOCTOR_UPDATE: "doctor.update.any",
+  PRACTITIONER_PUBLISH: "practitioner.publish.any",
+  PRACTITIONER_MANAGE_TITLE: "practitioner.manage_title.any",
   DOCTOR_DELETE: "doctor.delete.any",
 
   // Verification

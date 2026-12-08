@@ -13,7 +13,7 @@ export default function InvoiceDoctorSelect({ doctorsData, isLoading = false, di
     if (currentDoctor?.id && !items.some((item) => item.id === String(currentDoctor.id))) {
         items.unshift({
             id: String(currentDoctor.id),
-            label: currentDoctor.name ? `Dr. ${currentDoctor.name}` : 'Assigned doctor',
+            label: currentDoctor.name || 'Assigned doctor',
             description: 'No longer active',
             imageShape: 'circle',
         });
