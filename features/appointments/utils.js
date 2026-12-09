@@ -45,14 +45,6 @@ export const getPaymentSummary = (appointment) => {
   return 'Pay at clinic'
 }
 
-export const escapeCsvValue = (value) => {
-  const text = value == null ? '' : String(value)
-  if (/[",\n]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`
-  }
-  return text
-}
-
 export const copyText = async (text) => {
   if (!text || typeof navigator === 'undefined' || !navigator.clipboard) return false
   try {

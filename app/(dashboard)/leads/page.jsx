@@ -15,6 +15,7 @@ import {
     Eye,
     Mail,
     Phone,
+    Download,
 } from '@/lib/icons';
 import {
     Button,
@@ -29,6 +30,7 @@ import {
     ListPageLayout,
     ResponsiveTable,
     ConfirmModal,
+    ExportModal,
     SearchInput,
     BulkActionBar,
     FilterBar,
@@ -46,6 +48,8 @@ import { useSelector } from 'react-redux';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
+import useListExport from '@/hooks/useListExport';
+import { LEAD_EXPORT_COLUMNS } from '@/constants/exportColumns';
 
 const LEAD_STATUSES = ['NEW', 'CONTACTED', 'QUALIFIED', 'CONVERTED', 'LOST'];
 
@@ -111,6 +115,18 @@ export default function LeadsPage() {
         handleBulkConfirm,
         isBulkLoading,
     } = useBulkDeleteAction(useBulkDeleteLeadsMutation, 'leads');
+
+    const {
+        isExportOpen,
+        onExportOpen,
+        onExportOpenChange,
+        handleExport,
+        isExporting,
+    } = useListExport({
+        path: '/admin/leads/export',
+        filenameStem: 'leads',
+        params: { status: statusFilter, search: debouncedSearch },
+    });
 
     const handleSearchChange = (value) => {
         setSearch(value);
@@ -246,6 +262,17 @@ export default function LeadsPage() {
         <ListPageLayout
             title="Leads"
             breadcrumbs={[{ label: 'Leads' }]}
+            actions={canView ? (
+                <Button
+                    variant="flat"
+                    size="sm"
+                    startContent={<Download className="w-4 h-4" />}
+                    onPress={onExportOpen}
+                    isDisabled={!totalCount}
+                >
+                    <span className="hidden sm:inline">Export</span>
+                </Button>
+            ) : null}
             toolbar={(
                 <FilterBar
                     searchValue={search}
@@ -371,6 +398,16 @@ export default function LeadsPage() {
                 confirmLabel="Delete"
                 type="danger"
                 isLoading={isBulkLoading}
+            />
+
+            <ExportModal
+                isOpen={isExportOpen}
+                onOpenChange={onExportOpenChange}
+                title="Export leads"
+                description={`All ${totalCount} lead${totalCount !== 1 ? 's' : ''} matching the current filters.`}
+                columns={LEAD_EXPORT_COLUMNS}
+                onExport={handleExport}
+                isLoading={isExporting}
             />
         </ListPageLayout>
     );

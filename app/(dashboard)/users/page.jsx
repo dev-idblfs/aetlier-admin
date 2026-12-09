@@ -14,6 +14,7 @@ import {
     Trash2,
     UserPlus,
     Key,
+    Download,
 } from '@/lib/icons';
 import {
     Button,
@@ -31,6 +32,7 @@ import {
     ResponsiveTable,
     MobileCard,
     ConfirmModal,
+    ExportModal,
     BulkActionBar,
     FilterBar,
     Alert,
@@ -47,6 +49,8 @@ import { useSelector } from 'react-redux';
 import { hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
+import useListExport from '@/hooks/useListExport';
+import { USER_EXPORT_COLUMNS } from '@/constants/exportColumns';
 
 export default function UsersPage() {
     const router = useRouter();
@@ -126,6 +130,18 @@ export default function UsersPage() {
         handleBulkConfirm,
         isBulkLoading,
     } = useBulkDeleteAction(useBulkDeleteUsersMutation, 'users');
+
+    const {
+        isExportOpen,
+        onExportOpen,
+        onExportOpenChange,
+        handleExport,
+        isExporting,
+    } = useListExport({
+        path: '/admin/users/export',
+        filenameStem: 'users',
+        params: { role_id: roleFilter, q: search.trim() },
+    });
 
     // Role filter options: every role, so empty roles can be found too
     const roleOptions = useMemo(
@@ -246,16 +262,32 @@ export default function UsersPage() {
         <ListPageLayout
             title="Users"
             breadcrumbs={[{ label: 'Users' }]}
-            actions={canCreate ? (
-                <Button
-                    color="primary"
-                    size="sm"
-                    startContent={<UserPlus className="w-4 h-4" />}
-                    onPress={handleAddUser}
-                    className="min-h-11"
-                >
-                    Add User
-                </Button>
+            actions={(canCreate || canView) ? (
+                <div className="flex items-center gap-2">
+                    {canCreate && (
+                        <Button
+                            color="primary"
+                            size="sm"
+                            startContent={<UserPlus className="w-4 h-4" />}
+                            onPress={handleAddUser}
+                            className="min-h-11"
+                        >
+                            Add User
+                        </Button>
+                    )}
+                    {canView && (
+                        <Button
+                            variant="flat"
+                            size="sm"
+                            startContent={<Download className="w-4 h-4" />}
+                            onPress={onExportOpen}
+                            isDisabled={!filteredUsers.length}
+                            className="min-h-11"
+                        >
+                            <span className="hidden sm:inline">Export</span>
+                        </Button>
+                    )}
+                </div>
             ) : null}
         >
             {isError && (
@@ -381,6 +413,17 @@ export default function UsersPage() {
                 confirmLabel="Delete"
                 type="danger"
                 isLoading={isBulkLoading}
+            />
+
+            <ExportModal
+                isOpen={isExportOpen}
+                onOpenChange={onExportOpenChange}
+                title="Export users"
+                description="Meta value-based audience format (email, phone, fn, ln, ct, st, country, dob, doby, gen, age, uid, value) for all users matching the current search and role filter."
+                columns={USER_EXPORT_COLUMNS}
+                basicLabel="Audience fields only"
+                onExport={handleExport}
+                isLoading={isExporting}
             />
         </ListPageLayout>
     );

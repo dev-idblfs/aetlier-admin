@@ -38,7 +38,7 @@ import {
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
-import { ListPageLayout, DataTable, StatusBadge, FilterBar, FormModal, ConfirmModal, BulkActionBar, Alert, EntityLink } from '@/components/ui';
+import { ListPageLayout, DataTable, StatusBadge, FilterBar, FormModal, ConfirmModal, ExportModal, BulkActionBar, Alert, EntityLink } from '@/components/ui';
 import {
     useGetAppointmentsQuery,
     useUpdateAppointmentMutation,
@@ -67,6 +67,8 @@ import { openConsultationWindow } from '@/utils/openConsultationWindow';
 import { withUserPermissions } from '@/utils/navAccess';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
+import useListExport from '@/hooks/useListExport';
+import { APPOINTMENT_EXPORT_COLUMNS } from '@/constants/exportColumns';
 import {
     STATUS_OPTIONS,
     MODE_OPTIONS,
@@ -77,7 +79,6 @@ import {
     getPaymentSummary,
     getClinicName,
     shortAppointmentId,
-    escapeCsvValue,
 } from '@/features/appointments/utils';
 import AppointmentListCard from '@/features/appointments/components/AppointmentListCard';
 import { doctorOptions } from '@/utils/pickerOptions';
@@ -507,51 +508,28 @@ export default function AppointmentsPage() {
         + (onlineTodayOnly ? 1 : 0)
         + (filters.sort && filters.sort !== 'date_desc' ? 1 : 0);
 
-    const handleExportCsv = () => {
-        if (!appointments.length) {
-            toast.error('No appointments to export');
-            return;
-        }
-        const headers = [
-            'ID',
-            'Patient',
-            'Email',
-            'Phone',
-            'Service',
-            'Doctor',
-            'Clinic',
-            'Mode',
-            'Date',
-            'Time',
-            'Status',
-            'Invoice',
-        ];
-        const rows = appointments.map((apt) => [
-            apt.id || '',
-            apt.patient_info?.full_name || apt.user?.name || '',
-            apt.patient_info?.email || apt.user?.email || '',
-            apt.patient_info?.phone || '',
-            apt.service_name || apt.service?.name || '',
-            getDoctorName(apt) || '',
-            getClinicName(apt) || '',
-            apt.consultation_mode === 'online' ? 'Online' : 'In-clinic',
-            apt.appointment_date || apt.preferred_date || '',
-            apt.appointment_time || apt.preferred_time || '',
-            apt.status || '',
-            apt.invoice_number || '',
-        ]);
-        const csv = [headers, ...rows]
-            .map((row) => row.map(escapeCsvValue).join(','))
-            .join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `appointments-page-${page}.csv`;
-        link.click();
-        URL.revokeObjectURL(url);
-        toast.success('Exported current page');
-    };
+    const todayYmd = formatLocalDateYmd(new Date());
+    const {
+        isExportOpen,
+        onExportOpen,
+        onExportOpenChange,
+        handleExport,
+        isExporting,
+    } = useListExport({
+        path: '/appointments/export',
+        filenameStem: 'appointments',
+        params: {
+            q: debouncedQ,
+            status: filters.status,
+            doctor_id: filters.doctor_id,
+            service_id: filters.service_id,
+            consultation_mode: onlineTodayOnly ? 'online' : filters.consultation_mode,
+            date_from: onlineTodayOnly ? todayYmd : filters.date_from,
+            date_to: onlineTodayOnly ? todayYmd : filters.date_to,
+            sort: filters.sort || 'date_desc',
+            scope: appointmentListScope,
+        },
+    });
 
     return (
         <ListPageLayout
@@ -583,8 +561,8 @@ export default function AppointmentsPage() {
                         variant="flat"
                         size="sm"
                         startContent={<Download className="w-4 h-4" />}
-                        onPress={handleExportCsv}
-                        isDisabled={!appointments.length}
+                        onPress={onExportOpen}
+                        isDisabled={!totalCount}
                     >
                         <span className="hidden sm:inline">Export</span>
                     </Button>
@@ -950,6 +928,18 @@ export default function AppointmentsPage() {
                     <SelectItem key="invoiced" value="invoiced">Invoiced</SelectItem>
                 </Select>
             </FormModal>
+
+            <ExportModal
+                isOpen={isExportOpen}
+                onOpenChange={onExportOpenChange}
+                title="Export appointments"
+                description={onlineTodayOnly
+                    ? "Today's online appointments matching the current filters."
+                    : `All ${totalCount} appointment${totalCount !== 1 ? 's' : ''} matching the current filters.`}
+                columns={APPOINTMENT_EXPORT_COLUMNS}
+                onExport={handleExport}
+                isLoading={isExporting}
+            />
         </ListPageLayout>
     );
 }

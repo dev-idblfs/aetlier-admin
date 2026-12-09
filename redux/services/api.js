@@ -1039,6 +1039,25 @@ export const api = createApi({
       ],
     }),
 
+    // GET {path}?columns=...&filters - CSV export of a list (returns CSV text).
+    // A mutation so each click runs fresh and nothing is cached.
+    exportListCsv: builder.mutation({
+      query: ({ path, params = {} }) => {
+        const search = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+          if (value === undefined || value === null || value === "") return;
+          search.set(key, Array.isArray(value) ? value.join(",") : String(value));
+        });
+        return {
+          url: `${path}?${search.toString()}`,
+          method: "GET",
+          cache: "no-store",
+          responseHandler: (response) =>
+            response.ok ? response.text() : response.json().catch(() => ({})),
+        };
+      },
+    }),
+
     // GET /invoices/:id/pdf - Download PDF (returns blob URL)
     getInvoicePdfUrl: builder.query({
       query: (id) => `/invoices/${id}/pdf`,
@@ -1697,4 +1716,6 @@ export const {
   useBulkCancelAppointmentsMutation,
   useGetWhatsAppWorkspaceQuery,
   useMutateWhatsAppWorkspaceMutation,
+  // List exports
+  useExportListCsvMutation,
 } = api;
