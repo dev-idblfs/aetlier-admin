@@ -302,6 +302,12 @@ export default function DataTable({
     [selectedIds]
   )
   const selectableRows = data.filter(canSelectRow)
+  const allPageSelected =
+    selectableRows.length > 0 &&
+    selectableRows.every((row) => selectedIdSet.has(toIdString(row.id)))
+  const somePageSelected =
+    !allPageSelected &&
+    selectableRows.some((row) => selectedIdSet.has(toIdString(row.id)))
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
 
   const handleSort = (key) => {
@@ -459,20 +465,8 @@ export default function DataTable({
                       onPointerDown={stopRowEvent}
                     >
                       <Checkbox
-                        isSelected={
-                          selectableRows.length > 0 &&
-                          selectableRows.every((row) =>
-                            selectedIdSet.has(toIdString(row.id))
-                          )
-                        }
-                        isIndeterminate={
-                          selectableRows.some((row) =>
-                            selectedIdSet.has(toIdString(row.id))
-                          ) &&
-                          !selectableRows.every((row) =>
-                            selectedIdSet.has(toIdString(row.id))
-                          )
-                        }
+                        isSelected={allPageSelected}
+                        isIndeterminate={somePageSelected}
                         onValueChange={handleSelectAll}
                         aria-label="Select all rows"
                       />
@@ -598,6 +592,17 @@ export default function DataTable({
       </div>
 
       <div className={cn(cardsVisibleClass, 'space-y-3')}>
+        {selectable && selectableRows.length > 0 ? (
+          <div className="flex min-h-11 items-center px-1">
+            <Checkbox
+              isSelected={allPageSelected}
+              isIndeterminate={somePageSelected}
+              onValueChange={handleSelectAll}
+            >
+              Select all on this page
+            </Checkbox>
+          </div>
+        ) : null}
         {sortedData.map((row, index) => {
           const rowActions = resolveRowActions(actions, row)
           const cardProps = {

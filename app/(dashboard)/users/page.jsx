@@ -289,6 +289,7 @@ export default function UsersPage() {
                             size="sm"
                             startContent={<Download className="w-4 h-4" />}
                             onPress={onExportOpen}
+                            aria-label={exportsSelection ? `Export ${exportCount} selected` : 'Export all'}
                             isDisabled={!exportCount}
                             className="min-h-11"
                         >
@@ -383,8 +384,14 @@ export default function UsersPage() {
                         ? [{ key: 'delete', label: 'Delete', icon: <Trash2 className="w-4 h-4" />, onClick: handleDeleteClick, danger: true }]
                         : []),
                 ]}
-                renderMobileCard={(user, { onClick, actions }) => (
-                    <UserMobileCard user={user} onClick={() => handleViewDetails(user)} actions={actions} />
+                renderMobileCard={(user, { actions, isSelected, onSelect }) => (
+                    <UserMobileCard
+                        user={user}
+                        onClick={() => handleViewDetails(user)}
+                        actions={actions}
+                        isSelected={isSelected}
+                        onSelect={(canDelete || canView) ? onSelect : undefined}
+                    />
                 )}
             />
 
@@ -447,9 +454,9 @@ export default function UsersPage() {
 }
 
 // Mobile User Card
-function UserMobileCard({ user, onClick, actions }) {
+function UserMobileCard({ user, onClick, actions, isSelected, onSelect }) {
     return (
-        <MobileCard onClick={onClick} actions={actions}>
+        <MobileCard onClick={onClick} actions={actions} isSelected={isSelected} onSelect={onSelect}>
             <MobileCard.Header>
                 <Avatar src={user.picture || user.photo_url} name={user.name} size="sm" className="w-10 h-10" />
                 <div className="flex-1 min-w-0">

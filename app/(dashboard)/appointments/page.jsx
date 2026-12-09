@@ -572,6 +572,7 @@ export default function AppointmentsPage() {
                         size="sm"
                         startContent={<Download className="w-4 h-4" />}
                         onPress={onExportOpen}
+                        aria-label={exportsSelection ? `Export ${exportCount} selected` : 'Export all'}
                         isDisabled={!exportCount}
                     >
                         <span className="hidden sm:inline">

@@ -6,7 +6,7 @@
 'use client';
 
 import { ChevronRight, MoreVertical } from '@/lib/icons';
-import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Button } from '@/lib/heroui';
+import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Button, Checkbox } from '@/lib/heroui';
 import { motion } from 'framer-motion';
 
 export default function MobileCard({
@@ -16,6 +16,8 @@ export default function MobileCard({
     className = '',
     showArrow = false,
     isSelected = false,
+    // Pass to show a selection checkbox (bulk actions).
+    onSelect,
     ...props
 }) {
     const hasActions = actions.length > 0;
@@ -32,6 +34,15 @@ export default function MobileCard({
             {...props}
         >
             <div className="flex items-start gap-3">
+                {onSelect && (
+                    <div className="pt-0.5 shrink-0">
+                        <Checkbox
+                            isSelected={isSelected}
+                            onValueChange={onSelect}
+                            aria-label="Select row"
+                        />
+                    </div>
+                )}
                 {/* Clickable content only — menu is outside this surface */}
                 <div
                     className={`flex-1 min-w-0 ${onClick ? 'cursor-pointer active:bg-gray-50 rounded-md -m-1 p-1' : ''}`}
