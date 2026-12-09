@@ -137,10 +137,18 @@ export default function UsersPage() {
         onExportOpenChange,
         handleExport,
         isExporting,
+        allMatching,
+        setAllMatching,
+        exportsSelection,
+        exportCount,
+        exportDescription,
     } = useListExport({
         path: '/admin/users/export',
         filenameStem: 'users',
         params: { role_id: roleFilter, q: search.trim() },
+        selectedIds,
+        totalCount: filteredUsers.length,
+        entityLabel: 'user',
     });
 
     // Role filter options: every role, so empty roles can be found too
@@ -281,10 +289,12 @@ export default function UsersPage() {
                             size="sm"
                             startContent={<Download className="w-4 h-4" />}
                             onPress={onExportOpen}
-                            isDisabled={!filteredUsers.length}
+                            isDisabled={!exportCount}
                             className="min-h-11"
                         >
-                            <span className="hidden sm:inline">Export</span>
+                            <span className="hidden sm:inline">
+                                {exportsSelection ? `Export (${exportCount})` : 'Export all'}
+                            </span>
                         </Button>
                     )}
                 </div>
@@ -336,6 +346,13 @@ export default function UsersPage() {
                 onDelete={onBulkOpen}
                 onClear={clearSelection}
                 canDelete={canDelete}
+                canExport={canView}
+                onExport={onExportOpen}
+                totalCount={filteredUsers.length}
+                pageSelectableCount={users.length}
+                allMatching={allMatching}
+                onAllMatchingChange={setAllMatching}
+                entityLabel="users"
             />
 
             {/* Table/Cards */}
@@ -343,7 +360,7 @@ export default function UsersPage() {
                 columns={columns}
                 data={users}
                 isLoading={isLoading}
-                selectable={canDelete}
+                selectable={canDelete || canView}
                 selectedIds={selectedIds}
                 onSelectionChange={onSelectionChange}
                 emptyState={{
@@ -419,7 +436,7 @@ export default function UsersPage() {
                 isOpen={isExportOpen}
                 onOpenChange={onExportOpenChange}
                 title="Export users"
-                description="Meta value-based audience format (email, phone, fn, ln, ct, st, country, dob, doby, gen, age, uid, value) for all users matching the current search and role filter."
+                description={`${exportDescription} Meta value-based audience format.`}
                 columns={USER_EXPORT_COLUMNS}
                 basicLabel="Audience fields only"
                 onExport={handleExport}

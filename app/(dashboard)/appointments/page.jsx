@@ -178,18 +178,20 @@ export default function AppointmentsPage() {
         return list;
     }, [rawAppointments, onlineTodayOnly, isDoctorUser]);
 
-    const cancellableAppointments = useMemo(
-        () => appointments.filter((apt) => apt.status !== 'cancelled'),
-        [appointments],
-    );
-
+    // Every row is selectable (export); bulk cancel acts only on rows not yet cancelled.
     const {
         selectedIds,
         onSelectionChange,
         clearSelection,
         selectedCount,
         isSelected,
-    } = useBulkSelection(cancellableAppointments, page, pageSize);
+    } = useBulkSelection(appointments, page, pageSize);
+    const cancellableSelectedIds = useMemo(() => {
+        const selected = new Set(selectedIds.map(String));
+        return appointments
+            .filter((apt) => apt.status !== 'cancelled' && selected.has(String(apt.id)))
+            .map((apt) => apt.id);
+    }, [appointments, selectedIds]);
     const {
         isBulkOpen,
         onBulkOpen,
@@ -515,6 +517,11 @@ export default function AppointmentsPage() {
         onExportOpenChange,
         handleExport,
         isExporting,
+        allMatching,
+        setAllMatching,
+        exportsSelection,
+        exportCount,
+        exportDescription,
     } = useListExport({
         path: '/appointments/export',
         filenameStem: 'appointments',
@@ -529,6 +536,9 @@ export default function AppointmentsPage() {
             sort: filters.sort || 'date_desc',
             scope: appointmentListScope,
         },
+        selectedIds,
+        totalCount,
+        entityLabel: 'appointment',
     });
 
     return (
@@ -562,9 +572,11 @@ export default function AppointmentsPage() {
                         size="sm"
                         startContent={<Download className="w-4 h-4" />}
                         onPress={onExportOpen}
-                        isDisabled={!totalCount}
+                        isDisabled={!exportCount}
                     >
-                        <span className="hidden sm:inline">Export</span>
+                        <span className="hidden sm:inline">
+                            {exportsSelection ? `Export (${exportCount})` : 'Export all'}
+                        </span>
                     </Button>
                 </div>
             }
@@ -772,6 +784,15 @@ export default function AppointmentsPage() {
                 onClear={clearSelection}
                 canDelete={canDelete}
                 deleteLabel="Cancel"
+                deleteCount={cancellableSelectedIds.length}
+                canExport={canViewAppointments}
+                onExport={onExportOpen}
+                totalCount={totalCount}
+                pageSelectableCount={appointments.length}
+                allMatching={allMatching}
+                // "Online today" filters on the client, so there is no server-side "all matching" count.
+                onAllMatchingChange={onlineTodayOnly ? undefined : setAllMatching}
+                entityLabel="appointments"
             />
 
             {/* Appointments list — responsive table + cards */}
@@ -794,10 +815,9 @@ export default function AppointmentsPage() {
                         ? 'cursor-pointer hover:bg-gray-50'
                         : ''
                 }
-                selectable={canDelete}
+                selectable={canDelete || canViewAppointments}
                 selectedIds={selectedIds}
                 onSelectionChange={onSelectionChange}
-                isRowSelectable={(row) => row.status !== 'cancelled'}
                 actions={(row) => [
                     ...(canView
                         ? [{ key: 'view', label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: handleViewDetails }]
@@ -848,7 +868,7 @@ export default function AppointmentsPage() {
                     <AppointmentListCard
                         appointment={apt}
                         actions={actions}
-                        selectable={canDelete}
+                        selectable={canDelete || canViewAppointments}
                         isSelected={isSelected}
                         onSelect={onSelect}
                     />
@@ -894,12 +914,12 @@ export default function AppointmentsPage() {
             <ConfirmModal
                 isOpen={isBulkOpen}
                 onClose={() => onBulkOpenChange(false)}
-                onConfirm={() => handleBulkConfirm(selectedIds, () => {
+                onConfirm={() => handleBulkConfirm(cancellableSelectedIds, () => {
                     clearSelection();
                     refetch();
                 })}
-                title={`Cancel ${selectedCount} appointments?`}
-                message="Selected appointments will be cancelled. Already cancelled appointments are not selectable."
+                title={`Cancel ${cancellableSelectedIds.length} appointments?`}
+                message="Selected appointments will be cancelled. Already cancelled appointments are skipped."
                 confirmLabel="Cancel Appointments"
                 type="danger"
                 isLoading={isBulkLoading}
@@ -933,9 +953,9 @@ export default function AppointmentsPage() {
                 isOpen={isExportOpen}
                 onOpenChange={onExportOpenChange}
                 title="Export appointments"
-                description={onlineTodayOnly
+                description={onlineTodayOnly && !exportsSelection
                     ? "Today's online appointments matching the current filters."
-                    : `All ${totalCount} appointment${totalCount !== 1 ? 's' : ''} matching the current filters.`}
+                    : exportDescription}
                 columns={APPOINTMENT_EXPORT_COLUMNS}
                 onExport={handleExport}
                 isLoading={isExporting}

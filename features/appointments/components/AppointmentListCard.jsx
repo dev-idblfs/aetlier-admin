@@ -32,7 +32,7 @@ export default function AppointmentListCard({
   onSelect,
 }) {
   const apt = appointment
-  const canSelect = selectable && apt.status !== 'cancelled'
+  const canSelect = selectable
   const patientId = apt.user_id || apt.user?.id
   const doctorId = apt.doctor_id || apt.doctor?.id || apt.doctor_user_id
 

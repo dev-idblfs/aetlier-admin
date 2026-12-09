@@ -98,7 +98,7 @@ export default function LeadsPage() {
     const [deleteLead, { isLoading: isDeleting }] = useDeleteLeadMutation();
 
     const leads = data?.leads || [];
-    const totalPages = data?.pages || 1;
+    const totalPages = data?.total_pages || 1;
     const totalCount = data?.total || 0;
 
     const {
@@ -122,10 +122,18 @@ export default function LeadsPage() {
         onExportOpenChange,
         handleExport,
         isExporting,
+        allMatching,
+        setAllMatching,
+        exportsSelection,
+        exportCount,
+        exportDescription,
     } = useListExport({
         path: '/admin/leads/export',
         filenameStem: 'leads',
         params: { status: statusFilter, search: debouncedSearch },
+        selectedIds,
+        totalCount,
+        entityLabel: 'lead',
     });
 
     const handleSearchChange = (value) => {
@@ -268,9 +276,11 @@ export default function LeadsPage() {
                     size="sm"
                     startContent={<Download className="w-4 h-4" />}
                     onPress={onExportOpen}
-                    isDisabled={!totalCount}
+                    isDisabled={!exportCount}
                 >
-                    <span className="hidden sm:inline">Export</span>
+                    <span className="hidden sm:inline">
+                        {exportsSelection ? `Export (${exportCount})` : 'Export all'}
+                    </span>
                 </Button>
             ) : null}
             toolbar={(
@@ -328,6 +338,13 @@ export default function LeadsPage() {
                 onDelete={onBulkOpen}
                 onClear={clearSelection}
                 canDelete={canDelete}
+                canExport={canView}
+                onExport={onExportOpen}
+                totalCount={totalCount}
+                pageSelectableCount={pageLeads.length}
+                allMatching={allMatching}
+                onAllMatchingChange={setAllMatching}
+                entityLabel="leads"
             />
 
             {/* Table */}
@@ -335,7 +352,7 @@ export default function LeadsPage() {
                 columns={columns}
                 data={pageLeads}
                 isLoading={isLoading}
-                selectable={canDelete}
+                selectable={canDelete || canView}
                 selectedIds={selectedIds}
                 onSelectionChange={onSelectionChange}
                 emptyState={{
@@ -404,7 +421,7 @@ export default function LeadsPage() {
                 isOpen={isExportOpen}
                 onOpenChange={onExportOpenChange}
                 title="Export leads"
-                description={`All ${totalCount} lead${totalCount !== 1 ? 's' : ''} matching the current filters.`}
+                description={exportDescription}
                 columns={LEAD_EXPORT_COLUMNS}
                 onExport={handleExport}
                 isLoading={isExporting}

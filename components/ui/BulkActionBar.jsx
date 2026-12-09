@@ -1,18 +1,42 @@
 'use client';
 
-import { Trash2, X } from '@/lib/icons';
+import { Download, Trash2, X } from '@/lib/icons';
 import { Button } from '@/lib/heroui';
 import { cn } from '@/utils/cn';
 
+/**
+ * Actions for selected rows. Delete is the default action; export and
+ * "select all matching" (beyond the current page) are opt-in via props.
+ */
 export default function BulkActionBar({
   count = 0,
   onDelete,
   onClear,
   canDelete = true,
   deleteLabel = 'Delete',
+  // Rows the delete action applies to (defaults to all selected).
+  deleteCount = count,
+  // Export
+  onExport,
+  canExport = false,
+  // "Select all N matching" (beyond the current page)
+  totalCount = 0,
+  pageSelectableCount = 0,
+  allMatching = false,
+  onAllMatchingChange,
+  entityLabel = 'items',
   className = '',
 }) {
-  if (!count || !canDelete) return null;
+  const showExport = canExport && Boolean(onExport);
+  const showDelete = canDelete && !allMatching && deleteCount > 0;
+  if (!count || (!canDelete && !showExport)) return null;
+
+  const canOfferAllMatching =
+    Boolean(onAllMatchingChange) &&
+    !allMatching &&
+    pageSelectableCount > 0 &&
+    count >= pageSelectableCount &&
+    totalCount > count;
 
   return (
     <div
@@ -24,19 +48,44 @@ export default function BulkActionBar({
       aria-label="Bulk actions"
     >
       <span className="text-sm font-medium text-gray-700">
-        {count} selected on this page
+        {allMatching
+          ? `All ${totalCount} ${entityLabel} selected`
+          : `${count} selected on this page`}
       </span>
-      <div className="ml-auto flex items-center gap-2">
-        <Button
-          size="sm"
-          color="danger"
-          variant="flat"
-          startContent={<Trash2 className="h-4 w-4" />}
-          onPress={onDelete}
-          aria-label={`${deleteLabel} ${count} selected items`}
-        >
-          {deleteLabel} ({count})
+      {canOfferAllMatching && (
+        <Button size="sm" variant="light" onPress={() => onAllMatchingChange(true)}>
+          Select all {totalCount} {entityLabel}
         </Button>
+      )}
+      {allMatching && (
+        <Button size="sm" variant="light" onPress={() => onAllMatchingChange(false)}>
+          Only this page
+        </Button>
+      )}
+      <div className="ml-auto flex items-center gap-2">
+        {showExport && (
+          <Button
+            size="sm"
+            variant="flat"
+            startContent={<Download className="h-4 w-4" />}
+            onPress={onExport}
+            aria-label={allMatching ? `Export all ${totalCount} ${entityLabel}` : `Export ${count} selected items`}
+          >
+            Export ({allMatching ? totalCount : count})
+          </Button>
+        )}
+        {showDelete && (
+          <Button
+            size="sm"
+            color="danger"
+            variant="flat"
+            startContent={<Trash2 className="h-4 w-4" />}
+            onPress={onDelete}
+            aria-label={`${deleteLabel} ${deleteCount} selected items`}
+          >
+            {deleteLabel} ({deleteCount})
+          </Button>
+        )}
         <Button
           size="sm"
           variant="light"
