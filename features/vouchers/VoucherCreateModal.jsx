@@ -5,7 +5,7 @@
  * - "Shareable link": one voucher (single or multi use), optionally reserved for one person.
  * - "Personal vouchers for a list": one single-use voucher per pasted recipient, each emailed.
  */
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Input, Radio, RadioGroup, Switch, Tab, Tabs, Textarea } from '@/lib/heroui';
 import { FormModal } from '@/components/ui';
@@ -45,7 +45,9 @@ export default function VoucherCreateModal({ isOpen, onOpenChange, onCreated }) 
     const [createVoucher, { isLoading: creating }] = useCreateVoucherMutation();
     const [createBatch, { isLoading: creatingBatch }] = useCreateVoucherBatchMutation();
     const [triggerSearch, { isFetching: searching }] = useLazySearchCustomersQuery();
-    const searchCustomers = (q) => triggerSearch({ q, limit: 10 }).unwrap();
+    // Must be stable: CustomerSelector re-runs its search effect whenever this changes,
+    // and each search re-renders this modal (render → new fn → search → render … loop).
+    const searchCustomers = useCallback((q) => triggerSearch({ q, limit: 10 }).unwrap(), [triggerSearch]);
 
     const parsed = useMemo(() => parseRecipients(form.recipients_text), [form.recipients_text]);
     const amount = Number(form.coin_amount);
