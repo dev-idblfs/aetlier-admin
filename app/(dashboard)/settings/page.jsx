@@ -357,6 +357,22 @@ export default function SettingsPage() {
                                             </div>
                                             <ChevronRight className="w-5 h-5 text-gray-400" />
                                         </Link>
+                                        <Link
+                                            href="/settings/features"
+                                            className="block p-4 mt-3 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
+                                        >
+                                            <p className="font-medium text-gray-900">Feature switches</p>
+                                            <p className="text-sm text-gray-500">Turn verticals (lab tests), online payments and pay-at-collection on or off per app</p>
+                                        </Link>
+                                        {hasPermission(user, PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY) && (
+                                            <Link
+                                                href="/settings/payments"
+                                                className="block p-4 mt-3 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
+                                            >
+                                                <p className="font-medium text-gray-900">Payment gateway</p>
+                                                <p className="text-sm text-gray-500">Active provider and credentials (keys are never shown back)</p>
+                                            </Link>
+                                        )}
                                     </SettingsCard>
                                 </motion.div>
                             </Tab>

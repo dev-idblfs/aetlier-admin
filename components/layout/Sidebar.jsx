@@ -33,6 +33,11 @@ import {
     AlertCircle,
     Target,
     MessageSquare,
+    FlaskConical,
+    TestTubes,
+    Building2,
+    CreditCard,
+    Landmark,
 } from '@/lib/icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '@/redux/slices/authSlice';
@@ -70,6 +75,12 @@ const ICON_MAP = {
     BarChart3,
     Menu,
     Target,
+    // Marketplace (diagnostics, partners, payments)
+    FlaskConical,
+    TestTubes,
+    Building2,
+    CreditCard,
+    Landmark,
 };
 
 /**
