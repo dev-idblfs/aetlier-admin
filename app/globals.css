@@ -16,7 +16,9 @@
   --foreground: #1f2937;
   --surface: #ffffff;
   --surface-foreground: #1f2937;
-  --muted: #f3f4f6;
+  /* HeroUI v3: --muted is a TEXT colour (tab labels, descriptions, helper text),
+     not a background. A light grey here makes that text invisible on white. */
+  --muted: #6b7280;
   --muted-foreground: #6b7280;
   --border: #e5e7eb;
   --separator: #e5e7eb;
@@ -31,7 +33,7 @@
   --foreground: #f9fafb;
   --surface: #1f2937;
   --surface-foreground: #f9fafb;
-  --muted: #1f2937;
+  --muted: #9ca3af;
   --muted-foreground: #9ca3af;
   --border: #374151;
   --separator: #374151;
