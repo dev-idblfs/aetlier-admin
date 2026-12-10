@@ -18,7 +18,7 @@ import { formatCoins, localInputToUtcIso, parseRecipients } from './voucherUtils
 const EMPTY = {
     title: '',
     badge_label: 'Lucky draw winner',
-    message: 'has won our Lucky Draw',
+    message: "You've won our Lucky Draw!",
     campaign: '',
     coin_amount: '',
     usage_type: 'single_use',
@@ -139,12 +139,12 @@ export default function VoucherCreateModal({ isOpen, onOpenChange, onCreated }) 
                         onValueChange={set('coin_amount')}
                         description={amountValid ? `1 coin = ₹1 · worth ₹${formatCoins(amount)}` : '1 coin = ₹1'} />
                     <Input label="Badge" value={form.badge_label} onValueChange={set('badge_label')}
-                        description="The pill above “Congratulations!”" />
+                        description="Small label above the heading, e.g. “Lucky draw winner”" />
                     <Input label="Campaign (optional)" value={form.campaign} onValueChange={set('campaign')}
                         description="Groups vouchers for filtering, e.g. lucky-draw-dec" />
                 </div>
                 <Textarea label="Message" minRows={2} value={form.message} onValueChange={set('message')}
-                    description="Line under the winner's name, e.g. “has won our Lucky Draw”" />
+                    description="A full sentence to the recipient, shown under the heading. Leave empty for a standard gift line." />
 
                 {mode === 'single' && (
                     <>
