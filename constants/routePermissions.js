@@ -17,9 +17,17 @@ export const ADMIN_ROUTE_RULES = [
   { prefix: '/services', any: [PERMISSIONS.SERVICE_READ_ANY] },
   { prefix: '/roles', any: [PERMISSIONS.ROLE_READ] },
   { prefix: '/permissions', any: [PERMISSIONS.PERMISSION_READ] },
+  { prefix: '/settings/payments', any: [PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY] },
+  { prefix: '/settings/features', any: [PERMISSIONS.SETTINGS_READ] },
   { prefix: '/settings', any: [PERMISSIONS.SETTINGS_READ] },
   { prefix: '/leads', any: [PERMISSIONS.LEAD_READ_ANY] },
   { prefix: '/audit', any: [PERMISSIONS.AUDIT_READ_ANY] },
+  // Marketplace (more specific /settings/* rules must precede the generic /settings rule)
+  { prefix: '/lab-orders', any: [PERMISSIONS.ORDER_READ_ANY] },
+  { prefix: '/lab-catalog', any: [PERMISSIONS.DX_CATALOG_READ_ANY] },
+  { prefix: '/partners', any: [PERMISSIONS.PARTNER_READ_ANY] },
+  { prefix: '/settlements', any: [PERMISSIONS.SETTLEMENT_READ_ANY] },
+  { prefix: '/payments', any: [PERMISSIONS.PAYMENT_READ_ANY] },
 ];
 
 /** Dashboard home — any authenticated admin portal user. */

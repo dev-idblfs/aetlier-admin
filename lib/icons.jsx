@@ -13,7 +13,10 @@ import SolarArrowRight from "@solar-icons/react/ssr/arrows/ArrowRight"
 import SolarArrowRightDown from "@solar-icons/react/ssr/arrows/ArrowRightDown"
 import SolarArrowRightUp from "@solar-icons/react/ssr/arrows/ArrowRightUp"
 import SolarArrowUp from "@solar-icons/react/ssr/arrows/ArrowUp"
+import SolarBanknote from "@solar-icons/react/ssr/money/Banknote"
 import SolarBell from "@solar-icons/react/ssr/notifications/Bell"
+import SolarTestTube from "@solar-icons/react/ssr/medicine/TestTube"
+import SolarTestTubeMinimalistic from "@solar-icons/react/ssr/medicine/TestTubeMinimalistic"
 import SolarBill from "@solar-icons/react/ssr/money/Bill"
 import SolarBolt from "@solar-icons/react/ssr/ui/Bolt"
 import SolarBuildings from "@solar-icons/react/ssr/building/Buildings"
@@ -129,6 +132,7 @@ export const ArrowUp = createIcon(SolarArrowUp, 'ArrowUp')
 export const ArrowUpRight = createIcon(SolarArrowRightUp, 'ArrowUpRight')
 export const BadgeCheck = createIcon(SolarVerifiedCheck, 'BadgeCheck')
 export const BarChart3 = createIcon(SolarChart, 'BarChart3')
+export const Banknote = createIcon(SolarBanknote, 'Banknote')
 export const Bell = createIcon(SolarBell, 'Bell')
 export const Briefcase = createIcon(SolarCase, 'Briefcase')
 export const Building = createIcon(SolarBuildings, 'Building')
@@ -153,6 +157,7 @@ export const Download = createIcon(SolarDownload, 'Download')
 export const Edit = createIcon(SolarPen, 'Edit')
 export const ExternalLink = createIcon(SolarSquareArrowRightUp, 'ExternalLink')
 export const Eye = createIcon(SolarEye, 'Eye')
+export const FlaskConical = createIcon(SolarTestTube, 'FlaskConical')
 export const FileCheck = createIcon(SolarFileCheck, 'FileCheck')
 export const FileText = createIcon(SolarDocumentText, 'FileText')
 export const FileX = createIcon(SolarFileRemove, 'FileX')
@@ -165,6 +170,7 @@ export const ImageIcon = createIcon(SolarGallery, 'ImageIcon')
 export const Inbox = createIcon(SolarInbox, 'Inbox')
 export const Info = createIcon(SolarInfoCircle, 'Info')
 export const Key = createIcon(SolarKey, 'Key')
+export const Landmark = createIcon(SolarBanknote, 'Landmark')
 export const Layout = createIcon(SolarWidget, 'Layout')
 export const LayoutDashboard = createIcon(SolarWidget2, 'LayoutDashboard')
 export const Loader2 = createIcon(SolarRefreshCircle, 'Loader2')
@@ -198,6 +204,7 @@ export const ShieldCheck = createIcon(SolarShieldCheck, 'ShieldCheck')
 export const ShieldOff = createIcon(SolarShieldCross, 'ShieldOff')
 export const Sun = createIcon(SolarSun, 'Sun')
 export const Tag = createIcon(SolarTag, 'Tag')
+export const TestTubes = createIcon(SolarTestTubeMinimalistic, 'TestTubes')
 export const Target = createIcon(SolarTarget, 'Target')
 export const Trash2 = createIcon(SolarTrashBinTrash, 'Trash2')
 export const TrendingDown = createIcon(SolarGraphDown, 'TrendingDown')

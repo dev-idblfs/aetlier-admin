@@ -246,6 +246,22 @@ export const PERMISSIONS = {
   PRESCRIPTION_READ_ANY: "prescription.read.any",
   PRESCRIPTION_UPDATE_OWN: "prescription.update.own",
   PRESCRIPTION_SEND_OWN: "prescription.send.own",
+
+  // === MARKETPLACE (partners, diagnostics, commerce, payments) ===
+  PARTNER_READ_ANY: "partner.read.any",
+  PARTNER_MANAGE_ANY: "partner.manage.any",
+  DX_CATALOG_READ_ANY: "dx_catalog.read.any",
+  DX_CATALOG_MANAGE_ANY: "dx_catalog.manage.any",
+  DX_BOOKING_MANAGE_ANY: "dx_booking.manage.any",
+  DX_REPORT_UPLOAD_ANY: "dx_report.upload.any",
+  ORDER_READ_ANY: "order.read.any",
+  ORDER_MANAGE_ANY: "order.manage.any",
+  PAYMENT_READ_ANY: "payment.read.any",
+  PAYMENT_REFUND_ANY: "payment.refund.any",
+  PAYMENT_RECORD_ANY: "payment.record.any",
+  PAYMENT_PROVIDER_MANAGE_ANY: "payment_provider.manage.any",
+  SETTLEMENT_READ_ANY: "settlement.read.any",
+  SETTLEMENT_MANAGE_ANY: "settlement.manage.any",
 };
 
 /** Whether the user may list appointments in the admin portal. */

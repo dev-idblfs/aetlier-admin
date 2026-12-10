@@ -52,6 +52,28 @@ const statusConfig = {
   published: { color: 'success', icon: CheckCircle, label: 'Published' },
   unpublished: { color: 'default', icon: Circle, label: 'Unpublished' },
 
+  // Marketplace: orders, payments, lab bookings, partners, settlements
+  pending_payment: { color: 'warning', icon: Clock, label: 'Awaiting payment' },
+  fulfilled: { color: 'primary', icon: CheckCircle, label: 'Fulfilled' },
+  expired: { color: 'default', icon: XCircle, label: 'Expired' },
+  unpaid: { color: 'warning', icon: Clock, label: 'Unpaid' },
+  due: { color: 'warning', icon: Clock, label: 'Due at collection' },
+  partially_refunded: { color: 'secondary', icon: AlertCircle, label: 'Partially refunded' },
+  created: { color: 'default', icon: Circle, label: 'Created' },
+  succeeded: { color: 'success', icon: CheckCircle, label: 'Succeeded' },
+  failed: { color: 'danger', icon: XCircle, label: 'Failed' },
+  initiated: { color: 'warning', icon: Clock, label: 'Initiated' },
+  scheduled: { color: 'primary', icon: Clock, label: 'Scheduled' },
+  agent_assigned: { color: 'secondary', icon: CheckCircle, label: 'Agent assigned' },
+  customer_unavailable: { color: 'danger', icon: AlertCircle, label: 'Customer unavailable' },
+  sample_collected: { color: 'success', icon: CheckCircle, label: 'Sample collected' },
+  sample_rejected: { color: 'danger', icon: XCircle, label: 'Sample rejected' },
+  in_processing: { color: 'secondary', icon: Clock, label: 'In processing' },
+  report_partial: { color: 'warning', icon: FileText, label: 'Partial report' },
+  report_ready: { color: 'success', icon: FileText, label: 'Report ready' },
+  offboarded: { color: 'default', icon: ShieldOff, label: 'Offboarded' },
+  open: { color: 'warning', icon: Clock, label: 'Open' },
+
   // User / boolean
   active: { color: 'success', icon: CheckCircle, label: 'Active' },
   inactive: { color: 'default', icon: Circle, label: 'Inactive' },

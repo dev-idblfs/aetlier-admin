@@ -68,3 +68,25 @@ export const USER_EXPORT_COLUMNS = [
 
 export const basicColumnKeys = (columns) =>
   columns.filter((col) => col.basic).map((col) => col.key);
+
+/** Lab-test orders (`GET /admin/orders/export`) — keys mirror ORDER_EXPORT_COLUMNS in dx_booking_service. */
+export const ORDER_EXPORT_COLUMNS = [
+  { key: "order_number", label: "Order number", basic: true },
+  { key: "created_at", label: "Placed at", basic: true },
+  { key: "status", label: "Order status", basic: true },
+  { key: "payment_state", label: "Payment", basic: true },
+  { key: "payment_preference", label: "Pay by" },
+  { key: "name", label: "Customer", basic: true },
+  { key: "phone", label: "Phone", basic: true },
+  { key: "email", label: "Email" },
+  { key: "items", label: "Tests", basic: true },
+  { key: "grand_total", label: "Total", basic: true },
+  { key: "amount_paid", label: "Paid", basic: true },
+  { key: "amount_refunded", label: "Refunded" },
+  { key: "partner", label: "Lab", basic: true },
+  { key: "mode", label: "Mode" },
+  { key: "slot", label: "Slot", basic: true },
+  { key: "booking_status", label: "Booking status", basic: true },
+  { key: "pincode", label: "PIN code" },
+  { key: "source_channel", label: "Channel" },
+];
