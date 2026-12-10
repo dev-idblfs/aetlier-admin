@@ -57,5 +57,6 @@ export const toOptions = (values, labels = {}) =>
 export const apiError = (error, fallback = 'Something went wrong') => {
     const detail = error?.data?.detail;
     if (Array.isArray(detail)) return detail.map((d) => d?.msg || String(d)).join('; ');
+    if (detail && typeof detail === 'object') return detail.message || detail.code || fallback;
     return detail || error?.error || fallback;
 };

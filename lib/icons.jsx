@@ -16,6 +16,10 @@ import SolarArrowUp from "@solar-icons/react/ssr/arrows/ArrowUp"
 import SolarBanknote from "@solar-icons/react/ssr/money/Banknote"
 import SolarBell from "@solar-icons/react/ssr/notifications/Bell"
 import SolarTestTube from "@solar-icons/react/ssr/medicine/TestTube"
+import SolarTicket from "@solar-icons/react/ssr/money/Ticket"
+import SolarForbiddenCircle from "@solar-icons/react/ssr/ui/ForbiddenCircle"
+import SolarPauseCircle from "@solar-icons/react/ssr/video/PauseCircle"
+import SolarPlayCircle from "@solar-icons/react/ssr/video/PlayCircle"
 import SolarTestTubeMinimalistic from "@solar-icons/react/ssr/medicine/TestTubeMinimalistic"
 import SolarBill from "@solar-icons/react/ssr/money/Bill"
 import SolarBolt from "@solar-icons/react/ssr/ui/Bolt"
@@ -132,6 +136,7 @@ export const ArrowUp = createIcon(SolarArrowUp, 'ArrowUp')
 export const ArrowUpRight = createIcon(SolarArrowRightUp, 'ArrowUpRight')
 export const BadgeCheck = createIcon(SolarVerifiedCheck, 'BadgeCheck')
 export const BarChart3 = createIcon(SolarChart, 'BarChart3')
+export const Ban = createIcon(SolarForbiddenCircle, 'Ban')
 export const Banknote = createIcon(SolarBanknote, 'Banknote')
 export const Bell = createIcon(SolarBell, 'Bell')
 export const Briefcase = createIcon(SolarCase, 'Briefcase')
@@ -220,3 +225,6 @@ export const Wallet = createIcon(SolarWallet, 'Wallet')
 export const X = createIcon(SolarCloseCircle, 'X')
 export const XCircle = createIcon(SolarCloseCircle, 'XCircle')
 export const Zap = createIcon(SolarBolt, 'Zap')
+export const Ticket = createIcon(SolarTicket, 'Ticket')
+export const PauseCircle = createIcon(SolarPauseCircle, 'PauseCircle')
+export const PlayCircle = createIcon(SolarPlayCircle, 'PlayCircle')
