@@ -1059,24 +1059,28 @@ export function Progress({ value = 0, className, color }) {
   );
 }
 
-export function RadioGroup({ children, className, ...rest }) {
+/** v2-style API (`label`, `onValueChange`) over HeroUI v3 / react-aria (`<Label>`, `onChange`). */
+export function RadioGroup({ children, className, label, onValueChange, onChange, ...rest }) {
   return (
-    <HeroRadioGroup className={className} {...rest}>
+    <HeroRadioGroup className={className} onChange={onChange ?? onValueChange} {...rest}>
+      {/* full width so a horizontal (flex-wrap) group puts the options on the next line */}
+      {label ? <Label className="w-full">{label}</Label> : null}
       {children}
     </HeroRadioGroup>
   );
 }
 
+/** v3 structure: Content (clickable row = control + label), Description as a sibling below it. */
 export function Radio({ children, description, className, ...rest }) {
   return (
     <HeroRadio className={className} {...rest}>
-      <HeroRadio.Control>
-        <HeroRadio.Indicator />
-      </HeroRadio.Control>
       <HeroRadio.Content>
-        {children}
-        {description ? <span className="block text-xs text-gray-500">{description}</span> : null}
+        <HeroRadio.Control>
+          <HeroRadio.Indicator />
+        </HeroRadio.Control>
+        <span data-slot="label">{children}</span>
       </HeroRadio.Content>
+      {description ? <Description>{description}</Description> : null}
     </HeroRadio>
   );
 }

@@ -26,6 +26,8 @@
   --field-foreground: #1f2937;
   --field-placeholder: #9ca3af;
   --field-border: #e5e7eb;
+  /* HeroUI v3 fields have no border by default; on white cards/modals they disappear. */
+  --field-border-width: 1px;
 }
 
 .dark {
