@@ -38,6 +38,7 @@ import {
     Building2,
     CreditCard,
     Landmark,
+    Ticket,
 } from '@/lib/icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '@/redux/slices/authSlice';
@@ -81,6 +82,7 @@ const ICON_MAP = {
     Building2,
     CreditCard,
     Landmark,
+    Ticket,
 };
 
 /**

@@ -64,6 +64,11 @@ const statusConfig = {
   failed: { color: 'danger', icon: XCircle, label: 'Failed' },
   initiated: { color: 'warning', icon: Clock, label: 'Initiated' },
   scheduled: { color: 'primary', icon: Clock, label: 'Scheduled' },
+  // Coin vouchers
+  paused: { color: 'warning', icon: Clock, label: 'Paused' },
+  revoked: { color: 'danger', icon: XCircle, label: 'Revoked' },
+  exhausted: { color: 'secondary', icon: CheckCircle, label: 'Fully claimed' },
+  queued: { color: 'warning', icon: Clock, label: 'Queued' },
   agent_assigned: { color: 'secondary', icon: CheckCircle, label: 'Agent assigned' },
   customer_unavailable: { color: 'danger', icon: AlertCircle, label: 'Customer unavailable' },
   sample_collected: { color: 'success', icon: CheckCircle, label: 'Sample collected' },
