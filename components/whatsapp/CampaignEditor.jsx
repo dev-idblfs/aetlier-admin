@@ -7,7 +7,8 @@ import { firstIssue, whatsappCampaignV2Schema } from '@/lib/validation/whatsapp'
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
 import MessageComposer, { emptyMessage, messageProblems } from './MessageComposer';
 import { AudiencePreview } from './AudienceEditor';
-import { useWorkspaceAction } from './shared';
+import SendTimePicker, { emptySendTime, scheduledAtISO, sendTimeProblem } from './SendTimePicker';
+import { useWhatsAppAccess, useWorkspaceAction } from './shared';
 
 const ORDERS = [
   { key: 'newest', label: 'Newest contacts first' },
@@ -15,8 +16,8 @@ const ORDERS = [
   { key: 'random', label: 'Random sample' },
 ];
 
-/** Create or edit a draft campaign: audience + limit + pacing + message. */
-export default function CampaignEditor({ campaign, onSaved, onClose }) {
+/** Create or edit a draft campaign: audience + limit + message + pacing + when to send. */
+export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose }) {
   const [form, setForm] = useState(() => ({
     name: campaign?.name || '',
     audience_id: campaign?.audience_id || '',
@@ -29,6 +30,8 @@ export default function CampaignEditor({ campaign, onSaved, onClose }) {
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(null);
   const [savedId, setSavedId] = useState(campaign?.id || null);
+  const [sendTime, setSendTime] = useState(emptySendTime());
+  const access = useWhatsAppAccess();
   const audiences = useGetWhatsAppWorkspaceQuery({ resource: 'audiences', page_size: 100 });
   const templates = useGetWhatsAppWorkspaceQuery({ resource: 'templates' });
   const settings = useGetWhatsAppWorkspaceQuery({ resource: 'settings' });
@@ -60,6 +63,22 @@ export default function CampaignEditor({ campaign, onSaved, onClose }) {
       onSaved?.(saved);
     } catch (e) { setError(getApiErrorMessage(e, 'Could not save the campaign')); }
     return null;
+  };
+
+  /** Save the draft, then schedule it for the chosen time. */
+  const saveAndSchedule = async () => {
+    const timeProblem = sendTimeProblem(sendTime);
+    if (timeProblem) { setError(timeProblem); return; }
+    const [problem, body] = validate();
+    setError(problem || '');
+    if (problem) return;
+    try {
+      const saved = await run(savedId ? { resource: `campaigns/${savedId}`, method: 'PUT', body } : { resource: 'campaigns', body }, null, { quiet: true });
+      setSavedId(saved.id);
+      const result = await run({ resource: `campaigns/${saved.id}/schedule`, body: { scheduled_at: scheduledAtISO(sendTime) } },
+        sendTime.mode === 'now' ? 'Campaign is sending' : 'Campaign scheduled', { quiet: true });
+      onScheduled?.(saved, result);
+    } catch (e) { setError(getApiErrorMessage(e, 'Could not schedule the campaign')); }
   };
 
   const testSend = async () => {
@@ -109,6 +128,14 @@ export default function CampaignEditor({ campaign, onSaved, onClose }) {
         </Switch>
       </section>
 
+      <section className="space-y-3 rounded-xl border border-gray-200 p-4">
+        <h3 className="text-sm font-semibold">When to send</h3>
+        {access.campaignSend
+          ? <SendTimePicker value={sendTime} onChange={setSendTime} recipients={preview?.will_send}
+            ratePerMinute={form.send_rate_per_minute} respectQuietHours={form.respect_quiet_hours} />
+          : <p className="text-sm text-gray-600">Save it as a draft. Someone with permission to send campaigns picks the send time.</p>}
+      </section>
+
       {preview && <AudiencePreview result={preview.matched != null ? preview : null} />}
       {preview?.test && <p role="status" className="text-sm text-emerald-700">{preview.test}</p>}
 
@@ -116,7 +143,10 @@ export default function CampaignEditor({ campaign, onSaved, onClose }) {
         <Button variant="light" onPress={onClose}>Cancel</Button>
         <Button variant="flat" onPress={testSend} isLoading={isLoading}>Send test to my phone</Button>
         <Button variant="flat" onPress={() => save(true)} isLoading={isLoading}>Save and check audience</Button>
-        <Button color="primary" onPress={() => save(false)} isLoading={isLoading}>Save draft</Button>
+        <Button variant={access.campaignSend ? 'flat' : 'solid'} color={access.campaignSend ? 'default' : 'primary'} onPress={() => save(false)} isLoading={isLoading}>Save draft</Button>
+        {access.campaignSend && (
+          <Button color="primary" onPress={saveAndSchedule} isLoading={isLoading}>{sendTime.mode === 'now' ? 'Save and send now' : 'Save and schedule'}</Button>
+        )}
       </div>
     </div>
   );

@@ -1,22 +1,40 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { Button } from '@/lib/heroui';
-import { Form, FormInput, FormErrorSummary } from '@/components/ui';
-import { whatsappScheduleSchema } from '@/lib/validation/whatsapp';
+import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
+import SendTimePicker, { emptySendTime, scheduledAtISO, sendTimeProblem } from './SendTimePicker';
 
+/** Pick when a draft campaign goes out. `onSave({ scheduled_at })` schedules it. */
 export default function ScheduleForm({ campaign, onSave, onClose }) {
-  const methods = useForm({ resolver: zodResolver(whatsappScheduleSchema), defaultValues: { scheduled_at: '' } });
-  const submit = async (values) => {
-    try { await onSave({ scheduled_at: new Date(values.scheduled_at).toISOString() }); onClose(); }
-    catch (e) { methods.setError('root', { message: getApiErrorMessage(e, 'Could not schedule campaign') }); }
+  const [value, setValue] = useState(emptySendTime());
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const preview = useGetWhatsAppWorkspaceQuery({ resource: `campaigns/${campaign.id}/preview` });
+
+  const submit = async () => {
+    const problem = sendTimeProblem(value);
+    if (problem) { setError(problem); return; }
+    setSaving(true);
+    try { await onSave({ scheduled_at: scheduledAtISO(value) }); onClose(); }
+    catch (e) { setError(getApiErrorMessage(e, 'Could not schedule campaign')); }
+    finally { setSaving(false); }
   };
-  return <Form methods={methods} onSubmit={submit} className="space-y-4">
-    <FormErrorSummary error={methods.formState.errors.root?.message} />
-    <p className="text-sm">Schedule <strong>{campaign.name}</strong> using this device’s local time. Eligible recipients are selected when you schedule; consent is checked again before sending.</p>
-    <FormInput name="scheduled_at" label="Send date and time" type="datetime-local" />
-    <Button color="primary" type="submit" isLoading={methods.formState.isSubmitting}>Schedule campaign</Button>
-  </Form>;
+
+  return (
+    <div className="space-y-4">
+      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      <p className="text-sm text-gray-700">
+        <strong>{campaign.name}</strong>
+        {preview.data ? ` will go to ${preview.data.will_send} eligible contact${preview.data.will_send === 1 ? '' : 's'}.` : preview.isFetching ? ' · counting recipients…' : ''}
+      </p>
+      <SendTimePicker value={value} onChange={setValue} recipients={preview.data?.will_send}
+        ratePerMinute={campaign.send_rate_per_minute} respectQuietHours={campaign.respect_quiet_hours} />
+      <div className="flex justify-end gap-2">
+        <Button variant="light" onPress={onClose}>Cancel</Button>
+        <Button color="primary" onPress={submit} isLoading={saving}>{value.mode === 'now' ? 'Send now' : 'Schedule'}</Button>
+      </div>
+    </div>
+  );
 }

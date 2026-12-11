@@ -7,12 +7,14 @@ import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { Button, Select, SelectItem } from '@/lib/heroui';
-import { DataTable } from '@/components/ui';
+import { DataTable, FormModal } from '@/components/ui';
 import { ArrowLeft, Download } from '@/lib/icons';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { downloadTextFile } from '@/utils/fileDownload';
 import { useExportListCsvMutation, useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
-import { Funnel, MiniBars, NoAccess, SectionHeader, StatusChip, dateTime, shortTime, useWhatsAppAccess, useWorkspaceAction } from '@/components/whatsapp/shared';
+import ScheduleForm from '@/components/whatsapp/ScheduleForm';
+import { SendTimeline, sendEstimate } from '@/components/whatsapp/SendTimePicker';
+import { Funnel, MiniBars, NoAccess, SectionHeader, StatusChip, dateTime, shortTime, toDate, useWhatsAppAccess, useWorkspaceAction } from '@/components/whatsapp/shared';
 
 const STAGES = [
   { key: '', label: 'Everyone' },
@@ -27,6 +29,39 @@ const STAGES = [
 ];
 const RETARGET = ['clicked', 'replied', 'no_reply', 'read', 'delivered', 'failed'];
 
+/** Where the campaign is in time: not scheduled, waiting to start, sending, or paused. */
+function Timing({ campaign, pending, canSend, onSchedule }) {
+  if (!campaign) return null;
+  const start = toDate(campaign.scheduled_at);
+  const box = (children) => <section className="space-y-2 rounded-2xl border border-gray-200 bg-white p-5">{children}</section>;
+  if (campaign.status === 'draft') {
+    return box(<>
+      <h2 className="font-semibold text-gray-900">When to send</h2>
+      <p className="text-sm text-gray-600">This campaign is a draft and has no send time yet. Nothing goes out until it is scheduled.</p>
+      {canSend ? <Button color="primary" onPress={onSchedule}>Send or schedule</Button>
+        : <p className="text-sm text-gray-500">Someone with permission to send campaigns needs to schedule it.</p>}
+    </>);
+  }
+  if (campaign.status === 'paused') {
+    return box(<>
+      <h2 className="font-semibold text-gray-900">Paused</h2>
+      <p className="text-sm text-gray-600">{pending} message{pending === 1 ? '' : 's'} waiting. Resume it from the campaigns list; waiting messages get a fresh 24-hour window.</p>
+    </>);
+  }
+  if (campaign.status !== 'scheduled' || !pending) return null;
+  if (start && start > new Date()) {
+    return box(<>
+      <h2 className="font-semibold text-gray-900">Starts {start.toLocaleString()}</h2>
+      <SendTimeline start={start} recipients={pending} ratePerMinute={campaign.send_rate_per_minute} respectQuietHours={campaign.respect_quiet_hours} />
+    </>);
+  }
+  const { pace, minutes } = sendEstimate(pending, campaign.send_rate_per_minute);
+  return box(<>
+    <h2 className="font-semibold text-gray-900">Sending now</h2>
+    <p className="text-sm text-gray-600">{pending} message{pending === 1 ? '' : 's'} still waiting, going out at up to {pace} per minute (about {minutes} more minute{minutes === 1 ? '' : 's'}{campaign.respect_quiet_hours ? ', plus any quiet hours' : ''}). This page refreshes every 30 seconds.</p>
+  </>);
+}
+
 export default function WhatsAppCampaignDetailPage() {
   const { id } = useParams();
   const params = useSearchParams();
@@ -35,6 +70,8 @@ export default function WhatsAppCampaignDetailPage() {
   const [page, setPage] = useState(1);
   const live = { skip: !access.read, pollingInterval: 30000 };
   const stats = useGetWhatsAppWorkspaceQuery({ resource: `campaigns/${id}/stats` }, live);
+  const detail = useGetWhatsAppWorkspaceQuery({ resource: `campaigns/${id}` }, live);
+  const [scheduling, setScheduling] = useState(false);
   const recipients = useGetWhatsAppWorkspaceQuery({ resource: `campaigns/${id}/recipients`, page, page_size: 25, ...(stage ? { stage } : {}) }, live);
   const [runExport, { isLoading: exporting }] = useExportListCsvMutation();
   const [run, { isLoading }] = useWorkspaceAction();
@@ -65,7 +102,12 @@ export default function WhatsAppCampaignDetailPage() {
       <SectionHeader eyebrow="Campaign results" title={campaign?.name || 'Campaign'}
         description={campaign ? <span className="inline-flex flex-wrap items-center gap-2"><StatusChip value={campaign.status} />{campaign.scheduled_at && <span>Send time {dateTime(campaign.scheduled_at)}</span>}</span> : null}
         actions={access.messageRead && <Button variant="flat" startContent={<Download className="h-4 w-4" />} isLoading={exporting} onPress={exportCsv}>Export {stage ? stageLabel.toLowerCase() : 'recipients'}</Button>} />
-      {scheduledCount && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Scheduled for {scheduledCount} recipients.</p>}
+      {scheduledCount && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Scheduled for {scheduledCount} recipients{campaign?.scheduled_at ? `, starting ${dateTime(campaign.scheduled_at)}` : ''}.</p>}
+      <Timing campaign={detail.data} pending={data?.pending || 0} canSend={access.campaignSend} onSchedule={() => setScheduling(true)} />
+      <FormModal isOpen={scheduling} onOpenChange={setScheduling} title="Send or schedule" showFooter={false}>
+        {scheduling && detail.data && <ScheduleForm campaign={detail.data} onClose={() => setScheduling(false)}
+          onSave={(body) => run({ resource: `campaigns/${id}/schedule`, body }, 'Campaign scheduled', { quiet: true })} />}
+      </FormModal>
       {stats.error && <p role="alert" className="text-sm text-red-700">{getApiErrorMessage(stats.error, 'Could not load results')}</p>}
 
       {data && (
