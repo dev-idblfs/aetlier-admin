@@ -36,7 +36,7 @@ export default function WhatsAppCampaignsPage() {
   const rowActions = (row) => {
     const list = [{ key: 'open', label: 'Results', onClick: () => router.push(`/whatsapp/campaigns/${row.id}`) }];
     if (access.campaignEdit && row.status === 'draft') list.push({ key: 'edit', label: 'Edit', onClick: () => setEditing(row) });
-    if (access.campaignSend && row.status === 'draft') list.push({ key: 'schedule', label: 'Schedule', onClick: () => setScheduling(row) });
+    if (access.campaignSend && row.status === 'draft') list.push({ key: 'schedule', label: 'Send or schedule', onClick: () => setScheduling(row) });
     if (access.campaignSend && ['scheduled', 'sending'].includes(row.status)) list.push({ key: 'pause', label: 'Pause', onClick: () => setConfirm({ row, action: 'pause' }) });
     if (access.campaignSend && row.status === 'paused') list.push({ key: 'resume', label: 'Resume', onClick: () => setConfirm({ row, action: 'resume' }) });
     if (access.campaignEdit) list.push({ key: 'duplicate', label: 'Duplicate', onClick: () => run({ resource: `campaigns/${row.id}/duplicate` }, 'Copied as a new draft').catch(() => {}) });
@@ -56,13 +56,14 @@ export default function WhatsAppCampaignsPage() {
           { key: 'name', label: 'Campaign', priority: 'primary', render: (row) => <div><p className="font-medium">{row.name}</p><p className="text-xs text-gray-500">{row.message?.template_name}</p></div> },
           { key: 'status', label: 'Status', render: (row) => <StatusChip value={row.status} /> },
           { key: 'audience_limit', label: 'Limit', hideBelow: 'lg', render: (row) => row.audience_limit ? `${row.audience_limit} (${row.limit_order})` : 'Everyone eligible' },
-          { key: 'scheduled_at', label: 'Send time', render: (row) => dateTime(row.scheduled_at) },
+          { key: 'scheduled_at', label: 'Send time', render: (row) => (row.scheduled_at ? dateTime(row.scheduled_at) : <span className="text-gray-500">Not scheduled</span>) },
           { key: 'created_at', label: 'Created', hideBelow: 'xl', render: (row) => dateTime(row.created_at) },
         ]}
         actions={rowActions} />
 
       <FormModal isOpen={Boolean(draft)} onOpenChange={(open) => !open && closeEditor()} title={draft?.id ? 'Edit campaign' : 'New campaign'} size="4xl" showFooter={false}>
-        {draft && <CampaignEditor key={draft.id || 'new'} campaign={draft.id ? draft : null} onClose={closeEditor} onSaved={closeEditor} />}
+        {draft && <CampaignEditor key={draft.id || 'new'} campaign={draft.id ? draft : null} onClose={closeEditor} onSaved={closeEditor}
+          onScheduled={(saved, result) => router.push(`/whatsapp/campaigns/${saved.id}?scheduled=${result.recipient_count}`)} />}
       </FormModal>
       <FormModal isOpen={Boolean(scheduling)} onOpenChange={(open) => !open && setScheduling(null)} title="Schedule campaign" showFooter={false}>
         {scheduling && <ScheduleForm campaign={scheduling} onClose={() => setScheduling(null)}
