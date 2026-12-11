@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/lib/heroui';
 import { ConfirmModal, DataTable, FormModal } from '@/components/ui';
@@ -29,11 +29,8 @@ export default function WhatsAppCampaignsPage() {
   const campaigns = useGetWhatsAppWorkspaceQuery({ resource: 'campaigns', page, page_size: 25 }, { skip: !access.read, pollingInterval: 30000 });
   const [run, { isLoading }] = useWorkspaceAction();
 
-  useEffect(() => {
-    if (params.get('new') === '1' && access.campaignEdit) setEditing({});
-  }, [params, access.campaignEdit]);
-
   if (!access.read) return <NoAccess what="campaigns" />;
+  const draft = editing || (params.get('new') === '1' && access.campaignEdit ? {} : null);
   const closeEditor = () => { setEditing(null); if (params.get('new')) router.replace('/whatsapp/campaigns'); };
 
   const rowActions = (row) => {
@@ -64,8 +61,8 @@ export default function WhatsAppCampaignsPage() {
         ]}
         actions={rowActions} />
 
-      <FormModal isOpen={Boolean(editing)} onOpenChange={(open) => !open && closeEditor()} title={editing?.id ? 'Edit campaign' : 'New campaign'} size="4xl" showFooter={false}>
-        {editing && <CampaignEditor key={editing.id || 'new'} campaign={editing.id ? editing : null} onClose={closeEditor} onSaved={closeEditor} />}
+      <FormModal isOpen={Boolean(draft)} onOpenChange={(open) => !open && closeEditor()} title={draft?.id ? 'Edit campaign' : 'New campaign'} size="4xl" showFooter={false}>
+        {draft && <CampaignEditor key={draft.id || 'new'} campaign={draft.id ? draft : null} onClose={closeEditor} onSaved={closeEditor} />}
       </FormModal>
       <FormModal isOpen={Boolean(scheduling)} onOpenChange={(open) => !open && setScheduling(null)} title="Schedule campaign" showFooter={false}>
         {scheduling && <ScheduleForm campaign={scheduling} onClose={() => setScheduling(null)}

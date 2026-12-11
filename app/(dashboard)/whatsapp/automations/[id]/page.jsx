@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Button, Select, SelectItem, Switch } from '@/lib/heroui';
@@ -64,9 +64,11 @@ export default function WhatsAppAutomationPage() {
   const [stopping, setStopping] = useState(null);
   const [run, { isLoading }] = useWorkspaceAction();
 
-  useEffect(() => {
-    if (!isNew && workflow.data && !form) setForm(toForm(workflow.data));
-  }, [isNew, workflow.data, form]);
+  const [loadedId, setLoadedId] = useState(null);
+  if (!isNew && workflow.data && loadedId !== workflow.data.id) {
+    setLoadedId(workflow.data.id);
+    setForm(toForm(workflow.data));
+  }
 
   const nodeStats = useMemo(() => stats.data?.nodes || {}, [stats.data]);
   if (!access.read) return <NoAccess what="automations" />;
