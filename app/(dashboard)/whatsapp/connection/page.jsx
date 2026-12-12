@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { Button, Input } from '@/lib/heroui';
 import { ConfirmModal } from '@/components/ui';
 import { getApiErrorMessage } from '@/lib/apiErrors';
@@ -18,6 +19,14 @@ function Health({ access }) {
   const health = connection.data?.health;
   const phone = health?.phone;
   const subscription = health?.subscription;
+  const requestSync = async () => {
+    try {
+      const result = await run({ resource: 'connection/sync' }, null);
+      const refused = Object.entries(result?.errors || {});
+      if (refused.length) toast.error(`Meta refused part of the sync: ${refused.map(([kind, reason]) => `${kind}: ${reason}`).join('; ')}`);
+      else toast.success('Contacts and chat history sync requested. Meta sends it over the next few minutes.');
+    } catch { /* run() already showed Meta's reason */ }
+  };
   if (connection.isLoading) return <p className="text-sm text-gray-500">Checking the connection…</p>;
   if (connection.error) return <p role="alert" className="text-sm text-red-700">{getApiErrorMessage(connection.error, 'Could not check the connection')}</p>;
 
@@ -43,7 +52,7 @@ function Health({ access }) {
         </div>
         {access.integrationEdit && health?.configured && (
           <div className="flex flex-wrap gap-2 pt-2">
-            <Button variant="flat" isLoading={isLoading} onPress={() => run({ resource: 'connection/sync' }, 'Contacts and chat history sync requested').catch(() => {})}>Sync contacts and history</Button>
+            <Button variant="flat" isLoading={isLoading} onPress={requestSync}>Sync contacts and history</Button>
             <Button variant="light" color="danger" onPress={() => setConfirm(true)}>Disconnect</Button>
           </div>
         )}
