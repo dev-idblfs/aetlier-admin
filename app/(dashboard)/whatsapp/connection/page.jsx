@@ -17,6 +17,7 @@ function Health({ access }) {
   const [confirm, setConfirm] = useState(false);
   const health = connection.data?.health;
   const phone = health?.phone;
+  const subscription = health?.subscription;
   if (connection.isLoading) return <p className="text-sm text-gray-500">Checking the connection…</p>;
   if (connection.error) return <p role="alert" className="text-sm text-red-700">{getApiErrorMessage(connection.error, 'Could not check the connection')}</p>;
 
@@ -49,10 +50,18 @@ function Health({ access }) {
       </div>
       <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
         <h2 className="font-semibold text-gray-900">Webhooks from Meta</h2>
-        <p className="text-sm text-gray-500">Each kind of update Meta sends us, and when the last one arrived. Subscribe to these fields in your Meta app if any stay empty.</p>
+        <p className="text-sm text-gray-500">Meta only sends updates for a WhatsApp account this app is subscribed to, to the address below. Each row shows when the last update of that kind arrived; problems appear in the warnings beside it.</p>
         <div className="divide-y divide-gray-100">
+          <KeyValue label="App subscribed to the account">{subscription ? (subscription.subscribed == null ? 'Unknown' : subscription.subscribed ? 'Yes' : 'No') : '—'}</KeyValue>
+          <KeyValue label="Webhooks go to"><span className="break-all">{subscription?.callback_url || '—'}</span></KeyValue>
+          <KeyValue label="Last delivery from Meta">{health?.last_delivery_at ? dateTime(health.last_delivery_at) : 'Never'}</KeyValue>
           {(health?.webhooks || []).map((w) => <KeyValue key={w.field} label={w.field}>{w.last_event_at ? dateTime(w.last_event_at) : 'Never'}</KeyValue>)}
         </div>
+        {access.integrationEdit && health?.configured && (
+          <div className="pt-2">
+            <Button variant="flat" isLoading={isLoading} onPress={() => run({ resource: 'connection/subscription' }, 'App subscribed to webhooks').catch(() => {})}>Subscribe app to webhooks</Button>
+          </div>
+        )}
       </div>
       <ConfirmModal isOpen={confirm} onClose={() => setConfirm(false)} type="danger" title="Disconnect WhatsApp?"
         message="Campaigns, automations and alerts stop sending from the platform. The WhatsApp Business app on the phone keeps working. Reconnect any time."
