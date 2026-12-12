@@ -15,6 +15,7 @@ import {
     UserPlus,
     Key,
     Download,
+    Upload,
 } from '@/lib/icons';
 import {
     Button,
@@ -281,6 +282,17 @@ export default function UsersPage() {
                             className="min-h-11"
                         >
                             Add User
+                        </Button>
+                    )}
+                    {canCreate && (
+                        <Button
+                            variant="flat"
+                            size="sm"
+                            startContent={<Upload className="w-4 h-4" />}
+                            onPress={() => router.push('/users/import')}
+                            className="min-h-11"
+                        >
+                            <span className="hidden sm:inline">Import CSV</span>
                         </Button>
                     )}
                     {canView && (

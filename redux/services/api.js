@@ -372,6 +372,25 @@ export const api = createApi({
       invalidatesTags: ["User"],
     }),
 
+    // POST /admin/users/import/preview - Dry-run a CSV import (multipart; writes nothing)
+    previewUserImport: builder.mutation({
+      query: (formData) => ({
+        url: "/admin/users/import/preview",
+        method: "POST",
+        body: formData,
+      }),
+    }),
+
+    // POST /admin/users/import - Import patients from CSV (multipart)
+    importUsers: builder.mutation({
+      query: (formData) => ({
+        url: "/admin/users/import",
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["User", "Customer"],
+    }),
+
     // PATCH /admin/users/:id - Update user
     updateUser: builder.mutation({
       query: ({ id, name, phone, age, password, is_active, is_verified, user_type }) => ({
@@ -1591,6 +1610,8 @@ export const {
   useGetUsersQuery,
   useGetUserQuery,
   useCreateUserMutation,
+  usePreviewUserImportMutation,
+  useImportUsersMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,
   useGetUserAccessQuery,
