@@ -819,6 +819,16 @@ export const api = createApi({
       ],
     }),
 
+    // POST /services/:id/medical-reviews - Record a doctor's review of the public page
+    addServiceMedicalReview: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/services/${id}/medical-reviews`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (result, error, { id }) => [{ type: "Service", id }],
+    }),
+
     // DELETE /services/:id - Delete service
     deleteService: builder.mutation({
       query: (id) => ({
@@ -1644,6 +1654,7 @@ export const {
   useGetServiceQuery,
   useCreateServiceMutation,
   useUpdateServiceMutation,
+  useAddServiceMedicalReviewMutation,
   useDeleteServiceMutation,
   useUploadServiceImageMutation,
   // Invoices
