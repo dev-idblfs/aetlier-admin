@@ -13,6 +13,7 @@ import {
     useGetCategoriesQuery,
     useUploadServiceImageMutation,
     useGetDoctorsQuery,
+    useAddServiceMedicalReviewMutation,
 } from '@/redux/services/api';
 import { serviceSchema } from '@/lib/validation';
 import { Form } from '@/components/ui/Form';
@@ -23,6 +24,7 @@ import {
     FormSwitchRow,
     FormRow,
     FormDivider,
+    FormTagInput,
 } from '@/components/ui/FormFields';
 import {
     FormPageLayout,
@@ -32,6 +34,10 @@ import {
     FormFileUpload,
     FormRepeater,
     RelatedLinks,
+    Alert,
+    SeoSnippetPreview,
+    lengthHint,
+    MedicalReviewPanel,
 } from '@/components/ui';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { doctorOptions as toDoctorOptions } from '@/utils/pickerOptions';
@@ -73,6 +79,20 @@ const CONTENT_BLOCK_FIELDS = [
     },
 ];
 
+const FAQ_FIELDS = [
+    { key: 'question', label: 'Question', type: 'text', required: true, fullWidth: true },
+    { key: 'answer', label: 'Answer', type: 'textarea', required: true, fullWidth: true },
+];
+
+const SEO_TITLE_MAX = 60;
+const SEO_DESCRIPTION_MAX = 160;
+
+const blankToNull = (value) => {
+    const trimmed = typeof value === 'string' ? value.trim() : value;
+    return trimmed === '' || trimmed === undefined ? null : trimmed;
+};
+const cleanList = (items) => (items || []).map((v) => String(v).trim()).filter(Boolean);
+
 export default function ServiceForm({
     initialData,
     serviceId,
@@ -89,9 +109,11 @@ export default function ServiceForm({
     // Only doctors who can take bookings can be given a service (deleted ones never appear).
     const { data: doctorsData } = useGetDoctorsQuery(
         { is_active: true },
-        { skip: !canAssignDoctors }
+        // Also needed on edit to pick the doctor who medically reviewed the page.
+        { skip: !canAssignDoctors && !serviceId }
     );
     const [uploadServiceImage] = useUploadServiceImageMutation();
+    const [addMedicalReview, { isLoading: isRecordingReview }] = useAddServiceMedicalReviewMutation();
     const [pendingImageFile, setPendingImageFile] = useState(null);
 
     const doctorOptions = useMemo(() => toDoctorOptions(doctorsData), [doctorsData]);
@@ -116,6 +138,20 @@ export default function ServiceForm({
         image_url: initialData?.image_url || '',
         is_active: initialData?.is_active ?? true,
         doctor_ids: [],
+        slug: initialData?.slug || '',
+        headline: initialData?.headline || '',
+        intro: initialData?.intro || '',
+        seo_title: initialData?.seo_title || '',
+        seo_description: initialData?.seo_description || '',
+        keywords: initialData?.keywords || [],
+        highlights: initialData?.highlights || [],
+        gallery: initialData?.gallery || [],
+        session_count: initialData?.session_count != null ? String(initialData.session_count) : '',
+        sort_order: initialData?.sort_order != null ? String(initialData.sort_order) : '',
+        faqs: (initialData?.faqs || []).map(({ question, answer }) => ({ question, answer })),
+        is_published: initialData?.is_published ?? false,
+        is_bookable_online: initialData?.is_bookable_online ?? true,
+        prepay_required: initialData?.prepay_required ?? false,
     };
 
     const methods = useForm({
@@ -192,6 +228,19 @@ export default function ServiceForm({
                 items: block.type === 'list' ? block.items || [] : [],
                 sort_order: block.sort_order ?? index,
             })),
+            slug: blankToNull(data.slug) ?? undefined,
+            headline: blankToNull(data.headline),
+            intro: blankToNull(data.intro),
+            seo_title: blankToNull(data.seo_title),
+            seo_description: blankToNull(data.seo_description),
+            keywords: cleanList(data.keywords),
+            highlights: cleanList(data.highlights),
+            gallery: cleanList(data.gallery),
+            session_count: data.session_count === '' || data.session_count == null ? null : Number(data.session_count),
+            sort_order: data.sort_order === '' || data.sort_order == null ? undefined : Number(data.sort_order),
+            faqs: (data.faqs || [])
+                .map((faq) => ({ question: faq.question.trim(), answer: faq.answer.trim() }))
+                .filter((faq) => faq.question && faq.answer),
         };
 
         if (canAssignDoctors && Array.isArray(data.doctor_ids) && data.doctor_ids.length > 0) {
@@ -203,9 +252,26 @@ export default function ServiceForm({
         await onSubmit(formattedData, methods, { pendingImageFile });
     };
 
+    const handleRecordReview = async (review) => {
+        try {
+            await addMedicalReview({ id: serviceId, ...review }).unwrap();
+            toast.success('Medical review recorded');
+        } catch (error) {
+            toast.error(error?.data?.detail || 'Could not record review');
+            throw error;
+        }
+    };
+
+    const [nameValue, slugValue, seoTitle, seoDescription, descriptionValue, isPublished] = watch([
+        'name', 'slug', 'seo_title', 'seo_description', 'description', 'is_published',
+    ]);
+    const reviewerOptions = doctorOptions.map((d) => ({ value: d.id, label: d.label }));
+
     const categoryId = watch('category_id') || initialData?.category_id;
+    const selectedCategory = (categories || []).find((c) => String(c.id) === String(categoryId));
+    const pagePath = `services/${selectedCategory?.slug || 'category'}/${slugValue || initialData?.slug || 'slug'}`;
     const categoryName =
-        (categories || []).find((c) => String(c.id) === String(categoryId))?.name ||
+        selectedCategory?.name ||
         initialData?.category?.name ||
         'Category';
     const relatedItems = serviceId
@@ -371,13 +437,141 @@ export default function ServiceForm({
 
                     <FormDivider />
 
-                    <FormSectionCard embedded title="Visibility">
-                        <FormSwitchRow
-                            name="is_active"
-                            label="Active"
-                            description="Available for booking"
+                    <FormSectionCard embedded title="Public page">
+                        <FormRow columns={2}>
+                            <FormInput
+                                name="slug"
+                                label="URL slug"
+                                placeholder={serviceId ? '' : 'Generated from the name'}
+                                description={`aetlier.com/${pagePath} · changing it breaks existing links`}
+                            />
+                            <FormInput
+                                name="headline"
+                                label="Page heading (H1)"
+                                placeholder={nameValue ? `${nameValue} in Gurugram` : 'e.g. Hydra Facial in Gurugram'}
+                            />
+                        </FormRow>
+                        <div className="mt-3">
+                            <FormTextarea
+                                name="intro"
+                                label="Intro paragraph"
+                                placeholder="Two or three sentences under the heading: who it is for and what to expect."
+                                minRows={3}
+                            />
+                        </div>
+                        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <FormTagInput name="highlights" label="Key benefits (bullets)" placeholder="e.g. No downtime — press Enter" />
+                            <FormRow columns={2}>
+                                <FormInput
+                                    name="session_count"
+                                    label="Typical sessions"
+                                    type="number"
+                                    placeholder="e.g. 6"
+                                />
+                                <FormInput
+                                    name="sort_order"
+                                    label="Sort order"
+                                    type="number"
+                                    placeholder="0"
+                                    description="Lower shows first"
+                                />
+                            </FormRow>
+                        </div>
+                        <div className="mt-3">
+                            <FormTagInput name="gallery" label="Extra image URLs" placeholder="https://… — press Enter" />
+                        </div>
+                    </FormSectionCard>
+
+                    <FormDivider />
+
+                    <FormSectionCard embedded title="FAQs" description="Shown on the page and as FAQ rich results in Google.">
+                        <FormRepeater
+                            name="faqs"
+                            label="Questions"
+                            emptyItem={{ question: '', answer: '' }}
+                            fields={FAQ_FIELDS}
+                            addLabel="Add FAQ"
+                            compact
+                            reorderable
                         />
                     </FormSectionCard>
+
+                    <FormDivider />
+
+                    <FormSectionCard embedded title="Search engine listing">
+                        <div className="space-y-3">
+                            <FormInput
+                                name="seo_title"
+                                label="SEO title"
+                                description={lengthHint(seoTitle, SEO_TITLE_MAX, 'Hydra Facial in Gurugram | Aetlier Clinic')}
+                            />
+                            <FormTextarea
+                                name="seo_description"
+                                label="Meta description"
+                                minRows={2}
+                                description={lengthHint(seoDescription, SEO_DESCRIPTION_MAX)}
+                            />
+                            <FormTagInput name="keywords" label="Target keywords" placeholder="e.g. hydra facial gurgaon — press Enter" />
+                            <SeoSnippetPreview
+                                title={seoTitle || nameValue}
+                                description={seoDescription || descriptionValue}
+                                path={pagePath}
+                            />
+                        </div>
+                    </FormSectionCard>
+
+                    <FormDivider />
+
+                    <FormSectionCard embedded title="Visibility & online sales">
+                        {!isPublished && initialData?.publish_blockers?.length > 0 && (
+                            <Alert
+                                variant="warning"
+                                compact
+                                className="mb-3"
+                                message={`Before publishing, add: ${initialData.publish_blockers.join(', ')}.`}
+                            />
+                        )}
+                        <div className="space-y-2">
+                            <FormSwitchRow
+                                name="is_active"
+                                label="Active"
+                                description="Available for booking (admin and app)"
+                            />
+                            <FormSwitchRow
+                                name="is_published"
+                                label="Published on website"
+                                description="Shows the page on aetlier.com and in search results"
+                            />
+                            <FormSwitchRow
+                                name="is_bookable_online"
+                                label="Bookable online"
+                                description="Customers can pick a slot and buy on the website"
+                            />
+                            <FormSwitchRow
+                                name="prepay_required"
+                                label="Prepayment required"
+                                description="Hide “pay at clinic”; the slot is confirmed only after online payment"
+                            />
+                        </div>
+                    </FormSectionCard>
+
+                    {serviceId && (
+                        <>
+                            <FormDivider />
+                            <FormSectionCard
+                                embedded
+                                title="Medical review"
+                                description="A doctor signs off the page content; shown as “Medically reviewed by” (E-E-A-T)."
+                            >
+                                <MedicalReviewPanel
+                                    review={initialData?.medical_review}
+                                    doctorOptions={reviewerOptions}
+                                    onRecord={handleRecordReview}
+                                    isLoading={isRecordingReview}
+                                />
+                            </FormSectionCard>
+                        </>
+                    )}
 
                     {canAssignDoctors && (
                         <>

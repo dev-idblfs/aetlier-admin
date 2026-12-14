@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { Button, Input, Textarea } from '@/lib/heroui';
 import { Plus, Trash2 } from '@/lib/icons';
-import { Alert, SectionCard, StatusBadge } from '@/components/ui';
+import { Alert, MedicalReviewPanel, SectionCard, SeoSnippetPreview, StatusBadge } from '@/components/ui';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useGetCategoriesQuery, useGetDoctorsQuery } from '@/redux/services/api';
 import {
@@ -157,9 +157,6 @@ export default function CatalogItemEditor({ item, canManage }) {
     const [addReview, { isLoading: reviewing }] = useAddDxMedicalReviewMutation();
     const [uploadImage, { isLoading: uploadingImage }] = useUploadDxCatalogImageMutation();
 
-    const [reviewer, setReviewer] = useState('');
-    const [reviewDue, setReviewDue] = useState('');
-
     const categoryList = Array.isArray(categories) ? categories : categories?.items || [];
     const doctorList = Array.isArray(doctors) ? doctors : doctors?.items || [];
     const tagsByType = useMemo(() => tags.reduce((acc, t) => {
@@ -191,13 +188,13 @@ export default function CatalogItemEditor({ item, canManage }) {
         }
     };
 
-    const handleReview = async () => {
+    const handleReview = async (review) => {
         try {
-            await addReview({ id: item.id, reviewer_user_id: reviewer, next_review_due_on: reviewDue || null }).unwrap();
+            await addReview({ id: item.id, ...review }).unwrap();
             toast.success('Medical review recorded');
-            setReviewer('');
         } catch (err) {
             toast.error(apiError(err, 'Could not record review'));
+            throw err;
         }
     };
 
@@ -418,40 +415,25 @@ export default function CatalogItemEditor({ item, canManage }) {
                         description={`${seoTitleLength}/70 · e.g. “HbA1c Test: Price, Normal Range & Preparation”`} />
                     <Textarea label="Meta description" minRows={2} value={form.seo_description} onValueChange={set('seo_description')}
                         isDisabled={disabled} maxLength={170} description={`${seoDescriptionLength}/170`} />
-                    <div className="rounded-lg border border-gray-100 p-3">
-                        <p className="text-[#1a0dab] text-base truncate">{form.seo_title || form.name || 'Page title'}</p>
-                        <p className="text-xs text-[#006621]">
-                            aetlier.com › {form.item_type === 'package' ? 'health-packages' : 'lab-tests'} › {form.slug || 'slug'}
-                        </p>
-                        <p className="text-sm text-gray-600 line-clamp-2">{form.seo_description || form.short_description || 'Meta description'}</p>
-                    </div>
+                    <SeoSnippetPreview
+                        title={form.seo_title || form.name}
+                        description={form.seo_description || form.short_description}
+                        path={`${form.item_type === 'package' ? 'health-packages' : 'lab-tests'}/${form.slug || 'slug'}`}
+                    />
                 </div>
             </SectionCard>
 
             {!creating && (
                 <SectionCard title="Medical review" description="A doctor must review the content before it can be published (E-E-A-T, YMYL).">
-                    {item.medical_review ? (
-                        <p className="text-sm text-gray-700 mb-3">
-                            Reviewed by <strong>{item.medical_review.reviewer_name || 'a doctor'}</strong> on {formatInstant(item.medical_review.reviewed_at)}
-                            {item.medical_review.next_review_due_on ? ` · next review due ${item.medical_review.next_review_due_on}` : ''}
-                        </p>
-                    ) : (
-                        <p className="text-sm text-gray-500 mb-3">Not reviewed yet.</p>
-                    )}
-                    {canManage && (
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                            <SimpleSelect label="Reviewing doctor" value={reviewer} onChange={setReviewer}
-                                options={doctorList.map((d) => ({ value: d.user_id || d.id, label: [d.honorific, d.first_name, d.last_name].filter(Boolean).join(' ') || d.email }))} />
-                            <Input label="Next review due" type="date" value={reviewDue} onValueChange={setReviewDue} />
-                            <Button variant="flat" color="primary" isDisabled={!reviewer} isLoading={reviewing} onPress={handleReview}>
-                                Record review
-                            </Button>
-                        </div>
-                    )}
-                    <p className="text-xs text-gray-500 mt-2">Record the review after the doctor has signed off on the saved content.</p>
+                    <MedicalReviewPanel
+                        review={item.medical_review}
+                        doctorOptions={doctorList.map((d) => ({ value: d.user_id || d.id, label: [d.honorific, d.first_name, d.last_name].filter(Boolean).join(' ') || d.email }))}
+                        onRecord={handleReview}
+                        isLoading={reviewing}
+                        canManage={canManage}
+                    />
                 </SectionCard>
             )}
-
             {canManage && (
                 <div className="flex justify-end gap-2 sticky bottom-0 bg-white/80 backdrop-blur py-3">
                     <Button variant="flat" onPress={() => router.push('/lab-catalog')}>Back</Button>

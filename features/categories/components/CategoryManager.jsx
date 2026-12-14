@@ -31,17 +31,54 @@ import {
     useDeleteCategoryMutation,
     useBulkDeleteCategoriesMutation,
 } from '@/redux/services/api';
-import { ConfirmModal, FormModal, BulkActionBar, StatusBadge, EntityLink } from '@/components/ui';
+import { ConfirmModal, FormModal, BulkActionBar, StatusBadge, EntityLink, FormRepeater, SeoSnippetPreview, lengthHint } from '@/components/ui';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 import { Form } from '@/components/ui/Form';
-import { FormInput, FormSelect, FormSwitchRow } from '@/components/ui/FormFields';
+import { FormInput, FormSelect, FormSwitchRow, FormTextarea, FormTagInput, FormDivider } from '@/components/ui/FormFields';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { categorySchema } from '@/lib/validation';
 
+const PAGE_META_KEYS = ['image_url', 'headline', 'intro', 'seo_title', 'seo_description', 'keywords', 'faqs'];
+const FAQ_FIELDS = [
+    { key: 'question', label: 'Question', type: 'text', required: true, fullWidth: true },
+    { key: 'answer', label: 'Answer', type: 'textarea', required: true, fullWidth: true },
+];
+
+/** Form values for the public page fields kept in a SERVICE category's meta_data. */
+function pageMetaValues(meta = {}) {
+    return {
+        image_url: meta.image_url || '',
+        headline: meta.headline || '',
+        intro: meta.intro || '',
+        seo_title: meta.seo_title || '',
+        seo_description: meta.seo_description || '',
+        keywords: meta.keywords || [],
+        faqs: (meta.faqs || []).map(({ question, answer }) => ({ question, answer })),
+    };
+}
+
+/** Merge edited page fields over existing meta_data (unknown keys are kept; blanks removed). */
+function mergePageMeta(existing = {}, values = {}) {
+    const merged = { ...existing };
+    PAGE_META_KEYS.forEach((key) => delete merged[key]);
+    const text = (v) => (typeof v === 'string' ? v.trim() : '');
+    ['image_url', 'headline', 'intro', 'seo_title', 'seo_description'].forEach((key) => {
+        if (text(values[key])) merged[key] = text(values[key]);
+    });
+    const keywords = (values.keywords || []).map(text).filter(Boolean);
+    if (keywords.length) merged.keywords = keywords;
+    const faqs = (values.faqs || [])
+        .map((f) => ({ question: text(f.question), answer: text(f.answer) }))
+        .filter((f) => f.question && f.answer);
+    if (faqs.length) merged.faqs = faqs;
+    return merged;
+}
+
 export default function CategoryManager({ type, title = 'Manage Categories' }) {
+    const hasPublicPage = type === 'SERVICE';
     const [editingCategory, setEditingCategory] = useState(null);
     const [categoryToDelete, setCategoryToDelete] = useState(null);
 
@@ -115,10 +152,15 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
             icon: '',
             color: '#000000',
             is_active: true,
+            slug: '',
+            meta: pageMetaValues(),
         }
     });
 
-    const { reset, handleSubmit } = methods;
+    const { reset, handleSubmit, watch } = methods;
+    const [formName, formSlug, seoTitle, seoDescription, formDescription] = watch([
+        'name', 'slug', 'meta.seo_title', 'meta.seo_description', 'description',
+    ]);
 
     // Derived state
     const parentOptions = useMemo(() => {
@@ -139,6 +181,8 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
             icon: '',
             color: '#000000',
             is_active: true,
+            slug: '',
+            meta: pageMetaValues(),
         });
         onFormOpen();
     };
@@ -152,6 +196,8 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
             icon: category.icon || '',
             color: category.color || '#000000',
             is_active: category.is_active,
+            slug: category.slug || '',
+            meta: pageMetaValues(category.meta_data || {}),
         });
         onFormOpen();
     };
@@ -162,11 +208,16 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
     };
 
     const onSubmit = async (formData) => {
+        const { meta, ...fields } = formData;
         const payload = {
-            ...formData,
+            ...fields,
             type, // Ensure type is set
-            parent_id: formData.parent_id || null, // Handle empty string as null
+            parent_id: fields.parent_id || null, // Handle empty string as null
+            slug: (fields.slug || '').trim() || undefined, // blank → generated from the name on create
         };
+        if (hasPublicPage) {
+            payload.meta_data = mergePageMeta(editingCategory?.meta_data || {}, meta);
+        }
 
         try {
             if (editingCategory) {
@@ -326,6 +377,7 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
                 isOpen={isFormOpen}
                 onClose={onFormClose}
                 title={editingCategory ? 'Edit Category' : 'New Category'}
+                size={hasPublicPage ? '2xl' : undefined}
                 onSubmit={handleSubmit(onSubmit)}
                 submitLabel={editingCategory ? 'Update' : 'Create'}
                 isLoading={isCreating || isUpdating}
@@ -375,6 +427,51 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
                         label="Active"
                         description="Enable or disable this category"
                     />
+
+                    {hasPublicPage && (
+                        <>
+                            <FormDivider />
+                            <p className="text-sm font-semibold text-gray-900">Public page</p>
+                            <FormInput
+                                name="slug"
+                                label="URL slug"
+                                placeholder="Generated from the name"
+                                description={`aetlier.com/services/${formSlug || 'slug'} · changing it moves the page and its services`}
+                            />
+                            <FormInput name="meta.image_url" label="Image URL" placeholder="https://…" />
+                            <FormInput name="meta.headline" label="Page heading (H1)" placeholder={formName ? `${formName} in Gurugram` : ''} />
+                            <FormTextarea name="meta.intro" label="Intro paragraph" minRows={3} />
+                            <FormRepeater
+                                name="meta.faqs"
+                                label="FAQs"
+                                emptyItem={{ question: '', answer: '' }}
+                                fields={FAQ_FIELDS}
+                                addLabel="Add FAQ"
+                                compact
+                                reorderable
+                            />
+
+                            <FormDivider />
+                            <p className="text-sm font-semibold text-gray-900">Search engine listing</p>
+                            <FormInput
+                                name="meta.seo_title"
+                                label="SEO title"
+                                description={lengthHint(seoTitle, 60)}
+                            />
+                            <FormTextarea
+                                name="meta.seo_description"
+                                label="Meta description"
+                                minRows={2}
+                                description={lengthHint(seoDescription, 160)}
+                            />
+                            <FormTagInput name="meta.keywords" label="Target keywords" placeholder="Type and press Enter" />
+                            <SeoSnippetPreview
+                                title={seoTitle || formName}
+                                description={seoDescription || formDescription}
+                                path={`services/${formSlug || 'slug'}`}
+                            />
+                        </>
+                    )}
                 </Form>
             </FormModal>
 
