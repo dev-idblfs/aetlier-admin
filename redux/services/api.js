@@ -786,7 +786,8 @@ export const api = createApi({
 
     // GET /services - List all services
     getServices: builder.query({
-      query: () => "/services",
+      query: ({ activeOnly = true } = {}) =>
+        activeOnly ? "/services" : "/services?active_only=false",
       providesTags: ["Service"],
     }),
 

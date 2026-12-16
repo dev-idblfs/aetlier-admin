@@ -238,7 +238,16 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                         <h4 className="font-medium text-gray-900 truncate">{category.name}</h4>
-                        <StatusBadge status={category.is_active ? 'active' : 'inactive'} />
+                        {hasPublicPage ? (
+                            <Chip size="sm" variant="flat" color={category.is_active ? 'success' : 'default'}
+                                  title={category.is_active
+                                      ? 'Shown on aetlier.com with its live services'
+                                      : 'Hidden from aetlier.com until it is active again'}>
+                                {category.is_active ? 'Live on website' : 'Hidden from website'}
+                            </Chip>
+                        ) : (
+                            <StatusBadge status={category.is_active ? 'active' : 'inactive'} />
+                        )}
                         {typeof category.service_count === 'number' ? (
                             <span className="text-xs text-gray-400">
                                 {category.service_count} service{category.service_count !== 1 ? 's' : ''}

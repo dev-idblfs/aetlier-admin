@@ -19,6 +19,8 @@ import {
     Upload,
 } from '@/lib/icons';
 import useListExport from '@/hooks/useListExport';
+import WebsiteStatusBadge from '@/components/catalog/WebsiteStatusBadge';
+import { WEBSITE_STATUS_FILTERS, matchesWebsiteStatus } from '@/constants/websiteStatus';
 import ExportModal from '@/components/ui/ExportModal';
 import CatalogCsvImportModal from '@/components/catalog/CatalogCsvImportModal';
 import { SERVICE_EXPORT_COLUMNS } from '@/constants/catalogExportColumns';
@@ -30,7 +32,7 @@ import {
     Pagination,
 } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
-import { ListPageLayout, StatusBadge, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, DetailModal, LinkButton, ServiceThumbnail, BulkActionBar, FilterBar, Alert } from '@/components/ui';
+import { ListPageLayout, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, DetailModal, LinkButton, ServiceThumbnail, BulkActionBar, FilterBar, Alert } from '@/components/ui';
 import {
     useGetServicesQuery,
     useGetServiceQuery,
@@ -48,6 +50,7 @@ export default function ServiceList() {
     const router = useRouter();
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
     const [selectedService, setSelectedService] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
@@ -58,7 +61,8 @@ export default function ServiceList() {
     const authUser = useSelector((s) => s.auth.user);
     const canView = hasPermission(authUser, PERMISSIONS.SERVICE_READ_ANY);
 
-    const { data, isLoading, error, refetch } = useGetServicesQuery(undefined, { skip: !canView });
+    // The admin list includes inactive services so they can be found and reactivated.
+    const { data, isLoading, error, refetch } = useGetServicesQuery({ activeOnly: false }, { skip: !canView });
     const { data: categories } = useGetCategoriesQuery({ type: 'SERVICE' }, { skip: !canView });
     const { data: detailService, isLoading: isDetailLoading } = useGetServiceQuery(
         selectedService?.id,
@@ -94,7 +98,7 @@ export default function ServiceList() {
                 !categoryFilter ||
                 service.category === categoryFilter ||
                 service.category_name === categoryFilter;
-            return matchesSearch && matchesCategory;
+            return matchesSearch && matchesCategory && matchesWebsiteStatus(service, statusFilter);
         }),
         [allServices, search, categoryFilter],
     );
@@ -174,12 +178,8 @@ export default function ServiceList() {
         },
         {
             key: 'status',
-            label: 'Status',
-            render: (row) => (
-                <StatusBadge
-                    status={row.is_active !== false ? 'active' : 'inactive'}
-                />
-            ),
+            label: 'Website',
+            render: (row) => <WebsiteStatusBadge row={row} />,
         },
     ];
 
@@ -256,12 +256,28 @@ export default function ServiceList() {
                     searchValue={search}
                     onSearchChange={setSearch}
                     searchPlaceholder="Search services..."
-                    activeFiltersCount={categoryFilter ? 1 : 0}
+                    activeFiltersCount={(categoryFilter ? 1 : 0) + (statusFilter ? 1 : 0)}
                     onClearAll={() => {
                         setSearch('');
                         setCategoryFilter('');
+                        setStatusFilter('');
                     }}
                 >
+                    <Select
+                        placeholder="Website status"
+                        selectedKeys={statusFilter ? [statusFilter] : []}
+                        onSelectionChange={(keys) => setStatusFilter(Array.from(keys)[0] || '')}
+                        className="w-full"
+                        size="sm"
+                        label="Website status"
+                        classNames={{ trigger: 'bg-white' }}
+                    >
+                        {WEBSITE_STATUS_FILTERS.map((option) => (
+                            <SelectItem key={option.key} value={option.key}>
+                                {option.label}
+                            </SelectItem>
+                        ))}
+                    </Select>
                     <Select
                         placeholder="Category"
                         selectedKeys={categoryFilter ? [categoryFilter] : []}
@@ -409,10 +425,9 @@ export default function ServiceList() {
                                         <h3 className="text-base md:text-lg font-semibold">{selectedService.name}</h3>
                                         <p className="text-sm text-gray-500 capitalize">{selectedService.category || 'Uncategorized'}</p>
                                     </div>
-                                    <StatusBadge
-                                        status={selectedService.is_active !== false ? 'active' : 'inactive'}
-                                        className="ml-auto"
-                                    />
+                                    <div className="ml-auto">
+                                        <WebsiteStatusBadge row={selectedService} />
+                                    </div>
                                 </div>
 
                                 {(detailService?.description || selectedService.description) && (
@@ -556,9 +571,7 @@ function ServiceMobileCard({ service, onClick, actions }) {
                     <MobileCard.Title>{service.name}</MobileCard.Title>
                     <MobileCard.Subtitle className="capitalize">{service.category || 'Uncategorized'}</MobileCard.Subtitle>
                 </div>
-                <StatusBadge
-                    status={service.is_active !== false ? 'active' : 'inactive'}
-                />
+                <WebsiteStatusBadge row={service} />
             </MobileCard.Header>
             <MobileCard.Meta>
                 <span>
