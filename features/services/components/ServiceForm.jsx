@@ -22,7 +22,7 @@ import { FormPageLayout, FormCompactCard, RelatedLinks, FormActions, FormDivider
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { doctorOptions as toDoctorOptions } from '@/utils/pickerOptions';
 import { SERVICE_TABS, isReadyToPublish, publishChecklist, tabErrorCounts } from './form/serviceFormTabs';
-import { useServiceAutofill } from './form/useServiceAutofill';
+import { useCatalogAutofill } from '@/hooks/useCatalogAutofill';
 import {
     BasicsTab,
     ContentTab,
@@ -31,6 +31,10 @@ import {
     SeoTab,
     VisibilityTab,
 } from './form/ServiceFormSections';
+
+// Create: slug + page copy. Edit: the slug is part of the live URL, so only copy fills.
+const SERVICE_FILLABLE_ON_CREATE = ['slug', 'headline', 'seo_title', 'seo_description', 'keywords'];
+const SERVICE_FILLABLE_ON_EDIT = ['headline', 'seo_title', 'seo_description', 'keywords'];
 
 const blankToNull = (value) => {
     const trimmed = typeof value === 'string' ? value.trim() : value;
@@ -135,11 +139,17 @@ export default function ServiceForm({
     );
     const categoryName = selectedCategory?.name || initialData?.category?.name || '';
 
-    const { isAuto } = useServiceAutofill({
+    const { isAuto } = useCatalogAutofill({
         methods,
-        serviceId,
+        inputs: {
+            name: nameValue,
+            description: descriptionValue,
+            intro: allValues.intro,
+            category_name: categoryName,
+            exclude_id: serviceId,
+        },
+        fillable: serviceId ? SERVICE_FILLABLE_ON_EDIT : SERVICE_FILLABLE_ON_CREATE,
         suggest: suggestServicePage,
-        categoryName,
     });
 
     const errorCounts = tabErrorCounts(errors);

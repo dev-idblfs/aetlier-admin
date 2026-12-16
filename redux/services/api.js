@@ -882,6 +882,12 @@ export const api = createApi({
       providesTags: ["Category"],
     }),
 
+    // GET /categories/:id - One category (full-page edit form)
+    getCategory: builder.query({
+      query: (id) => `/categories/${id}`,
+      providesTags: (result, error, id) => [{ type: "Category", id }],
+    }),
+
     // POST /categories - Create category
     createCategory: builder.mutation({
       query: (data) => ({
@@ -1739,6 +1745,7 @@ export const {
   useReorderMobilePromotionsMutation,
   // Categories
   useGetCategoriesQuery,
+  useGetCategoryQuery,
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
