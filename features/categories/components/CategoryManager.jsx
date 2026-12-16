@@ -41,6 +41,11 @@ import { FormInput, FormSelect, FormSwitchRow } from '@/components/ui/FormFields
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { categorySchema } from '@/lib/validation';
+import useListExport from '@/hooks/useListExport';
+import ExportModal from '@/components/ui/ExportModal';
+import CatalogCsvImportModal from '@/components/catalog/CatalogCsvImportModal';
+import { CATEGORY_EXPORT_COLUMNS } from '@/constants/catalogExportColumns';
+import { Download, Upload } from '@/lib/icons';
 import { buildCategoryPayload, categoryFormDefaults } from '../categoryFormModel';
 
 export default function CategoryManager({ type, title = 'Manage Categories' }) {
@@ -77,6 +82,9 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
     const [deleteCategory, { isLoading: isDeleting }] = useDeleteCategoryMutation();
 
     const canDelete = hasPermission(authUser, PERMISSIONS.CATEGORY_DELETE);
+    const canCreate = hasPermission(authUser, PERMISSIONS.CATEGORY_CREATE);
+    const canUpdate = hasPermission(authUser, PERMISSIONS.CATEGORY_UPDATE);
+    const canExport = hasPermission(authUser, PERMISSIONS.CATEGORY_READ_ANY);
 
     const itemsPerPage = categories.length || 1;
     const {
@@ -93,6 +101,16 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
         handleBulkConfirm,
         isBulkLoading,
     } = useBulkDeleteAction(useBulkDeleteCategoriesMutation, 'categories');
+
+    // CSV tools are offered for service categories only (the public catalog).
+    const categoryExport = useListExport({
+        path: '/categories/export',
+        filenameStem: 'service-categories',
+        selectedIds,
+        totalCount: categories.length,
+        entityLabel: 'category',
+    });
+    const { isOpen: isImportOpen, onOpen: onImportOpen, onOpenChange: onImportOpenChange } = useDisclosure();
 
     const handleSelectAll = () => {
         if (selectedIds.length === pageCategories.length) {
@@ -260,17 +278,28 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
 
     return (
         <div className="space-y-3">
-            <div className="flex justify-between items-center gap-2">
+            <div className="flex justify-between items-center gap-2 flex-wrap">
                 <h2 className="text-lg font-semibold">{title}</h2>
-                <Button
-                    color="primary"
-                    startContent={<Plus className="w-4 h-4" />}
-                    onPress={handleAddClick}
-                    size="sm"
-                    className="shrink-0"
-                >
-                    New Category
-                </Button>
+                <div className="flex gap-2 shrink-0">
+                    {hasPublicPage && canCreate && canUpdate ? (
+                        <Button variant="flat" size="sm" onPress={onImportOpen} startContent={<Upload className="w-4 h-4" />}>
+                            Import CSV
+                        </Button>
+                    ) : null}
+                    {hasPublicPage && canExport ? (
+                        <Button variant="flat" size="sm" onPress={categoryExport.onExportOpen} startContent={<Download className="w-4 h-4" />}>
+                            Export
+                        </Button>
+                    ) : null}
+                    <Button
+                        color="primary"
+                        startContent={<Plus className="w-4 h-4" />}
+                        onPress={handleAddClick}
+                        size="sm"
+                    >
+                        New Category
+                    </Button>
+                </div>
             </div>
 
             {isLoading ? (
@@ -306,6 +335,30 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
                     />
                     {pageCategories.map(renderCategoryItem)}
                 </div>
+            )}
+
+            {hasPublicPage && (
+                <>
+                    <ExportModal
+                        isOpen={categoryExport.isExportOpen}
+                        onOpenChange={categoryExport.onExportOpenChange}
+                        title="Export service categories"
+                        description={categoryExport.exportDescription}
+                        columns={CATEGORY_EXPORT_COLUMNS}
+                        onExport={categoryExport.handleExport}
+                        isLoading={categoryExport.isExporting}
+                    />
+                    <CatalogCsvImportModal
+                        isOpen={isImportOpen}
+                        onOpenChange={onImportOpenChange}
+                        entityLabel="service categories"
+                        help="Matches rows by ID, then slug, then name. Parent categories are matched by slug and must already exist."
+                        importPath="/categories/import"
+                        templatePath="/categories/import/template"
+                        templateFilename="service-categories-import-template.csv"
+                        onImported={() => refetch()}
+                    />
+                </>
             )}
 
             {/* Form Modal */}

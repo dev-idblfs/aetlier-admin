@@ -15,7 +15,13 @@ import {
     Clock,
     X,
     Briefcase,
+    Download,
+    Upload,
 } from '@/lib/icons';
+import useListExport from '@/hooks/useListExport';
+import ExportModal from '@/components/ui/ExportModal';
+import CatalogCsvImportModal from '@/components/catalog/CatalogCsvImportModal';
+import { SERVICE_EXPORT_COLUMNS } from '@/constants/catalogExportColumns';
 import {
     Button,
     Select,
@@ -103,6 +109,16 @@ export default function ServiceList() {
         selectedCount,
         pageItems: services,
     } = useBulkSelection(filteredServices, currentPage, itemsPerPage);
+
+    const serviceExport = useListExport({
+        path: '/services/export',
+        filenameStem: 'services',
+        params: { category: categoryFilter },
+        selectedIds,
+        totalCount: filteredServices.length,
+        entityLabel: 'service',
+    });
+    const { isOpen: isImportOpen, onOpenChange: onImportOpenChange, onOpen: onImportOpen } = useDisclosure();
     const {
         isBulkOpen,
         onBulkOpen,
@@ -202,6 +218,16 @@ export default function ServiceList() {
             breadcrumbs={[{ label: 'Services' }]}
             actions={
                 <div className="flex gap-2">
+                    {canUpdate && canCreate ? (
+                        <Button variant="flat" size="sm" onPress={onImportOpen} startContent={<Upload className="w-4 h-4" />} className="min-h-11">
+                            <span className="hidden sm:inline">Import CSV</span>
+                        </Button>
+                    ) : null}
+                    {canView ? (
+                        <Button variant="flat" size="sm" onPress={serviceExport.onExportOpen} startContent={<Download className="w-4 h-4" />} className="min-h-11">
+                            <span className="hidden sm:inline">Export</span>
+                        </Button>
+                    ) : null}
                     <LinkButton
                         href="/services/categories"
                         variant="flat"
@@ -494,6 +520,25 @@ export default function ServiceList() {
                 confirmLabel="Delete"
                 type="danger"
                 isLoading={isBulkLoading}
+            />
+            <ExportModal
+                isOpen={serviceExport.isExportOpen}
+                onOpenChange={serviceExport.onExportOpenChange}
+                title="Export services"
+                description={serviceExport.exportDescription}
+                columns={SERVICE_EXPORT_COLUMNS}
+                onExport={serviceExport.handleExport}
+                isLoading={serviceExport.isExporting}
+            />
+            <CatalogCsvImportModal
+                isOpen={isImportOpen}
+                onOpenChange={onImportOpenChange}
+                entityLabel="services"
+                help="Matches rows by ID, then slug, then category + name. New rows need name, category slug, description, duration and selling price."
+                importPath="/services/import"
+                templatePath="/services/import/template"
+                templateFilename="services-import-template.csv"
+                onImported={() => refetch()}
             />
         </ListPageLayout>
     );

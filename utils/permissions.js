@@ -243,6 +243,9 @@ export const PERMISSIONS = {
   LEAD_DELETE: "lead.delete.any",
 
   // Categories
+  CATEGORY_READ_ANY: "category.read.any",
+  CATEGORY_CREATE: "category.create.any",
+  CATEGORY_UPDATE: "category.update.any",
   CATEGORY_DELETE: "category.delete.any",
 
   // Prescriptions

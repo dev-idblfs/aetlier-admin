@@ -882,6 +882,18 @@ export const api = createApi({
       providesTags: ["Category"],
     }),
 
+    // POST {path} - CSV import of services or categories. dryRun previews; apply writes.
+    importCatalogCsv: builder.mutation({
+      query: ({ path, file, dryRun, autofill = true }) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("dry_run", dryRun ? "true" : "false");
+        formData.append("autofill", autofill ? "true" : "false");
+        return { url: path, method: "POST", body: formData };
+      },
+      invalidatesTags: (result, error, { dryRun }) => (dryRun ? [] : ["Service", "Category"]),
+    }),
+
     // GET /categories/:id - One category (full-page edit form)
     getCategory: builder.query({
       query: (id) => `/categories/${id}`,
@@ -1746,6 +1758,7 @@ export const {
   // Categories
   useGetCategoriesQuery,
   useGetCategoryQuery,
+  useImportCatalogCsvMutation,
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
