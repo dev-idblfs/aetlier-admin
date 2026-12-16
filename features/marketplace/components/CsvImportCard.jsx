@@ -13,9 +13,10 @@ import { apiError } from '../format';
  *   import mutation and resolves to its result (`unwrap()`ed).
  * @param {(result: object) => React.ReactNode} renderResult - preview/summary renderer.
  * @param {boolean} [blockOnErrors] - the server rejects the whole file when any row errors.
+ * @param {(result: object) => string} [successMessage] - toast text after an apply.
  */
 export default function CsvImportCard({
-    title, help, templateHeader, onImport, renderResult, disabled, blockOnErrors = false,
+    title, help, templateHeader, onImport, renderResult, disabled, blockOnErrors = false, successMessage,
 }) {
     const inputRef = useRef(null);
     const [file, setFile] = useState(null);
@@ -29,7 +30,7 @@ export default function CsvImportCard({
             const result = await onImport({ file, dryRun });
             setPreview(result);
             if (!dryRun) {
-                toast.success('Import applied');
+                toast.success(successMessage ? successMessage(result) : 'Import applied');
                 setFile(null);
                 setPreview(null);
                 if (inputRef.current) inputRef.current.value = '';
