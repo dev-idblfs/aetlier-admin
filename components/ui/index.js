@@ -61,6 +61,7 @@ export {
 export { Form, FormErrorSummary, DEFAULT_FORM_OPTIONS } from "./Form";
 
 export { default as FormFileUpload } from "./FormFileUpload";
+export { default as FormImageGallery } from "./FormImageGallery";
 export { default as FormRepeater } from "./FormRepeater";
 export { default as ServiceThumbnail } from "./ServiceThumbnail";
 export { default as SeoSnippetPreview, lengthHint } from "./SeoSnippetPreview";

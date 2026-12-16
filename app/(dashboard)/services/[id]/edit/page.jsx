@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 
 import { useGetServiceQuery, useUpdateServiceMutation } from '@/redux/services/api';
 import ServiceForm from '@/features/services/components/ServiceForm';
+import { applyServerErrors, parseApiValidationErrors, getApiErrorMessage } from '@/lib/apiErrors';
 
 export default function EditServicePage() {
     const router = useRouter();
@@ -15,7 +16,7 @@ export default function EditServicePage() {
     const { data: service, isLoading: isLoadingService } = useGetServiceQuery(serviceId);
     const [updateService, { isLoading: isUpdating }] = useUpdateServiceMutation();
 
-    const onSubmit = async (data) => {
+    const onSubmit = async (data, methods) => {
         try {
             await updateService({
                 id: serviceId,
@@ -25,7 +26,15 @@ export default function EditServicePage() {
             toast.success('Service updated successfully');
             router.push('/services');
         } catch (error) {
-            toast.error(error?.data?.detail || 'Failed to update service');
+            if (error?.status === 422) {
+                const { fieldErrors, formError } = parseApiValidationErrors(error?.data);
+                applyServerErrors(methods, fieldErrors);
+                if (formError) {
+                    methods.setError('root', { type: 'server', message: formError });
+                }
+            } else {
+                toast.error(getApiErrorMessage(error, 'Failed to update service'));
+            }
         }
     };
 

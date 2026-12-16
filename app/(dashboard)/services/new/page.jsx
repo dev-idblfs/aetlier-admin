@@ -3,31 +3,17 @@
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 
-import {
-    useCreateServiceMutation,
-    useUploadServiceImageMutation,
-} from '@/redux/services/api';
+import { useCreateServiceMutation } from '@/redux/services/api';
 import ServiceForm from '@/features/services/components/ServiceForm';
 import { applyServerErrors, parseApiValidationErrors, getApiErrorMessage } from '@/lib/apiErrors';
 
 export default function NewServicePage() {
     const router = useRouter();
     const [createService, { isLoading }] = useCreateServiceMutation();
-    const [uploadServiceImage] = useUploadServiceImageMutation();
 
-    const onSubmit = async (data, methods, { pendingImageFile } = {}) => {
+    const onSubmit = async (data, methods) => {
         try {
-            const result = await createService(data).unwrap();
-
-            if (pendingImageFile) {
-                const formData = new FormData();
-                formData.append('file', pendingImageFile);
-                await uploadServiceImage({
-                    id: result.id,
-                    formData,
-                }).unwrap();
-            }
-
+            await createService(data).unwrap();
             toast.success('Service created successfully');
             router.push('/services');
         } catch (error) {

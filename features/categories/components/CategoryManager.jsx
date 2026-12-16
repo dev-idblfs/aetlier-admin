@@ -30,14 +30,15 @@ import {
     useUpdateCategoryMutation,
     useDeleteCategoryMutation,
     useBulkDeleteCategoriesMutation,
+    useUploadCatalogImageMutation,
 } from '@/redux/services/api';
-import { ConfirmModal, FormModal, BulkActionBar, StatusBadge, EntityLink, FormRepeater, SeoSnippetPreview, lengthHint } from '@/components/ui';
+import { ConfirmModal, FormModal, BulkActionBar, StatusBadge, EntityLink, FormRepeater, FormFileUpload, SeoSnippetPreview, lengthHint } from '@/components/ui';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 import { Form } from '@/components/ui/Form';
 import { FormInput, FormSelect, FormSwitchRow, FormTextarea, FormTagInput, FormDivider } from '@/components/ui/FormFields';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { categorySchema } from '@/lib/validation';
 
@@ -157,7 +158,22 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
         }
     });
 
-    const { reset, handleSubmit, watch } = methods;
+    const { reset, handleSubmit, watch, control, setValue } = methods;
+    const [uploadCatalogImage, { isLoading: isUploadingBanner }] = useUploadCatalogImageMutation();
+
+    // Banner uploads as soon as it is picked; the form keeps only the returned URL.
+    const handleBannerSelect = async (file) => {
+        if (!file) {
+            setValue('meta.image_url', '', { shouldDirty: true });
+            return;
+        }
+        try {
+            const { url } = await uploadCatalogImage({ file, folder: 'category-images' }).unwrap();
+            setValue('meta.image_url', url, { shouldDirty: true });
+        } catch (error) {
+            toast.error(error?.data?.detail || 'Failed to upload banner');
+        }
+    };
     const [formName, formSlug, seoTitle, seoDescription, formDescription] = watch([
         'name', 'slug', 'meta.seo_title', 'meta.seo_description', 'description',
     ]);
@@ -438,7 +454,22 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
                                 placeholder="Generated from the name"
                                 description={`aetlier.com/services/${formSlug || 'slug'} · changing it moves the page and its services`}
                             />
-                            <FormInput name="meta.image_url" label="Image URL" placeholder="https://…" />
+                            <Controller
+                                name="meta.image_url"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormFileUpload
+                                        compact
+                                        label="Banner image"
+                                        description="PNG, JPEG, WebP · 5MB"
+                                        accept="image/*"
+                                        value={field.value}
+                                        onChange={field.onChange}
+                                        onFileSelect={handleBannerSelect}
+                                        disabled={isUploadingBanner}
+                                    />
+                                )}
+                            />
                             <FormInput name="meta.headline" label="Page heading (H1)" placeholder={formName ? `${formName} in Gurugram` : ''} />
                             <FormTextarea name="meta.intro" label="Intro paragraph" minRows={3} />
                             <FormRepeater

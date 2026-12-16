@@ -838,6 +838,26 @@ export const api = createApi({
       invalidatesTags: ["Service"],
     }),
 
+    // POST /catalog/suggestions/service - auto-fill slug, H1, SEO copy (nothing is saved)
+    suggestServicePage: builder.mutation({
+      query: (body) => ({ url: "/catalog/suggestions/service", method: "POST", body }),
+    }),
+
+    // POST /catalog/suggestions/category - auto-fill slug, H1, SEO copy for a category
+    suggestCategoryPage: builder.mutation({
+      query: (body) => ({ url: "/catalog/suggestions/category", method: "POST", body }),
+    }),
+
+    // POST /media/images - Upload one catalog image (service cover/gallery, category banner)
+    uploadCatalogImage: builder.mutation({
+      query: ({ file, folder }) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("folder", folder);
+        return { url: "/media/images", method: "POST", body: formData };
+      },
+    }),
+
     // POST /services/:id/image - Upload service image
     uploadServiceImage: builder.mutation({
       query: ({ id, formData }) => ({
@@ -1657,6 +1677,9 @@ export const {
   useAddServiceMedicalReviewMutation,
   useDeleteServiceMutation,
   useUploadServiceImageMutation,
+  useUploadCatalogImageMutation,
+  useSuggestServicePageMutation,
+  useSuggestCategoryPageMutation,
   // Invoices
   useGetInvoiceSettingsQuery,
   useUpdateInvoiceSettingsMutation,
