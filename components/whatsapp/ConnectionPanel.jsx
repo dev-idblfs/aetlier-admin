@@ -127,7 +127,10 @@ export default function ConnectionPanel({ canUpdate }) {
         session_id: session.session_id, code, phone_number_id: assets.current.phone_number_id, waba_id: assets.current.waba_id,
       } }).unwrap();
       const syncOk = Object.values(result.sync_requested || {}).every(Boolean);
-      setMessage(syncOk ? 'Business app connected. History and contact synchronization requested.' : 'Business app connected, but a sync request failed. Check Meta permissions and reconnect within the onboarding sync window.');
+      const syncText = syncOk ? 'Business app connected. History and contact synchronization requested.' : 'Business app connected, but a sync request failed. Check Meta permissions and reconnect within the onboarding sync window.';
+      setMessage(result.phone_changed
+        ? `Connected, but this is a different number from the one connected before. Check it is the number you intended. ${syncText}`
+        : syncText);
     } catch (e) { setMessage(getApiErrorMessage(e, 'Connection failed')); }
     finally { active.current = false; assets.current = null; setPrepared(null); setConnecting(false); }
   };

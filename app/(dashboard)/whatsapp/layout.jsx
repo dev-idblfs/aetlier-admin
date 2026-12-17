@@ -2,15 +2,42 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Button } from '@/lib/heroui';
 import { ListPageLayout } from '@/components/ui';
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
-import { NoAccess, useWhatsAppAccess } from '@/components/whatsapp/shared';
+import { NoAccess, useWhatsAppAccess, useWorkspaceAction } from '@/components/whatsapp/shared';
+
+/** Connection alerts (account events, token, phone-app estimate) shown on every WhatsApp page. */
+function ConnectionAlerts({ enabled }) {
+  const alerts = useGetWhatsAppWorkspaceQuery({ resource: 'connection/alerts' }, { skip: !enabled, pollingInterval: 60000 });
+  const [run, { isLoading }] = useWorkspaceAction();
+  const items = alerts.data?.items || [];
+  if (!items.length) return null;
+  const acknowledge = (id) => run({ resource: `connection/alerts/${id}/ack` }, null, { quiet: true })
+    .then(() => alerts.refetch()).catch(() => {});
+  return (
+    <section role="alert" aria-label="WhatsApp connection alerts" className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+      {items.map((alert) => (
+        <div key={`${alert.kind}-${alert.id || alert.event}`} className="flex flex-wrap items-center justify-between gap-2">
+          <p>
+            <span className="font-semibold">{alert.kind === 'account' ? 'Meta account update' : alert.kind === 'token' ? 'Access token' : 'Phone app'}: </span>
+            {alert.detail || alert.event}
+          </p>
+          {alert.kind === 'account'
+            ? <Button size="sm" variant="flat" isLoading={isLoading} onPress={() => acknowledge(alert.id)}>Got it</Button>
+            : <Link className="font-semibold underline" href="/whatsapp/connection">Open connection</Link>}
+        </div>
+      ))}
+    </section>
+  );
+}
 
 const SECTIONS = [
   { href: '/whatsapp', label: 'Overview', allow: (a) => a.read },
   { href: '/whatsapp/inbox', label: 'Inbox', allow: (a) => a.conversationRead, badge: true },
   { href: '/whatsapp/campaigns', label: 'Campaigns', allow: (a) => a.read },
   { href: '/whatsapp/audiences', label: 'Audiences', allow: (a) => a.audienceRead },
+  { href: '/whatsapp/consent', label: 'Consent', allow: (a) => a.audienceRead },
   { href: '/whatsapp/automations', label: 'Automations', allow: (a) => a.read },
   { href: '/whatsapp/templates', label: 'Templates', allow: (a) => a.templateRead },
   { href: '/whatsapp/delivery', label: 'Delivery', allow: (a) => a.messageRead },
@@ -49,7 +76,10 @@ export default function WhatsAppLayout({ children }) {
           );
         })}
       </nav>
-      <div className="pt-2">{children}</div>
+      <div className="space-y-3 pt-2">
+        <ConnectionAlerts enabled={Boolean(access.integrationRead)} />
+        {children}
+      </div>
     </ListPageLayout>
   );
 }

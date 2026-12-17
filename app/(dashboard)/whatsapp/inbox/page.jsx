@@ -161,6 +161,50 @@ function Composer({ conversation, canReply }) {
   );
 }
 
+/** Save one unlinked chat to the user list. Creates an unverified patient, records no consent. */
+function SaveToUsers({ conversationId }) {
+  const [run, { isLoading }] = useWorkspaceAction();
+  const save = () => run({ resource: `conversations/${conversationId}/save-user` }, 'Saved to users').catch(() => {});
+  return (
+    <div className="mt-2 space-y-1">
+      <Button size="sm" variant="flat" isLoading={isLoading} onPress={save}>Save to users</Button>
+      <p className="text-xs text-gray-500">Adds this number as a patient account. The number is not verified and no marketing consent is recorded.</p>
+    </div>
+  );
+}
+
+/** Preview, then save, every chat that is not yet on the user list. Nothing is saved until confirmed. */
+function BulkSaveContacts() {
+  const [run, { isLoading }] = useWorkspaceAction();
+  const [preview, setPreview] = useState(null);
+  const [error, setError] = useState('');
+  const request = (dryRun) => run({ resource: 'conversations/sync-contacts', body: { dry_run: dryRun } },
+    dryRun ? null : 'Contacts saved to users', { quiet: true })
+    .then((result) => { setPreview(dryRun ? result : null); setError(''); })
+    .catch((e) => setError(getApiErrorMessage(e, 'Could not sync contacts')));
+  const c = preview?.counts || {};
+  const toSave = (c.create || 0) + (c.link || 0);
+  return (
+    <div className="space-y-2 rounded-xl bg-gray-50 p-3 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-semibold text-gray-700">Chats not on the user list</span>
+        <Button size="sm" variant="light" isLoading={isLoading} onPress={() => request(true)}>Preview</Button>
+      </div>
+      {error && <p role="alert" className="text-red-700">{error}</p>}
+      {preview && (
+        <div className="space-y-2">
+          <p className="text-gray-700" aria-live="polite">
+            {preview.candidates} chats: {c.create || 0} new, {c.link || 0} matched to an existing account,
+            {' '}{c.ambiguous || 0} need a choice, {c.archived || 0} archived, {c.invalid || 0} without a valid number.
+            {preview.capped ? ' Only the first 10,000 are included.' : ''}
+          </p>
+          {toSave > 0 && <Button size="sm" color="primary" isLoading={isLoading} onPress={() => request(false)}>Save {toSave} to users</Button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ContactPanel({ conversation, access }) {
   const [run, { isLoading }] = useWorkspaceAction();
   const [notes, setNotes] = useState(conversation.notes || '');
@@ -182,6 +226,7 @@ function ContactPanel({ conversation, access }) {
           </div>
         )}
         {!contact && <p className="mt-1 text-xs text-gray-500">Not linked to an account (no single account has this number).</p>}
+        {!contact && access.conversationReply && <SaveToUsers conversationId={conversation.id} />}
       </div>
       <div className="divide-y divide-gray-100">
         <KeyValue label="Marketing">{contact?.consent ? (contact.consent.opted_out ? 'Stopped all messages (STOP ALL)' : contact.consent.marketing ? 'Opted in' : 'Not opted in') : 'Unknown'}</KeyValue>
@@ -293,6 +338,7 @@ export default function WhatsAppInboxPage() {
       <div className={`w-full shrink-0 flex-col border-r border-gray-200 lg:flex lg:w-80 ${selected ? 'hidden' : 'flex'}`}>
         <div className="space-y-2 border-b border-gray-200 p-3">
           <Input aria-label="Search chats" placeholder="Search name or number" value={search} onValueChange={(v) => { setSearch(v); setPage(1); }} />
+          {access.conversationReply && <BulkSaveContacts />}
           <Select aria-label="Filter chats" value={filter} onChange={(v) => { setFilter(v || 'open'); setPage(1); }}>
             {FILTERS.map((f) => <SelectItem key={f.key} textValue={f.label}>{f.label}</SelectItem>)}
           </Select>

@@ -10,6 +10,7 @@ import { getApiErrorMessage } from '@/lib/apiErrors';
 import { firstIssue, whatsappSettingsSchema } from '@/lib/validation/whatsapp';
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
 import ConnectionPanel from '@/components/whatsapp/ConnectionPanel';
+import ConnectionChecklist from '@/components/whatsapp/ConnectionChecklist';
 import { KeyValue, NoAccess, SectionHeader, dateTime, label, useWhatsAppAccess, useWorkspaceAction } from '@/components/whatsapp/shared';
 
 function Health({ access }) {
@@ -48,7 +49,7 @@ function Health({ access }) {
           <KeyValue label="Quality">{phone?.quality_rating ? label(phone.quality_rating) : '—'}</KeyValue>
           <KeyValue label="Daily limit">{phone?.messaging_limit_tier ? label(phone.messaging_limit_tier) : '—'}</KeyValue>
           <KeyValue label="Throughput">{phone?.throughput?.level ? label(phone.throughput.level) : '—'}</KeyValue>
-          <KeyValue label="Phone app last active">{dateTime(health?.phone_app_last_seen_at)}</KeyValue>
+          <KeyValue label="Phone app last active (estimate)">{dateTime(health?.phone_app_last_seen_at)}</KeyValue>
         </div>
         {access.integrationEdit && health?.configured && (
           <div className="flex flex-wrap gap-2 pt-2">
@@ -141,8 +142,12 @@ export default function WhatsAppConnectionPage() {
     <div className="space-y-5">
       <SectionHeader eyebrow="One company number" title="Connection"
         description="Your WhatsApp Business app number, connected to the platform through Meta coexistence. Staff keep chatting from the phone; the platform sends campaigns and automations and sees every message, including ones sent from the phone. Open the Business app at least every 14 days or Meta disconnects the number." />
+      <ConnectionChecklist canUpdate={access.integrationEdit}
+        onReconnect={() => document.getElementById('connect-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
       <Health access={access} />
-      <ConnectionPanel canUpdate={access.integrationEdit} />
+      <div id="connect-section">
+        <ConnectionPanel canUpdate={access.integrationEdit} />
+      </div>
       <SettingsForm canEdit={access.integrationEdit} />
     </div>
   );
