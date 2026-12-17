@@ -976,9 +976,10 @@ export const api = createApi({
     }),
 
     getMobilePromotions: builder.query({
-      query: ({ placement, active_only = false } = {}) => {
+      query: ({ placement, channel, active_only = false } = {}) => {
         const params = new URLSearchParams();
         if (placement) params.set("placement", placement);
+        if (channel) params.set("channel", channel);
         params.set("active_only", String(active_only));
         const qs = params.toString();
         return `/admin/mobile/promotions${qs ? `?${qs}` : ""}`;

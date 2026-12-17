@@ -24,12 +24,46 @@ import { Form } from '@/components/ui/Form';
 import { FormInput, FormSelect, FormSwitchRow } from '@/components/ui/FormFields';
 import { SelectItem } from '@/lib/heroui';
 import { hasAnyPermission, PERMISSIONS } from '@/utils/permissions';
-import { mobilePromotionSchema } from '@/lib/validation';
+import { mobilePromotionSchema, PROMOTION_PLACEMENTS } from '@/lib/validation';
+
+/** Each channel has its own placements; website banners use the web_* placements. */
+const CHANNELS = {
+    mobile: {
+        label: 'Mobile app',
+        filters: [
+            { key: 'all', label: 'All' },
+            { key: 'banner', label: 'Banners' },
+            { key: 'offer', label: 'Offers' },
+        ],
+        placementOptions: [
+            { key: 'banner', label: 'Banner' },
+            { key: 'offer', label: 'Offer' },
+        ],
+        defaultPlacement: 'banner',
+    },
+    web: {
+        label: 'Website',
+        filters: [
+            { key: 'all', label: 'All' },
+            { key: 'web_hero', label: 'Hero' },
+            { key: 'web_promo_tile', label: 'Promo tiles' },
+            { key: 'web_strip', label: 'Strips' },
+        ],
+        placementOptions: [
+            { key: 'web_hero', label: 'Hero carousel' },
+            { key: 'web_promo_tile', label: 'Promo tile' },
+            { key: 'web_strip', label: 'Strip' },
+        ],
+        defaultPlacement: 'web_hero',
+    },
+};
 
 const DEFAULTS = {
+    channel: 'mobile',
     title: '',
     subtitle: '',
     image_url: '',
+    mobile_image_url: '',
     badge_text: '',
     cta_label: 'Explore',
     cta_type: 'route',
@@ -40,6 +74,7 @@ const DEFAULTS = {
 };
 
 export default function MobilePromotionManager() {
+    const [channel, setChannel] = useState('mobile');
     const [placementFilter, setPlacementFilter] = useState('all');
     const [editing, setEditing] = useState(null);
     const [toDelete, setToDelete] = useState(null);
@@ -52,8 +87,11 @@ export default function MobilePromotionManager() {
         onClose: onDeleteClose,
     } = useDisclosure();
 
+    const channelConfig = CHANNELS[channel];
+
     const { data: promotions = [], isLoading, refetch } = useGetMobilePromotionsQuery({
         active_only: false,
+        channel,
     });
     const [createPromotion, { isLoading: isCreating }] = useCreateMobilePromotionMutation();
     const [updatePromotion, { isLoading: isUpdating }] = useUpdateMobilePromotionMutation();
@@ -78,25 +116,37 @@ export default function MobilePromotionManager() {
         resolver: zodResolver(mobilePromotionSchema),
         defaultValues: DEFAULTS,
     });
-    const { reset, handleSubmit } = methods;
+    const { reset, handleSubmit, watch } = methods;
+    const formChannel = watch('channel');
 
     const filtered = useMemo(() => {
         if (placementFilter === 'all') return promotions;
         return promotions.filter((p) => p.placement === placementFilter);
     }, [promotions, placementFilter]);
 
+    const switchChannel = (next) => {
+        setChannel(next);
+        setPlacementFilter('all');
+    };
+
     const openCreate = () => {
         setEditing(null);
-        reset(DEFAULTS);
+        reset({
+            ...DEFAULTS,
+            channel,
+            placement: channelConfig.defaultPlacement,
+        });
         onFormOpen();
     };
 
     const openEdit = (row) => {
         setEditing(row);
         reset({
+            channel: row.channel || 'mobile',
             title: row.title || '',
             subtitle: row.subtitle || '',
             image_url: row.image_url || '',
+            mobile_image_url: row.mobile_image_url || '',
             badge_text: row.badge_text || '',
             cta_label: row.cta_label || '',
             cta_type: row.cta_type || 'route',
@@ -120,7 +170,7 @@ export default function MobilePromotionManager() {
             onFormClose();
             refetch();
         } catch (e) {
-            toast.error(e?.data?.detail || 'Save failed');
+            toast.error(e?.data?.detail || e?.data?.message || 'Save failed');
         }
     };
 
@@ -155,6 +205,11 @@ export default function MobilePromotionManager() {
         }
     };
 
+    const placementLabel = (placement) =>
+        Object.values(CHANNELS)
+            .flatMap((c) => c.placementOptions)
+            .find((o) => o.key === placement)?.label || placement;
+
     if (isLoading) {
         return (
             <div className="flex justify-center py-16">
@@ -165,23 +220,37 @@ export default function MobilePromotionManager() {
 
     return (
         <div className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+                {Object.entries(CHANNELS).map(([key, config]) => (
+                    <Chip
+                        key={key}
+                        variant={channel === key ? 'solid' : 'bordered'}
+                        color={channel === key ? 'primary' : 'default'}
+                        className="cursor-pointer"
+                        onClick={() => switchChannel(key)}
+                    >
+                        {config.label}
+                    </Chip>
+                ))}
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
-                    {['all', 'banner', 'offer'].map((key) => (
+                    {channelConfig.filters.map(({ key, label }) => (
                         <Chip
                             key={key}
                             variant={placementFilter === key ? 'solid' : 'bordered'}
                             color={placementFilter === key ? 'primary' : 'default'}
-                            className="cursor-pointer capitalize"
+                            className="cursor-pointer"
                             onClick={() => setPlacementFilter(key)}
                         >
-                            {key === 'all' ? 'All' : key === 'banner' ? 'Banners' : 'Offers'}
+                            {label}
                         </Chip>
                     ))}
                 </div>
                 {canCreate && (
                     <Button color="primary" startContent={<Plus size={16} />} onPress={openCreate}>
-                        Add promotion
+                        Add {channel === 'web' ? 'website banner' : 'promotion'}
                     </Button>
                 )}
             </div>
@@ -189,7 +258,9 @@ export default function MobilePromotionManager() {
             <div className="divide-y divide-default-200 rounded-xl border border-default-200 bg-content1">
                 {filtered.length === 0 ? (
                     <p className="px-4 py-10 text-center text-sm text-default-500">
-                        No promotions yet. Add a banner or offer for the mobile home feed.
+                        {channel === 'web'
+                            ? 'No website banners yet. Add a hero slide or promo tile for the storefront.'
+                            : 'No promotions yet. Add a banner or offer for the mobile home feed.'}
                     </p>
                 ) : (
                     filtered.map((row) => (
@@ -200,8 +271,8 @@ export default function MobilePromotionManager() {
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <p className="truncate font-medium">{row.title}</p>
-                                    <Chip size="sm" variant="flat" className="capitalize">
-                                        {row.placement}
+                                    <Chip size="sm" variant="flat">
+                                        {placementLabel(row.placement)}
                                     </Chip>
                                     {!row.is_active && (
                                         <Chip size="sm" color="warning" variant="flat">
@@ -279,14 +350,30 @@ export default function MobilePromotionManager() {
                 isLoading={isCreating || isUpdating}
             >
                 <Form methods={methods} onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+                    {!editing && (
+                        <FormSelect name="channel" label="Shown on">
+                            <SelectItem key="mobile">Mobile app home</SelectItem>
+                            <SelectItem key="web">Website storefront</SelectItem>
+                        </FormSelect>
+                    )}
                     <FormInput name="title" label="Title" />
                     <FormInput name="subtitle" label="Subtitle" />
-                    <FormInput name="image_url" label="Image URL" />
+                    <FormInput name="image_url" label={formChannel === 'web' ? 'Desktop image URL' : 'Image URL'} />
+                    {formChannel === 'web' && (
+                        <>
+                            <FormInput name="mobile_image_url" label="Mobile image URL (optional, portrait crop)" />
+                            <p className="text-xs text-default-500">
+                                Desktop: 16:7 wide image. Mobile: 4:5 portrait crop. The mobile image falls back to the desktop image when empty.
+                            </p>
+                        </>
+                    )}
                     <FormInput name="badge_text" label="Badge" />
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <FormSelect name="placement" label="Placement">
-                            <SelectItem key="banner">Banner</SelectItem>
-                            <SelectItem key="offer">Offer</SelectItem>
+                            {(PROMOTION_PLACEMENTS[formChannel] || []).map((key) => {
+                                const option = CHANNELS[formChannel].placementOptions.find((o) => o.key === key);
+                                return <SelectItem key={key}>{option?.label || key}</SelectItem>;
+                            })}
                         </FormSelect>
                         <FormSelect name="cta_type" label="CTA type">
                             <SelectItem key="route">Route</SelectItem>
@@ -306,7 +393,7 @@ export default function MobilePromotionManager() {
                 isOpen={isDeleteOpen}
                 onOpenChange={onDeleteOpenChange}
                 title="Delete promotion?"
-                message={`Remove “${toDelete?.title || ''}”? This affects the mobile home feed.`}
+                message={`Remove “${toDelete?.title || ''}”? This affects ${toDelete?.channel === 'web' ? 'the website storefront' : 'the mobile home feed'}.`}
                 confirmLabel="Delete"
                 type="danger"
                 isLoading={isDeleting}
