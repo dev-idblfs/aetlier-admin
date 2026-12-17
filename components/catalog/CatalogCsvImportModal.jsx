@@ -103,10 +103,15 @@ export default function CatalogCsvImportModal({
 
     const runImport = async ({ file, dryRun }) => {
         const result = await importCsv({ path: importPath, file, dryRun, autofill }).unwrap();
-        // CsvImportCard blocks "apply" while `errors` is non-zero.
-        const blocking = result.error_count + (result.header_errors?.length || 0);
-        if (!result.dry_run && result.apply_errors?.length === 0) onImported?.();
-        return { ...result, errors: blocking };
+        if (!result.dry_run) onImported?.();
+        // Rows with errors do not block the import: CsvImportCard shows "Apply valid rows".
+        return { ...result, errors: result.error_count + (result.header_errors?.length || 0) };
+    };
+
+    const describeSaved = (result) => {
+        const saved = `Saved ${result.applied} row${result.applied === 1 ? '' : 's'}`;
+        if (!result.skipped) return saved;
+        return `${saved}. Skipped ${result.skipped} row${result.skipped === 1 ? '' : 's'} with errors.`;
     };
 
     return (
@@ -136,9 +141,9 @@ export default function CatalogCsvImportModal({
                     </Checkbox>
                     <CsvImportCard
                         title="Upload CSV"
-                        help="Preview shows what will change. Blank cells keep the current value. Images are URLs here; upload the photos in the form afterwards."
+                        help="Preview shows what will change. Rows with errors are skipped on apply; every other row is saved. Blank cells keep the current value. Images are URLs here; upload the photos in the form afterwards."
                         onImport={runImport}
-                        blockOnErrors
+                        successMessage={describeSaved}
                         renderResult={(result) => <Summary result={result} />}
                     />
                 </ModalBody>
