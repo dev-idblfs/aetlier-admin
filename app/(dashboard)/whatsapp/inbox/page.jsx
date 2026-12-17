@@ -161,14 +161,18 @@ function Composer({ conversation, canReply }) {
   );
 }
 
-/** Save one unlinked chat to the user list. Creates an unverified patient, records no consent. */
-function SaveToUsers({ conversationId }) {
+/** Sync this chat to the user list. Unlinked: creates a verified patient. Linked: verifies the linked account's phone if it matches. Records no consent. */
+function SyncToUsers({ conversationId, linked }) {
   const [run, { isLoading }] = useWorkspaceAction();
-  const save = () => run({ resource: `conversations/${conversationId}/save-user` }, 'Saved to users').catch(() => {});
+  const sync = () => run({ resource: `conversations/${conversationId}/save-user` }, 'Synced to users').catch(() => {});
   return (
     <div className="mt-2 space-y-1">
-      <Button size="sm" variant="flat" isLoading={isLoading} onPress={save}>Save to users</Button>
-      <p className="text-xs text-gray-500">Adds this number as a patient account. The number is not verified and no marketing consent is recorded.</p>
+      <Button size="sm" variant="flat" isLoading={isLoading} onPress={sync}>Sync to users</Button>
+      <p className="text-xs text-gray-500">
+        {linked
+          ? 'Marks the linked account’s phone verified when this number matches it. No marketing consent is recorded.'
+          : 'Adds this number as a patient account, marked verified. No marketing consent is recorded.'}
+      </p>
     </div>
   );
 }
@@ -226,7 +230,7 @@ function ContactPanel({ conversation, access }) {
           </div>
         )}
         {!contact && <p className="mt-1 text-xs text-gray-500">Not linked to an account (no single account has this number).</p>}
-        {!contact && access.conversationReply && <SaveToUsers conversationId={conversation.id} />}
+        {access.conversationReply && <SyncToUsers conversationId={conversation.id} linked={!!contact} />}
       </div>
       <div className="divide-y divide-gray-100">
         <KeyValue label="Marketing">{contact?.consent ? (contact.consent.opted_out ? 'Stopped all messages (STOP ALL)' : contact.consent.marketing ? 'Opted in' : 'Not opted in') : 'Unknown'}</KeyValue>
