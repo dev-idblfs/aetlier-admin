@@ -7,6 +7,7 @@ import { getApiErrorMessage } from '@/lib/apiErrors';
 import { firstIssue, whatsappAudienceSchema } from '@/lib/validation/whatsapp';
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
 import FilterBuilder, { emptyGroup } from './FilterBuilder';
+import AudiencePreviewPanel from './AudiencePreviewPanel';
 import { useWorkspaceAction } from './shared';
 
 export function AudiencePreview({ result }) {
@@ -33,18 +34,11 @@ export default function AudienceEditor({ audience, onSaved, onClose }) {
     filter: audience?.filter || emptyGroup(),
   });
   const [error, setError] = useState('');
-  const [preview, setPreview] = useState(null);
   const fields = useGetWhatsAppWorkspaceQuery({ resource: 'audiences/fields' });
   const [run, { isLoading }] = useWorkspaceAction();
   const catalog = (fields.data?.items || []).filter((f) => form.kind !== 'engagement' || f.group === 'WhatsApp');
   const isStatic = form.kind === 'static';
 
-  const runPreview = async () => {
-    try {
-      setPreview(await run({ resource: 'audiences/preview', body: { filter: form.filter } }, null, { quiet: true }));
-      setError('');
-    } catch (e) { setError(getApiErrorMessage(e, 'Could not preview this audience')); }
-  };
   const save = async () => {
     const problem = firstIssue(whatsappAudienceSchema.safeParse(form)) || (!isStatic && !form.filter.rules.length ? 'Add at least one condition' : null);
     if (problem) return setError(problem);
@@ -72,9 +66,8 @@ export default function AudienceEditor({ audience, onSaved, onClose }) {
         <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600"><Users className="mr-1 inline h-4 w-4" /> Save the list, then add contacts by searching or importing a CSV.</p>
       ) : (
         <>
-          <FilterBuilder value={form.filter} fields={catalog} onChange={(filter) => { setForm((f) => ({ ...f, filter })); setPreview(null); }} />
-          <Button variant="flat" onPress={runPreview} isLoading={isLoading}>Preview who matches</Button>
-          <AudiencePreview result={preview} />
+          <FilterBuilder value={form.filter} fields={catalog} onChange={(filter) => setForm((f) => ({ ...f, filter }))} />
+          <AudiencePreviewPanel filter={form.filter} hint="Add a condition to see who matches." />
         </>
       )}
       <div className="flex justify-end gap-2">
