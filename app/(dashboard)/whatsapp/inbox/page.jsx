@@ -184,7 +184,7 @@ function ContactPanel({ conversation, access }) {
         {!contact && <p className="mt-1 text-xs text-gray-500">Not linked to an account (no single account has this number).</p>}
       </div>
       <div className="divide-y divide-gray-100">
-        <KeyValue label="Marketing consent">{contact?.consent ? (contact.consent.opted_out ? 'Opted out' : contact.consent.marketing ? 'Yes' : 'No') : 'Unknown'}</KeyValue>
+        <KeyValue label="Marketing">{contact?.consent ? (contact.consent.opted_out ? 'Stopped all messages (STOP ALL)' : contact.consent.marketing ? 'Opted in' : 'Not opted in') : 'Unknown'}</KeyValue>
         <KeyValue label="Phone verified">{contact ? (contact.phone_verified ? 'Yes' : 'No') : '—'}</KeyValue>
         <KeyValue label="Source">{label(conversation.source)}</KeyValue>
         <KeyValue label="Last message from them">{dateTime(conversation.last_inbound_at)}</KeyValue>

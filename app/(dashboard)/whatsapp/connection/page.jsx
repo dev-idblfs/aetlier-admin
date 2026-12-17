@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
-import { Button, Input } from '@/lib/heroui';
+import { Button, Input, Switch } from '@/lib/heroui';
 import { ConfirmModal } from '@/components/ui';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { firstIssue, whatsappSettingsSchema } from '@/lib/validation/whatsapp';
@@ -88,6 +88,7 @@ function SettingsForm({ canEdit }) {
   const s = settings.data;
   const form = draft || (s && {
     frequency_cap_hours: String(s.frequency_cap_hours ?? 24), attribution_window_hours: String(s.attribution_window_hours ?? 72),
+    soft_pause_hours: String(s.soft_pause_hours ?? 24), allow_legacy_marketing: Boolean(s.allow_legacy_marketing),
     link_base_url: s.link_base_url || '', booking_url: s.booking_url || '', review_url: s.review_url || '',
     quiet_start: s.quiet_hours?.start || '', quiet_end: s.quiet_hours?.end || '',
   });
@@ -115,6 +116,13 @@ function SettingsForm({ canEdit }) {
       <div className="grid gap-4 md:grid-cols-2">
         <Input type="number" min={0} max={168} label="At most one marketing message per contact every (hours)" value={form.frequency_cap_hours} onValueChange={(v) => set({ frequency_cap_hours: v })} isDisabled={!canEdit} description="0 turns the limit off. Appointment alerts and inbox replies are never limited." />
         <Input type="number" min={1} max={336} label="Credit a reply to the last send within (hours)" value={form.attribution_window_hours} onValueChange={(v) => set({ attribution_window_hours: v })} isDisabled={!canEdit} description="Used when someone replies without quoting or tapping a button." />
+        <Input type="number" min={1} max={336} label="Pause after a reply (hours)" value={form.soft_pause_hours} onValueChange={(v) => set({ soft_pause_hours: v })} isDisabled={!canEdit} description="When someone replies or a phone-app message is sent, campaigns pause for this long after the last message, then resume. A staff takeover never lapses." />
+        <div className="md:col-span-2">
+          <Switch isSelected={form.allow_legacy_marketing} isDisabled={!canEdit} onValueChange={(v) => set({ allow_legacy_marketing: v })}>
+            Include contacts who were switched on for marketing before explicit opt-in
+          </Switch>
+          <p className="mt-1 text-sm text-gray-500">Off by default. These contacts never ticked the offers box. Turn this on only after you have decided how to handle them.</p>
+        </div>
         <Input type="time" label="Quiet hours start" value={form.quiet_start} onValueChange={(v) => set({ quiet_start: v })} isDisabled={!canEdit} description="Clinic time. Leave both empty to send any time." />
         <Input type="time" label="Quiet hours end" value={form.quiet_end} onValueChange={(v) => set({ quiet_end: v })} isDisabled={!canEdit} />
         <Input label="Tracked link address" placeholder={settings.data?.effective_link_base_url} value={form.link_base_url} onValueChange={(v) => set({ link_base_url: v })} isDisabled={!canEdit} description="HTTPS, ending in /. Leave empty to use the default shown. Templates with tracked buttons must use this exact prefix." />
