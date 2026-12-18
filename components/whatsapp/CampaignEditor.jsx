@@ -23,6 +23,7 @@ export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose
     audience_id: campaign?.audience_id || '',
     audience_limit: campaign?.audience_limit ?? '',
     limit_order: campaign?.limit_order || 'newest',
+    exclude_audience_ids: campaign?.exclude_audience_ids || [],
     send_rate_per_minute: campaign?.send_rate_per_minute ?? '',
     respect_quiet_hours: campaign?.respect_quiet_hours ?? true,
     message: campaign?.message || emptyMessage(),
@@ -46,7 +47,7 @@ export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose
     if (!parsed.success) return [firstIssue(parsed), null];
     const problems = messageProblems(form.message, template, settings.data?.effective_link_base_url);
     if (problems.length) return [problems[0], null];
-    return [null, { ...parsed.data, message: form.message }];
+    return [null, { ...parsed.data, message: form.message, exclude_audience_ids: form.exclude_audience_ids }];
   };
 
   const save = async () => {
@@ -100,6 +101,11 @@ export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose
           isLoading={audiences.isFetching} placeholder="Choose a saved audience"
           description="Build or import audiences on the Audiences page.">
           {(audiences.data?.items || []).map((a) => <SelectItem key={a.id} textValue={a.name}>{a.name}{a.cached_count != null ? ` · ${a.cached_count} contacts` : ''}</SelectItem>)}
+        </Select>
+        <Select aria-label="Do not send to" label="Do not send to people in (optional)" selectionMode="multiple"
+          placeholder="Nobody excluded" description="Anyone in these lists is skipped, even if they match the audience above."
+          selectedKeys={new Set(form.exclude_audience_ids)} onSelectionChange={(keys) => set({ exclude_audience_ids: [...keys].filter((k) => k !== form.audience_id) })}>
+          {(audiences.data?.items || []).filter((a) => a.id !== form.audience_id).map((a) => <SelectItem key={a.id} textValue={a.name}>{a.name}</SelectItem>)}
         </Select>
         <div className="grid gap-3 sm:grid-cols-2">
           <Input type="number" min={1} max={5000} label="Send to at most (optional)" value={String(form.audience_limit ?? '')}

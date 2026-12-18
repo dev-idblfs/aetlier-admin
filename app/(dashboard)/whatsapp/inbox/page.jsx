@@ -27,6 +27,9 @@ const filterParams = (key) => ({
   pending: { status: 'pending' }, closed: { status: 'closed' }, all: {},
 }[key]);
 const TICKS = { sent: '✓', delivered: '✓✓', read: '✓✓' };
+const AD_SOURCE_FILTERS = [
+  { key: 'all', label: 'All sources' }, { key: 'any', label: 'From ads' }, { key: 'none', label: 'Organic' },
+];
 
 function windowLeft(expiresAt) {
   const end = toDate(expiresAt);
@@ -362,10 +365,11 @@ export default function WhatsAppInboxPage() {
   const params = useSearchParams();
   const selected = params.get('conversation');
   const [filter, setFilter] = useState('open');
+  const [adSource, setAdSource] = useState('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const q = useDebounce(search, 350);
-  const list = useGetWhatsAppWorkspaceQuery({ resource: 'conversations', page, page_size: 30, ...filterParams(filter), ...(q ? { q } : {}) },
+  const list = useGetWhatsAppWorkspaceQuery({ resource: 'conversations', page, page_size: 30, ...filterParams(filter), ...(adSource !== 'all' ? { ad: adSource } : {}), ...(q ? { q } : {}) },
     { skip: !access.conversationRead, pollingInterval: 10000 });
   if (!access.conversationRead) return <NoAccess what="the inbox" />;
   const select = (id) => router.replace(id ? `/whatsapp/inbox?conversation=${id}` : '/whatsapp/inbox');
@@ -377,9 +381,14 @@ export default function WhatsAppInboxPage() {
         <div className="space-y-2 border-b border-gray-200 p-3">
           <Input aria-label="Search chats" placeholder="Search name or number" value={search} onValueChange={(v) => { setSearch(v); setPage(1); }} />
           {access.conversationReply && <BulkSaveContacts />}
-          <Select aria-label="Filter chats" value={filter} onChange={(v) => { setFilter(v || 'open'); setPage(1); }}>
-            {FILTERS.map((f) => <SelectItem key={f.key} textValue={f.label}>{f.label}</SelectItem>)}
-          </Select>
+          <div className="grid grid-cols-2 gap-2">
+            <Select aria-label="Filter chats" value={filter} onChange={(v) => { setFilter(v || 'open'); setPage(1); }}>
+              {FILTERS.map((f) => <SelectItem key={f.key} textValue={f.label}>{f.label}</SelectItem>)}
+            </Select>
+            <Select aria-label="Filter by source" value={adSource} onChange={(v) => { setAdSource(v || 'all'); setPage(1); }}>
+              {AD_SOURCE_FILTERS.map((f) => <SelectItem key={f.key} textValue={f.label}>{f.label}</SelectItem>)}
+            </Select>
+          </div>
         </div>
         <div className="flex-1 overflow-y-auto">
           {list.error && <p role="alert" className="p-3 text-sm text-red-700">{getApiErrorMessage(list.error, 'Could not load chats')}</p>}

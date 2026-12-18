@@ -21,6 +21,7 @@ export const TRIGGERS = [
   { key: 'whatsapp.campaign_clicked', label: 'Someone clicks a campaign link' },
   { key: 'whatsapp.campaign_replied', label: 'Someone replies to a campaign' },
   { key: 'audience.member_added', label: 'Someone is added to an audience' },
+  { key: 'whatsapp.ad_click', label: 'A chat starts from a Meta ad' },
 ];
 const LEAD_STATUSES = ['NEW', 'CONTACTED', 'QUALIFIED', 'CONVERTED', 'LOST'];
 const GOALS = [

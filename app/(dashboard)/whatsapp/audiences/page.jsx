@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
-import { Button, Input } from '@/lib/heroui';
+import { Button, Input, Select, SelectItem } from '@/lib/heroui';
 import { ConfirmModal, DataTable, FormModal } from '@/components/ui';
 import { Plus } from '@/lib/icons';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -13,16 +13,21 @@ import AudienceMembers from '@/components/whatsapp/AudienceMembers';
 import { NoAccess, SectionHeader, dateTime, useWhatsAppAccess, useWorkspaceAction } from '@/components/whatsapp/shared';
 
 const KIND_LABELS = { segment: 'Filter segment', engagement: 'Engagement segment', static: 'List' };
+const KIND_FILTERS = [{ key: '', label: 'All types' }, { key: 'segment', label: 'Filter segments' }, { key: 'engagement', label: 'Engagement segments' }, { key: 'static', label: 'Lists' }];
+const AUDIENCE_SORTS = [{ key: 'updated', label: 'Recently updated' }, { key: 'count', label: 'Most contacts' }, { key: 'name', label: 'Name A–Z' }];
 
 export default function WhatsAppAudiencesPage() {
   const access = useWhatsAppAccess();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [kind, setKind] = useState('');
+  const [sort, setSort] = useState('updated');
   const [editing, setEditing] = useState(null); // {} for new
   const [viewing, setViewing] = useState(null);
   const [archiving, setArchiving] = useState(null);
   const q = useDebounce(search, 350);
-  const audiences = useGetWhatsAppWorkspaceQuery({ resource: 'audiences', page, page_size: 25, ...(q ? { q } : {}) }, { skip: !access.audienceRead });
+  const audiences = useGetWhatsAppWorkspaceQuery({ resource: 'audiences', page, page_size: 25, sort, ...(kind ? { kind } : {}), ...(q ? { q } : {}) },
+    { skip: !access.audienceRead, pollingInterval: 60000 });
   const [run, { isLoading }] = useWorkspaceAction();
   if (!access.audienceRead) return <NoAccess what="audiences" />;
 
@@ -31,7 +36,15 @@ export default function WhatsAppAudiencesPage() {
       <SectionHeader eyebrow="Who gets your messages" title="Audiences"
         description="Segments update themselves from filters (lead status, visits, payments, WhatsApp engagement). Lists are fixed: pick contacts or import a CSV. Only contacts with a verified phone and marketing consent are messaged."
         actions={access.audienceManage && <Button color="primary" startContent={<Plus className="h-4 w-4" />} onPress={() => setEditing({})}>New audience</Button>} />
-      <div className="max-w-sm"><Input aria-label="Search audiences" placeholder="Search audiences" value={search} onValueChange={(v) => { setSearch(v); setPage(1); }} /></div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <Input aria-label="Search audiences" placeholder="Search audiences" value={search} onValueChange={(v) => { setSearch(v); setPage(1); }} />
+        <Select aria-label="Filter by type" value={kind} onChange={(v) => { setKind(v || ''); setPage(1); }}>
+          {KIND_FILTERS.map((k) => <SelectItem key={k.key} textValue={k.label}>{k.label}</SelectItem>)}
+        </Select>
+        <Select aria-label="Sort audiences" value={sort} onChange={(v) => { setSort(v || 'updated'); setPage(1); }}>
+          {AUDIENCE_SORTS.map((s) => <SelectItem key={s.key} textValue={s.label}>{s.label}</SelectItem>)}
+        </Select>
+      </div>
       <DataTable data={audiences.data?.items || []} isLoading={audiences.isFetching} error={audiences.error} onRetry={audiences.refetch}
         page={page} totalPages={Math.max(1, Math.ceil((audiences.data?.total || 0) / 25))} onPageChange={setPage}
         emptyMessage="No audiences yet" onRowClick={(row) => setViewing(row)}

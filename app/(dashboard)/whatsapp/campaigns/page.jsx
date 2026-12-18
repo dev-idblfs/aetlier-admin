@@ -4,13 +4,24 @@ export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button } from '@/lib/heroui';
+import { Button, Input, Select, SelectItem } from '@/lib/heroui';
 import { ConfirmModal, DataTable, FormModal } from '@/components/ui';
 import { Plus } from '@/lib/icons';
+import { useDebounce } from '@/hooks/useDebounce';
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
 import CampaignEditor from '@/components/whatsapp/CampaignEditor';
 import ScheduleForm from '@/components/whatsapp/ScheduleForm';
 import { NoAccess, SectionHeader, StatusChip, dateTime, useWhatsAppAccess, useWorkspaceAction } from '@/components/whatsapp/shared';
+
+const STATUS_FILTERS = [
+  { key: 'all', label: 'Any status' }, { key: 'draft', label: 'Draft' }, { key: 'scheduled', label: 'Scheduled' },
+  { key: 'sending', label: 'Sending' }, { key: 'paused', label: 'Paused' }, { key: 'completed', label: 'Completed' },
+  { key: 'cancelled', label: 'Cancelled' },
+];
+const SORTS = [
+  { key: 'created_desc', label: 'Newest first' }, { key: 'created_asc', label: 'Oldest first' },
+  { key: 'scheduled_desc', label: 'Send time (latest)' }, { key: 'name', label: 'Name A–Z' },
+];
 
 const CONFIRM = {
   pause: { title: 'Pause campaign?', message: 'Messages not yet sent wait until you resume.', label: 'Pause' },
@@ -26,7 +37,14 @@ export default function WhatsAppCampaignsPage() {
   const [editing, setEditing] = useState(null);
   const [scheduling, setScheduling] = useState(null);
   const [confirm, setConfirm] = useState(null); // { row, action }
-  const campaigns = useGetWhatsAppWorkspaceQuery({ resource: 'campaigns', page, page_size: 25 }, { skip: !access.read, pollingInterval: 30000 });
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const [sort, setSort] = useState('created_desc');
+  const q = useDebounce(search, 350);
+  const campaigns = useGetWhatsAppWorkspaceQuery({
+    resource: 'campaigns', page, page_size: 25, sort,
+    ...(q ? { q } : {}), ...(status !== 'all' ? { status: [status] } : {}),
+  }, { skip: !access.read, pollingInterval: 30000 });
   const [run, { isLoading }] = useWorkspaceAction();
 
   if (!access.read) return <NoAccess what="campaigns" />;
@@ -49,6 +67,15 @@ export default function WhatsAppCampaignsPage() {
       <SectionHeader eyebrow="One-off sends" title="Campaigns"
         description="Send an approved template to a saved audience. Consent and opt-outs are checked again right before each message, and every delivery, read, click and reply is tracked."
         actions={access.campaignEdit && <Button color="primary" startContent={<Plus className="h-4 w-4" />} onPress={() => setEditing({})}>New campaign</Button>} />
+      <div className="grid gap-2 sm:grid-cols-3">
+        <Input aria-label="Search campaigns" placeholder="Search by name" value={search} onValueChange={(v) => { setSearch(v); setPage(1); }} />
+        <Select aria-label="Filter by status" value={status} onChange={(v) => { setStatus(v || 'all'); setPage(1); }}>
+          {STATUS_FILTERS.map((s) => <SelectItem key={s.key} textValue={s.label}>{s.label}</SelectItem>)}
+        </Select>
+        <Select aria-label="Sort campaigns" value={sort} onChange={(v) => { setSort(v || 'created_desc'); setPage(1); }}>
+          {SORTS.map((s) => <SelectItem key={s.key} textValue={s.label}>{s.label}</SelectItem>)}
+        </Select>
+      </div>
       <DataTable data={campaigns.data?.items || []} isLoading={campaigns.isFetching && !campaigns.data} error={campaigns.error} onRetry={campaigns.refetch}
         page={page} totalPages={Math.max(1, Math.ceil((campaigns.data?.total || 0) / 25))} onPageChange={setPage}
         emptyMessage="No campaigns yet" onRowClick={(row) => router.push(`/whatsapp/campaigns/${row.id}`)}
