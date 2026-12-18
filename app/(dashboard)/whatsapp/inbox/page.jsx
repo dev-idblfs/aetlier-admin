@@ -37,6 +37,34 @@ function windowLeft(expiresAt) {
   return h >= 1 ? `${h}h left to reply freely` : `${Math.max(1, Math.round(ms / 60000))}m left to reply freely`;
 }
 
+/** Meta ad that started the chat. The headline is ad copy, so it is shown as plain text only. */
+function AdBadge({ ad }) {
+  return (
+    <span className="mt-1 flex min-w-0 items-center gap-1 text-xs text-sky-700" title={ad.headline || `Ad ${ad.ad_id}`}>
+      <span className="shrink-0 rounded bg-sky-100 px-1 font-semibold">Ad</span>
+      <span className="truncate">{ad.headline || `Ad ${ad.ad_id}`}</span>
+    </span>
+  );
+}
+
+function AdSourcePanel({ ad }) {
+  const safeUrl = /^https?:\/\//i.test(ad.source_url || '') ? ad.source_url : null;
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Came from ad</p>
+      <div className="rounded-lg bg-sky-50 p-3 text-sm">
+        <p className="font-medium text-gray-900">{ad.headline || 'Untitled ad'}</p>
+        {ad.body && <p className="mt-1 whitespace-pre-wrap text-gray-700">{ad.body}</p>}
+        <div className="mt-2 divide-y divide-sky-100">
+          <KeyValue label="Ad ID">{ad.ad_id}</KeyValue>
+          <KeyValue label="First message">{dateTime(ad.first_seen_at)}</KeyValue>
+        </div>
+        {safeUrl && <a className="mt-2 inline-block text-emerald-700 hover:underline" href={safeUrl} target="_blank" rel="noopener noreferrer">Open ad link</a>}
+      </div>
+    </div>
+  );
+}
+
 function ConversationList({ items, selected, onSelect }) {
   return (
     <ul className="divide-y divide-gray-100">
@@ -54,6 +82,7 @@ function ConversationList({ items, selected, onSelect }) {
                 <span className="truncate text-xs text-gray-500">{c.last_message_preview || '—'}</span>
                 {c.unread_count > 0 && <span className="rounded-full bg-emerald-600 px-1.5 text-xs font-semibold text-white">{c.unread_count}</span>}
               </span>
+              {c.ad_source && <AdBadge ad={c.ad_source} />}
               {(c.paused || c.opted_out) && <span className="mt-1 block text-xs text-amber-700">{c.opted_out ? 'Opted out' : 'Automation paused'}</span>}
             </span>
           </button>
@@ -238,6 +267,7 @@ function ContactPanel({ conversation, access }) {
         <KeyValue label="Source">{label(conversation.source)}</KeyValue>
         <KeyValue label="Last message from them">{dateTime(conversation.last_inbound_at)}</KeyValue>
       </div>
+      {conversation.ad_source && <AdSourcePanel ad={conversation.ad_source} />}
       {edit && (
         <div className="space-y-3">
           <Select label="Status" value={conversation.status} onChange={(status) => status && patch({ status }, 'Status updated')}>
