@@ -39,10 +39,11 @@ function windowLeft(expiresAt) {
 
 /** Meta ad that started the chat. The headline is ad copy, so it is shown as plain text only. */
 function AdBadge({ ad }) {
+  const name = ad.ad_name || ad.headline || `Ad ${ad.ad_id}`;
   return (
-    <span className="mt-1 flex min-w-0 items-center gap-1 text-xs text-sky-700" title={ad.headline || `Ad ${ad.ad_id}`}>
+    <span className="mt-1 flex min-w-0 items-center gap-1 text-xs text-sky-700" title={name}>
       <span className="shrink-0 rounded bg-sky-100 px-1 font-semibold">Ad</span>
-      <span className="truncate">{ad.headline || `Ad ${ad.ad_id}`}</span>
+      <span className="truncate">{name}</span>
     </span>
   );
 }
@@ -53,9 +54,12 @@ function AdSourcePanel({ ad }) {
     <div className="space-y-2">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Came from ad</p>
       <div className="rounded-lg bg-sky-50 p-3 text-sm">
-        <p className="font-medium text-gray-900">{ad.headline || 'Untitled ad'}</p>
+        <p className="font-medium text-gray-900">{ad.ad_name || ad.headline || 'Untitled ad'}</p>
+        {ad.ad_name && ad.headline && ad.headline !== ad.ad_name && <p className="mt-1 text-gray-700">Ad copy: {ad.headline}</p>}
         {ad.body && <p className="mt-1 whitespace-pre-wrap text-gray-700">{ad.body}</p>}
         <div className="mt-2 divide-y divide-sky-100">
+          {ad.campaign_name && <KeyValue label="Campaign">{ad.campaign_name}</KeyValue>}
+          {ad.adset_name && <KeyValue label="Ad set">{ad.adset_name}</KeyValue>}
           <KeyValue label="Ad ID">{ad.ad_id}</KeyValue>
           <KeyValue label="First message">{dateTime(ad.first_seen_at)}</KeyValue>
         </div>
@@ -193,7 +197,7 @@ function Composer({ conversation, canReply }) {
 /** Sync this chat to the user list. Unlinked: creates a verified patient. Linked: verifies the linked account's phone if it matches. Records no consent. */
 function SyncToUsers({ conversationId, linked }) {
   const [run, { isLoading }] = useWorkspaceAction();
-  const sync = () => run({ resource: `conversations/${conversationId}/save-user` }, 'Synced to users').catch(() => {});
+  const sync = () => run({ resource: `conversations/${conversationId}/save-user` }, 'Synced to users').catch(() => { });
   return (
     <div className="mt-2 space-y-1">
       <Button size="sm" variant="flat" isLoading={isLoading} onPress={sync}>Sync to users</Button>
@@ -242,7 +246,7 @@ function ContactPanel({ conversation, access }) {
   const [run, { isLoading }] = useWorkspaceAction();
   const [notes, setNotes] = useState(conversation.notes || '');
   const [tags, setTags] = useState((conversation.tags || []).join(', '));
-  const patch = (body, msg = 'Saved') => run({ resource: `conversations/${conversation.id}`, method: 'PATCH', body }, msg).catch(() => {});
+  const patch = (body, msg = 'Saved') => run({ resource: `conversations/${conversation.id}`, method: 'PATCH', body }, msg).catch(() => { });
   const contact = conversation.contact;
   const me = access.user?.id;
   const edit = access.conversationReply;
@@ -313,7 +317,7 @@ function Thread({ id, access, onBack }) {
   const count = messages.data?.items?.length || 0;
 
   useEffect(() => {
-    if (unread) run({ resource: `conversations/${id}/read` }, null, { quiet: true }).catch(() => {});
+    if (unread) run({ resource: `conversations/${id}/read` }, null, { quiet: true }).catch(() => { });
   }, [id, unread]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (limit === 50) bottom.current?.scrollIntoView({ block: 'end' }); }, [count, id, limit]);
 
