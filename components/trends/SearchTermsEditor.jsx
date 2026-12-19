@@ -1,0 +1,115 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui';
+import { TERM_GROUPS, groupTerms, makeTerm, isDuplicate } from '@/lib/trends/searchTerms';
+
+/** Grouped search terms: add, edit, remove, switch on or off, and reset to the website list. */
+export default function SearchTermsEditor({ terms, onChange, onReset, isResetting = false }) {
+  const grouped = groupTerms(terms);
+  const update = (id, patch) => onChange(terms.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  const remove = (id) => onChange(terms.filter((t) => t.id !== id));
+  const add = (group, text) => onChange([...terms, makeTerm(group, text)]);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-default-500">
+          The daily research searches every term that is switched on.
+        </p>
+        <Button size="sm" variant="outline" isLoading={isResetting} onPress={onReset}>
+          Reset to website list
+        </Button>
+      </div>
+
+      {TERM_GROUPS.map((group) => (
+        <section key={group.key} className="rounded-xl border border-default-200 p-3 space-y-3">
+          <header>
+            <h4 className="text-sm font-semibold text-default-900">{group.label}</h4>
+            <p className="text-xs text-default-500">{group.hint}</p>
+          </header>
+
+          {grouped[group.key].length === 0 && (
+            <p className="text-xs text-default-500">No terms yet.</p>
+          )}
+
+          <ul className="divide-y divide-default-200">
+            {grouped[group.key].map((t) => (
+              <TermRow
+                key={t.id}
+                term={t}
+                onToggle={(enabled) => update(t.id, { enabled })}
+                onEdit={(text) => update(t.id, { term: text })}
+                onRemove={() => remove(t.id)}
+              />
+            ))}
+          </ul>
+
+          <AddTerm
+            onAdd={(text) => add(group.key, text)}
+            isDuplicate={(text) => isDuplicate(terms, group.key, text)}
+          />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function TermRow({ term, onToggle, onEdit, onRemove }) {
+  return (
+    <li className="flex flex-wrap items-center gap-3 py-2">
+      <label className="flex items-center gap-2 text-xs text-default-600">
+        <input
+          type="checkbox"
+          className="h-4 w-4 accent-primary-600"
+          checked={term.enabled}
+          onChange={(e) => onToggle(e.target.checked)}
+          aria-label={`Search ${term.term}`}
+        />
+        On
+      </label>
+      <input
+        className="min-w-0 flex-1 rounded-lg border border-default-200 px-2 py-1 text-sm"
+        value={term.term}
+        onChange={(e) => onEdit(e.target.value)}
+        aria-label="Search term"
+      />
+      <span className="text-xs text-default-500 truncate max-w-xs" title={term.source_label}>
+        {term.source_label || 'No source'}
+        {term.source_slug ? ` · ${term.source_slug}` : ''}
+      </span>
+      <button type="button" className="text-xs text-danger-700 underline" onClick={onRemove}>
+        Remove
+      </button>
+    </li>
+  );
+}
+
+function AddTerm({ onAdd, isDuplicate: duplicate }) {
+  const [text, setText] = useState('');
+  const trimmed = text.trim();
+  const clash = trimmed && duplicate(trimmed);
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!trimmed || clash) return;
+    onAdd(trimmed);
+    setText('');
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <input
+        className="min-w-0 flex-1 rounded-lg border border-default-200 px-2 py-1 text-sm"
+        placeholder="Add a search term"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        aria-label="New search term"
+      />
+      <Button size="sm" type="submit" variant="outline" isDisabled={!trimmed || Boolean(clash)}>
+        Add
+      </Button>
+      {clash && <span className="text-xs text-warning-800">Already in this group.</span>}
+    </form>
+  );
+}

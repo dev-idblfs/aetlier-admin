@@ -6,14 +6,19 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Alert, Button, ListPageLayout } from '@/components/ui';
 import { isAdmin } from '@/utils/permissions';
-import { useGetTrendSettingsQuery, useUpdateTrendSettingsMutation } from '@/redux/services/api';
+import {
+  useGetTrendSettingsQuery,
+  useResetSearchTermsMutation,
+  useUpdateTrendSettingsMutation,
+} from '@/redux/services/api';
 import { SOURCE_INFO } from '@/lib/trends/presentation';
 import KeyStatusList from '@/components/trends/KeyStatusList';
+import SearchTermsEditor from '@/components/trends/SearchTermsEditor';
 
 const SOURCE_KEYS = ['tavily', 'youtube', 'trends', 'instagram'];
 
 const EMPTY = {
-  seed_terms: '',
+  search_terms: [],
   services: '',
   brand_brief: '',
   claims_rules: '',
@@ -29,7 +34,7 @@ const lines = (text) => text.split('\n').map((l) => l.trim()).filter(Boolean);
 function toForm(s) {
   if (!s) return EMPTY;
   return {
-    seed_terms: (s.seed_terms || []).join('\n'),
+    search_terms: s.search_terms || [],
     services: (s.services || []).join('\n'),
     brand_brief: s.brand_brief || '',
     claims_rules: (s.claims_rules || []).join('\n'),
@@ -78,7 +83,13 @@ export default function TrendSettingsPage() {
   const canView = isAdmin(user);
   const { data, isLoading, error } = useGetTrendSettingsQuery(undefined, { skip: !canView });
   const [saveSettings, { isLoading: isSaving, isSuccess, error: saveError }] = useUpdateTrendSettingsMutation();
+  const [resetSearchTerms, { isLoading: isResetting }] = useResetSearchTermsMutation();
   const [edits, setForm] = useState(null);
+
+  const resetTerms = async () => {
+    await resetSearchTerms();
+    setForm(null);
+  };
   const form = edits ?? toForm(data?.settings);
   const isDirty = edits !== null;
 
@@ -89,7 +100,7 @@ export default function TrendSettingsPage() {
   const submit = (e) => {
     e.preventDefault();
     saveSettings({
-      seed_terms: lines(form.seed_terms),
+      search_terms: form.search_terms,
       services: lines(form.services),
       brand_brief: form.brand_brief,
       claims_rules: lines(form.claims_rules),
@@ -198,15 +209,17 @@ export default function TrendSettingsPage() {
           </div>
         </SettingsCard>
 
-        <SettingsCard step="4" title="Clinic content" description="The team and rules the research and reel ideas follow. One item per line where noted.">
+        <SettingsCard step="4" title="Search terms" description="What the daily research searches for, grouped by Skin, Hair, Gynae and Location.">
+          <SearchTermsEditor
+            terms={form.search_terms}
+            onChange={(terms) => set('search_terms', terms)}
+            onReset={resetTerms}
+            isResetting={isResetting}
+          />
+        </SettingsCard>
+
+        <SettingsCard step="5" title="Clinic content" description="The team and rules the research and reel ideas follow. One item per line where noted.">
           <div className="grid gap-4 md:grid-cols-2">
-            <TextAreaField
-              label="Seed terms"
-              hint="One per line. English, Hindi or Hinglish."
-              rows={6}
-              value={form.seed_terms}
-              onChange={(v) => set('seed_terms', v)}
-            />
             <TextAreaField
               label="Services"
               hint="One per line: name | price | what is included"
