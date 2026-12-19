@@ -978,12 +978,12 @@ export const api = createApi({
       }),
     }),
 
-    getInstagramSettings: builder.query({
+    getInstagramIntegration: builder.query({
       query: () => "/admin/integrations/instagram",
       providesTags: ["Integration"],
     }),
 
-    updateInstagramSettings: builder.mutation({
+    updateInstagramIntegration: builder.mutation({
       query: (data) => ({
         url: "/admin/integrations/instagram",
         method: "PUT",
@@ -1825,8 +1825,8 @@ export const {
   useReorderNavigationMutation,
   // App Settings
   useGetWhatsAppIntegrationQuery,
-  useGetInstagramSettingsQuery,
-  useUpdateInstagramSettingsMutation,
+  useGetInstagramIntegrationQuery,
+  useUpdateInstagramIntegrationMutation,
   useGetInstagramAccountQuery,
   usePublishInstagramPostMutation,
   useUpdateWhatsAppIntegrationMutation,

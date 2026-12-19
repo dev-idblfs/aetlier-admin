@@ -20,6 +20,7 @@ import {
     ChevronRight,
 } from '@/lib/icons';
 import WhatsAppIntegrationsPanel from '@/components/settings/WhatsAppIntegrationsPanel';
+import InstagramIntegrationsPanel from '@/components/settings/InstagramIntegrationsPanel';
 import {
     Button,
     Tabs,
@@ -431,6 +432,7 @@ export default function SettingsPage() {
                                 }
                             >
                                 <WhatsAppIntegrationsPanel />
+                                <InstagramIntegrationsPanel />
                             </Tab>
 
                             <Tab
