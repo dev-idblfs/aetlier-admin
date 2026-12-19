@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Chip, Switch, Spinner } from '@/lib/heroui';
 import { MessageCircle, Save, Zap } from '@/lib/icons';
@@ -14,7 +14,7 @@ import {
 } from '@/redux/services/api';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { whatsAppIntegrationSchema } from '@/lib/validation';
-import { Form, FormErrorSummary, FormInput, DEFAULT_FORM_OPTIONS } from '@/components/ui';
+import { FormErrorSummary, FormInput, DEFAULT_FORM_OPTIONS } from '@/components/ui';
 import { useFormSubmit } from '@/hooks/useFormSubmit';
 
 export default function WhatsAppIntegrationsPanel() {
@@ -126,7 +126,10 @@ export default function WhatsAppIntegrationsPanel() {
   const isEnvSource = data?.whatsapp_enabled_source === 'environment';
 
   return (
-    <Form methods={methods} onSubmit={handleSubmit} className="space-y-6 pt-4 md:pt-6">
+    // Not a <form>: this panel is also rendered inside the Settings page's <Form>, and nested forms
+    // make the browser drop the inner one, so Save would submit the outer form and reload the page.
+    <FormProvider {...methods}>
+    <div className="space-y-6 pt-4 md:pt-6">
       <FormErrorSummary error={methods.formState.errors.root?.message} />
 
       {isEnvSource && (
@@ -250,8 +253,9 @@ export default function WhatsAppIntegrationsPanel() {
         </p>
         <div className="flex flex-wrap gap-3">
           <Button
-            type="submit"
+            type="button"
             color="primary"
+            onPress={methods.handleSubmit(handleSubmit)}
             startContent={<Save className="w-4 h-4" />}
             isLoading={saving || isSubmitting}
             isDisabled={!canUpdate}
@@ -276,6 +280,7 @@ export default function WhatsAppIntegrationsPanel() {
           </p>
         )}
       </div>
-    </Form>
+    </div>
+    </FormProvider>
   );
 }
