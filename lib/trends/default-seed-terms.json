@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "generated": "2026-12-19",
+  "source": "https://www.aetlier.com/",
+  "note": "Service names are copied from aetlier.com service pages. Status: verified = name read from its own page; check = page text has a typo or mismatch; suggested = Hinglish or short form added by us, not from the site; unverified = no service page found. No prices, claims or medical wording are included.",
+  "seed_terms": [
+    "Body Peel",
+    "Botox Anti Aging Treatment",
+    "Brightening Peel",
+    "Dermal Filler",
+    "Ear Lobe Repairing",
+    "Face PRP",
+    "Face PRP with Microneedling",
+    "Glutathion IV",
+    "Salicylic Peel",
+    "Stretch Mark Removal",
+    "Tag / Mole / Wart Remole",
+    "Under Arm Peel",
+    "Under Eye Peel",
+    "Yellow Peel",
+    "Hydra Facial",
+    "Koren Facial60",
+    "Micro Blading",
+    "Semi Permanent Eye Brows",
+    "Lip Tint",
+    "Tattoo Removal",
+    "Consultation",
+    "Hydrafacial",
+    "chehre ka PRP",
+    "til hatane ka treatment",
+    "stretch marks hatane ka treatment",
+    "tattoo hatane ka laser",
+    "Dandruff treatment",
+    "GFC (Growth Factor Concentrate)",
+    "Hair PRP (Platelet-Rich Plasma)",
+    "Injectable",
+    "Keravive",
+    "Hair Mesotherapy/ Booster",
+    "Back Laser Hair Reduction",
+    "Beard Shaping",
+    "Bikini Line",
+    "Chin Laser Hair Reduction",
+    "Ear Lobe Laser Hair Reduction",
+    "Front Laser Hair reduction",
+    "Full Arms Laser Hair Reduction",
+    "Full Body Laser Hair Reduction",
+    "Full Face Laser Hair Reduction",
+    "Full Legs Laser Hair Reduction",
+    "Half Arms Laser Hair Reduction",
+    "Half Legs Laser Hair Reduction",
+    "Package: Full Arms + Full Legs + Underarms – Laser Hair Reduction",
+    "Underarms Laser Hair Reduction",
+    "Upper Lip",
+    "Bikini Line Laser Hair Reduction",
+    "Butt Laser Hair Reduction",
+    "Neck Laser Hair Reduction",
+    "Side Locks Laser Hair Reduction",
+    "Upper Lips laser Hair Reduction",
+    "laser hair removal",
+    "bal hatane ka laser",
+    "dandruff ka ilaj",
+    "baal ke liye PRP",
+    "cosmetic gynaecology",
+    "gynaecology",
+    "gynecology",
+    "gynae consultation",
+    "Gurgaon"
+  ],
+  "groups": {
+    "skin": [
+      {
+        "term": "Body Peel",
+        "url": "https://www.aetlier.com/services/skin-treatment/body-peel",
+        "status": "verified"
+      },
+      {
+        "term": "Botox Anti Aging Treatment",
+        "url": "https://www.aetlier.com/services/skin-treatment/botox-anti-aging-treatment",
+        "status": "verified"
+      },
+      {
+        "term": "Brightening Peel",
+        "url": "https://www.aetlier.com/services/skin-treatment/brightening-peel",
+        "status": "verified"
+      },
+      {
+        "term": "Dermal Filler",
+        "url": "https://www.aetlier.com/services/skin-treatment/dermal-filler",
+        "status": "verified"
+      },
+      {
+        "term": "Ear Lobe Repairing",
+        "url": "https://www.aetlier.com/services/skin-treatment/ear-lobe-repairing",
+        "status": "verified"
+      },
+      {
+        "term": "Face PRP",
+        "url": "https://www.aetlier.com/services/skin-treatment/face-prp-2",
+        "status": "verified"
+      },
+      {
+        "term": "Face PRP with Microneedling",
+        "url": "https://www.aetlier.com/services/skin-treatment/face-prp-with-microneedling",
+        "status": "verified"
+      },
+      {
+        "term": "Glutathion IV",
+        "url": "https://www.aetlier.com/services/skin-treatment/glutathion-iv",
+        "status": "check",
+        "check_reason": "page description is placeholder text"
+      },
+      {
+        "term": "Salicylic Peel",
+        "url": "https://www.aetlier.com/services/skin-treatment/salicylic-peel",
+        "status": "verified"
+      },
+      {
+        "term": "Stretch Mark Removal",
+        "url": "https://www.aetlier.com/services/skin-treatment/stretch-mark-removal",
+        "status": "verified"
+      },
+      {
+        "term": "Tag / Mole / Wart Remole",
+        "url": "https://www.aetlier.com/services/skin-treatment/tag-mole-wart-remole",
+        "status": "check",
+        "check_reason": "site spells it 'Remole'; description says RF cautery"
+      },
+      {
+        "term": "Under Arm Peel",
+        "url": "https://www.aetlier.com/services/skin-treatment/under-arm-peel",
+        "status": "verified"
+      },
+      {
+        "term": "Under Eye Peel",
+        "url": "https://www.aetlier.com/services/skin-treatment/under-eye-peel",
+        "status": "verified"
+      },
+      {
+        "term": "Yellow Peel",
+        "url": "https://www.aetlier.com/services/skin-treatment/yellow-peel",
+        "status": "check",
+        "check_reason": "description reads as a chemical peel, not matching the name"
+      },
+      {
+        "term": "Hydra Facial",
+        "url": "https://www.aetlier.com/services/medi-care/hydra-facial",
+        "status": "verified"
+      },
+      {
+        "term": "Koren Facial60",
+        "url": "https://www.aetlier.com/services/medi-care/koren-facial60",
+        "status": "verified"
+      },
+      {
+        "term": "Micro Blading",
+        "url": "https://www.aetlier.com/services/semi-permanent-makeup/micro-blading",
+        "status": "verified"
+      },
+      {
+        "term": "Semi Permanent Eye Brows",
+        "url": "https://www.aetlier.com/services/semi-permanent-makeup/semi-permanent-eye-brows",
+        "status": "verified"
+      },
+      {
+        "term": "Lip Tint",
+        "url": "https://www.aetlier.com/services/semi-permanent-makeup/lip-tint",
+        "status": "verified"
+      },
+      {
+        "term": "Tattoo Removal",
+        "url": "https://www.aetlier.com/services/laser-treatments/tattoo-removal",
+        "status": "verified"
+      },
+      {
+        "term": "Consultation",
+        "url": "https://www.aetlier.com/services/Consultation",
+        "status": "verified"
+      },
+      {
+        "term": "Hydrafacial",
+        "url": "https://www.aetlier.com/services/medi-care/hydra-facial",
+        "status": "suggested"
+      },
+      {
+        "term": "chehre ka PRP",
+        "url": "https://www.aetlier.com/services/skin-treatment/face-prp-2",
+        "status": "suggested"
+      },
+      {
+        "term": "til hatane ka treatment",
+        "url": "https://www.aetlier.com/services/skin-treatment/tag-mole-wart-remole",
+        "status": "suggested"
+      },
+      {
+        "term": "stretch marks hatane ka treatment",
+        "url": "https://www.aetlier.com/services/skin-treatment/stretch-mark-removal",
+        "status": "suggested"
+      },
+      {
+        "term": "tattoo hatane ka laser",
+        "url": "https://www.aetlier.com/services/laser-treatments/tattoo-removal",
+        "status": "suggested"
+      }
+    ],
+    "hair": [
+      {
+        "term": "Dandruff treatment",
+        "url": "https://www.aetlier.com/services/hair-treatments/dandruff-treatment",
+        "status": "check",
+        "check_reason": "description is about ozone therapy"
+      },
+      {
+        "term": "GFC (Growth Factor Concentrate)",
+        "url": "https://www.aetlier.com/services/hair-treatments/gfc-growth-factor-concentrate",
+        "status": "verified"
+      },
+      {
+        "term": "Hair PRP (Platelet-Rich Plasma)",
+        "url": "https://www.aetlier.com/services/hair-treatments/hair-prp-platelet-rich-plasma",
+        "status": "verified"
+      },
+      {
+        "term": "Injectable",
+        "url": "https://www.aetlier.com/services/hair-treatments/injectable",
+        "status": "check",
+        "check_reason": "name is generic; description is placeholder text"
+      },
+      {
+        "term": "Keravive",
+        "url": "https://www.aetlier.com/services/hair-treatments/keravive",
+        "status": "verified"
+      },
+      {
+        "term": "Hair Mesotherapy/ Booster",
+        "url": "https://www.aetlier.com/services/medi-care/hair-mesotherapy-booster",
+        "status": "verified"
+      },
+      {
+        "term": "Back Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/back-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Beard Shaping",
+        "url": "https://www.aetlier.com/services/laser-treatments/beard-shaping",
+        "status": "verified"
+      },
+      {
+        "term": "Bikini Line",
+        "url": "https://www.aetlier.com/services/laser-treatments/bikini-line",
+        "status": "verified"
+      },
+      {
+        "term": "Chin Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/chin-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Ear Lobe Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/ear-lobe-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Front Laser Hair reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/front-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Full Arms Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/full-arms-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Full Body Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/full-body-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Full Face Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/full-face-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Full Legs Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/full-legs-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Half Arms Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/half-arms-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Half Legs Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/half-legs-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Package: Full Arms + Full Legs + Underarms – Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/package-full-arms-full-legs-underarms-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Underarms Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/laser-treatments/underarms-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Upper Lip",
+        "url": "https://www.aetlier.com/services/laser-treatments/upper-lip",
+        "status": "verified"
+      },
+      {
+        "term": "Bikini Line Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/medi-care/bikini-line-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Butt Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/medi-care/butt-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Neck Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/medi-care/neck-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Side Locks Laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/medi-care/side-locks-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "Upper Lips laser Hair Reduction",
+        "url": "https://www.aetlier.com/services/medi-care/upper-lips-laser-hair-reduction",
+        "status": "verified"
+      },
+      {
+        "term": "laser hair removal",
+        "url": "https://www.aetlier.com/services/laser-treatments",
+        "status": "suggested"
+      },
+      {
+        "term": "bal hatane ka laser",
+        "url": "https://www.aetlier.com/services/laser-treatments",
+        "status": "suggested"
+      },
+      {
+        "term": "dandruff ka ilaj",
+        "url": "https://www.aetlier.com/services/hair-treatments/dandruff-treatment",
+        "status": "suggested"
+      },
+      {
+        "term": "baal ke liye PRP",
+        "url": "https://www.aetlier.com/services/hair-treatments/hair-prp-platelet-rich-plasma",
+        "status": "suggested"
+      }
+    ],
+    "gynae": [
+      {
+        "term": "cosmetic gynaecology",
+        "url": "https://www.aetlier.com/",
+        "status": "unverified",
+        "check_reason": "homepage meta description only; no gynae service page found"
+      },
+      {
+        "term": "gynaecology",
+        "url": null,
+        "status": "unverified",
+        "check_reason": "no service page found"
+      },
+      {
+        "term": "gynecology",
+        "url": null,
+        "status": "unverified",
+        "check_reason": "spelling variant; no service page found"
+      },
+      {
+        "term": "gynae consultation",
+        "url": null,
+        "status": "unverified",
+        "check_reason": "no service page found on the site"
+      }
+    ],
+    "location": [
+      {
+        "term": "Gurgaon",
+        "url": "https://www.aetlier.com/",
+        "status": "verified",
+        "check_reason": "added once for all groups"
+      }
+    ]
+  }
+}
