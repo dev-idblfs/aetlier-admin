@@ -978,6 +978,32 @@ export const api = createApi({
       }),
     }),
 
+    getInstagramSettings: builder.query({
+      query: () => "/admin/integrations/instagram",
+      providesTags: ["Integration"],
+    }),
+
+    updateInstagramSettings: builder.mutation({
+      query: (data) => ({
+        url: "/admin/integrations/instagram",
+        method: "PUT",
+        body: data,
+      }),
+      invalidatesTags: ["Integration"],
+    }),
+
+    getInstagramAccount: builder.query({
+      query: () => "/admin/integrations/instagram/account",
+    }),
+
+    publishInstagramPost: builder.mutation({
+      query: (formData) => ({
+        url: "/admin/integrations/instagram/publish",
+        method: "POST",
+        body: formData,
+      }),
+    }),
+
     getMobilePromotions: builder.query({
       query: ({ placement, channel, active_only = false } = {}) => {
         const params = new URLSearchParams();
@@ -1799,6 +1825,10 @@ export const {
   useReorderNavigationMutation,
   // App Settings
   useGetWhatsAppIntegrationQuery,
+  useGetInstagramSettingsQuery,
+  useUpdateInstagramSettingsMutation,
+  useGetInstagramAccountQuery,
+  usePublishInstagramPostMutation,
   useUpdateWhatsAppIntegrationMutation,
   useTestWhatsAppIntegrationMutation,
   useGetMobilePromotionsQuery,
