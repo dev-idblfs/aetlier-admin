@@ -1,6 +1,16 @@
 'use client';
 
-import { LANGUAGE_LABEL, humanize, scoreBand } from '@/lib/trends/presentation';
+import {
+  LANGUAGE_LABEL,
+  META_ANGLE_LABEL,
+  META_ANGLE_NOTE,
+  OUTLOOK_INFO,
+  OUTLOOK_NOTE,
+  SCORE_PART_LABELS,
+  describeGrowth,
+  humanize,
+  scoreBand,
+} from '@/lib/trends/presentation';
 import { ExternalLink } from '@/lib/icons';
 
 const BAND_STYLE = {
@@ -20,6 +30,10 @@ export default function TrendCard({ item }) {
   const band = scoreBand(item.score);
   const width = Math.max(0, Math.min(100, Number(item.score) || 0));
   const sources = item.evidence || [];
+  const parts = item.score_parts_json?.parts || null;
+  const details = item.score_parts_json?.details || {};
+  const outlook = item.outlook_json || null;
+  const outlookInfo = outlook ? OUTLOOK_INFO[outlook.label] : null;
 
   return (
     <article className="flex flex-col gap-4 rounded-2xl border border-default-200 bg-content1 p-5">
@@ -28,6 +42,12 @@ export default function TrendCard({ item }) {
           <div className="flex flex-wrap gap-1.5">
             <span className="rounded-full bg-default-100 px-2 py-0.5 text-xs text-default-700">
               {LANGUAGE_LABEL[item.language] || humanize(item.language)}
+            </span>
+            <span
+              className="rounded-full bg-success-50 px-2 py-0.5 text-xs text-success-700"
+              title={META_ANGLE_NOTE}
+            >
+              {META_ANGLE_LABEL}
             </span>
             {item.service && (
               <span className="rounded-full bg-primary-50 px-2 py-0.5 text-xs text-primary-700">
@@ -56,6 +76,40 @@ export default function TrendCard({ item }) {
           <div className={`h-full rounded-full ${BAR_STYLE[band.key]}`} style={{ width: `${width}%` }} />
         </div>
       </div>
+
+      {outlookInfo && (
+        <div className="space-y-1" title={OUTLOOK_NOTE}>
+          <p className="text-xs font-medium text-default-500">Next 3 days (rule of thumb)</p>
+          <p className="text-sm text-default-800">
+            <span className="font-semibold">{outlookInfo.label}.</span> {outlook.reason}
+          </p>
+        </div>
+      )}
+
+      {parts && (
+        <details className="rounded-xl bg-default-50 p-3 text-sm">
+          <summary className="cursor-pointer text-xs font-medium text-default-600">
+            How this score was made
+          </summary>
+          <dl className="mt-2 space-y-2">
+            {Object.entries(SCORE_PART_LABELS).map(([key, meta]) => (
+              <div key={key}>
+                <dt className="text-xs font-medium text-default-700">
+                  {meta.label}: {parts[key] == null ? 'not measured' : parts[key]}
+                </dt>
+                <dd className="text-xs text-default-500">
+                  {key === 'growth' ? describeGrowth(details.growth) : meta.hint}
+                </dd>
+              </div>
+            ))}
+            {item.score_parts_json?.model_opinion != null && (
+              <dd className="text-xs text-default-500">
+                The model&apos;s own rating was {item.score_parts_json.model_opinion}. It is not used in the score.
+              </dd>
+            )}
+          </dl>
+        </details>
+      )}
 
       {item.why_now && (
         <div>

@@ -15,7 +15,8 @@ export default function SearchTermsEditor({ terms, onChange, onReset, isResettin
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-default-500">
-          The daily research searches every term that is switched on.
+          The daily research searches terms that are switched on, lowest run order first. Under the daily cap,
+          the top of the list always runs.
         </p>
         <Button size="sm" variant="outline" isLoading={isResetting} onPress={onReset}>
           Reset to website list
@@ -40,6 +41,7 @@ export default function SearchTermsEditor({ terms, onChange, onReset, isResettin
                 term={t}
                 onToggle={(enabled) => update(t.id, { enabled })}
                 onEdit={(text) => update(t.id, { term: text })}
+                onPriority={(priority) => update(t.id, { priority })}
                 onRemove={() => remove(t.id)}
               />
             ))}
@@ -55,7 +57,7 @@ export default function SearchTermsEditor({ terms, onChange, onReset, isResettin
   );
 }
 
-function TermRow({ term, onToggle, onEdit, onRemove }) {
+function TermRow({ term, onToggle, onEdit, onPriority, onRemove }) {
   return (
     <li className="flex flex-wrap items-center gap-3 py-2">
       <label className="flex items-center gap-2 text-xs text-default-600">
@@ -74,6 +76,18 @@ function TermRow({ term, onToggle, onEdit, onRemove }) {
         onChange={(e) => onEdit(e.target.value)}
         aria-label="Search term"
       />
+      <label className="flex items-center gap-1 text-xs text-default-600">
+        Run order
+        <input
+          type="number"
+          min={1}
+          max={999}
+          className="w-16 rounded-lg border border-default-200 px-2 py-1 text-sm"
+          value={term.priority ?? 100}
+          onChange={(e) => onPriority(Number(e.target.value) || 100)}
+          aria-label="Run order"
+        />
+      </label>
       <span className="text-xs text-default-500 truncate max-w-xs" title={term.source_label}>
         {term.source_label || 'No source'}
         {term.source_slug ? ` · ${term.source_slug}` : ''}
