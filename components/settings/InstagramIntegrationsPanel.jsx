@@ -153,6 +153,11 @@ export default function InstagramIntegrationsPanel() {
               isDisabled={!canUpdate}
             />
           </div>
+          {data?.token_unreadable && (
+            <p className="text-sm text-danger">
+              The saved access token can&apos;t be read. Enter the token again and save.
+            </p>
+          )}
           {account && (
             <p className="text-sm text-gray-700">
               @{account.username} · {account.followers_count ?? 0} followers · {account.media_count ?? 0} posts
