@@ -1670,6 +1670,10 @@ export const api = createApi({
       query: (body) => ({ url: "/admin/trends/settings", method: "PUT", body }),
       invalidatesTags: ["TrendSettings"],
     }),
+    resetSearchTerms: builder.mutation({
+      query: () => ({ url: "/admin/trends/search-terms/reset", method: "POST" }),
+      invalidatesTags: ["TrendSettings"],
+    }),
   }),
 });
 
@@ -1682,6 +1686,7 @@ export const {
   useUpdateReelIdeaMutation,
   useGetTrendSettingsQuery,
   useUpdateTrendSettingsMutation,
+  useResetSearchTermsMutation,
   // Auth
   // Appointments
   useGetAppointmentsQuery,
