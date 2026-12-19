@@ -7,9 +7,10 @@ import { useSelector } from 'react-redux';
 import { Alert, Button, ListPageLayout } from '@/components/ui';
 import { isAdmin } from '@/utils/permissions';
 import { useGetTrendSettingsQuery, useUpdateTrendSettingsMutation } from '@/redux/services/api';
+import { SOURCE_INFO } from '@/lib/trends/presentation';
+import KeyStatusList from '@/components/trends/KeyStatusList';
 
 const SOURCE_KEYS = ['tavily', 'youtube', 'trends', 'instagram'];
-const ENV_KEYS = ['ANTHROPIC_API_KEY', 'TAVILY_API_KEY', 'YOUTUBE_API_KEY', 'INSTAGRAM_ACCESS_TOKEN'];
 
 const EMPTY = {
   seed_terms: '',
@@ -40,6 +41,38 @@ function toForm(s) {
   };
 }
 
+function SettingsCard({ step, title, description, children }) {
+  return (
+    <section className="rounded-2xl border border-default-200 bg-content1 p-5 md:p-6 space-y-4">
+      <header className="flex items-start gap-3">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-sm font-semibold text-primary-700">
+          {step}
+        </span>
+        <div>
+          <h2 className="font-semibold text-default-900">{title}</h2>
+          {description && <p className="text-sm text-default-500">{description}</p>}
+        </div>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function TextAreaField({ label, hint, value, onChange, rows = 3 }) {
+  return (
+    <label className="block">
+      <span className="text-sm font-medium text-default-800">{label}</span>
+      {hint && <span className="block text-xs text-default-500">{hint}</span>}
+      <textarea
+        className="mt-1.5 w-full rounded-lg border border-default-200 bg-content1 p-2.5 text-sm focus:border-primary-500 focus:outline-none"
+        rows={rows}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  );
+}
+
 export default function TrendSettingsPage() {
   const { user } = useSelector((state) => state.auth);
   const canView = isAdmin(user);
@@ -47,6 +80,7 @@ export default function TrendSettingsPage() {
   const [saveSettings, { isLoading: isSaving, isSuccess, error: saveError }] = useUpdateTrendSettingsMutation();
   const [edits, setForm] = useState(null);
   const form = edits ?? toForm(data?.settings);
+  const isDirty = edits !== null;
 
   const set = (key, value) => setForm({ ...form, [key]: value });
   const setSource = (key, patch) =>
@@ -67,105 +101,158 @@ export default function TrendSettingsPage() {
     });
   };
 
-  const field = (label, key, rows = 3) => (
-    <label className="block text-sm font-medium text-default-700">
-      {label}
-      <textarea
-        className="mt-1 w-full rounded-lg border border-default-200 p-2 text-sm font-normal"
-        rows={rows}
-        value={form[key]}
-        onChange={(e) => set(key, e.target.value)}
-      />
-    </label>
-  );
-
   return (
-    <ListPageLayout title="Trends settings" breadcrumbs={[{ label: 'Settings', href: '/settings' }, { label: 'Trends' }]}>
-      <form onSubmit={submit} className="space-y-6 rounded-xl border border-default-200 bg-content1 p-6">
-        {error && <Alert variant="error" title="Could not load settings">Try refreshing the page.</Alert>}
-        {saveError && <Alert variant="error" title="Save failed">{saveError?.data?.detail || 'Try again.'}</Alert>}
-        {isSuccess && <Alert variant="success" title="Saved" />}
-        {isLoading && <p className="text-sm text-default-500">Loading…</p>}
+    <ListPageLayout
+      title="Trends settings"
+      breadcrumbs={[{ label: 'Settings', href: '/settings' }, { label: 'Trends' }]}
+    >
+      <form onSubmit={submit} className="space-y-5 pb-24">
+        {error && <Alert variant="danger" title="Could not load settings">Try refreshing the page.</Alert>}
+        {saveError && (
+          <Alert variant="danger" title="Settings were not saved">
+            {saveError?.data?.detail || 'Try again in a moment.'}
+          </Alert>
+        )}
+        {isSuccess && !isDirty && (
+          <Alert variant="success" title="Saved" message="New research runs will use these settings." />
+        )}
+        {isLoading && <p className="text-sm text-default-500">Loading settings…</p>}
 
-        <section className="space-y-1 rounded-lg bg-default-50 p-4">
-          <h3 className="font-semibold">API keys</h3>
-          <p className="text-xs text-default-500">Keys are set on the server environment. Only the status is shown here.</p>
-          <ul className="text-sm">
-            {ENV_KEYS.map((name) => (
-              <li key={name}>
-                {name}: {data?.env_keys?.[name] ? 'set' : 'not set'}
-              </li>
+        <SettingsCard
+          step="1"
+          title="API connections"
+          description="Keys are added on the server, not here. This only shows whether each one is connected."
+        >
+          <KeyStatusList envKeys={data?.env_keys} isLoading={isLoading} />
+        </SettingsCard>
+
+        <SettingsCard step="2" title="Where to look" description="Choose the sources for each research run and how many calls each can make per day.">
+          <div className="divide-y divide-default-200 rounded-xl border border-default-200">
+            {SOURCE_KEYS.map((key) => (
+              <div key={key} className="flex flex-wrap items-center justify-between gap-3 p-3">
+                <label className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-primary-600"
+                    checked={form.sources[key].enabled}
+                    onChange={(e) => setSource(key, { enabled: e.target.checked })}
+                  />
+                  <span>
+                    <span className="block text-sm font-medium text-default-900">{SOURCE_INFO[key].label}</span>
+                    <span className="block text-xs text-default-500">{SOURCE_INFO[key].hint}</span>
+                  </span>
+                </label>
+                <label className="flex items-center gap-2 text-sm text-default-600">
+                  <span className="sr-only">Daily call limit for {SOURCE_INFO[key].label}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    aria-label={`Daily call limit for ${SOURCE_INFO[key].label}`}
+                    disabled={!form.sources[key].enabled}
+                    className="w-20 rounded-lg border border-default-200 bg-content1 p-1.5 text-right disabled:opacity-50"
+                    value={form.sources[key].daily_cap}
+                    onChange={(e) => setSource(key, { daily_cap: Number(e.target.value) })}
+                  />
+                  <span className="text-xs">calls a day</span>
+                </label>
+              </div>
             ))}
-          </ul>
-        </section>
+          </div>
+        </SettingsCard>
 
-        {field('Seed terms (one per line; English, Hindi, Hinglish)', 'seed_terms', 6)}
-        {field('Services (one per line: name | price | what is included)', 'services', 6)}
-        {field('Brand brief (tone, doctor profile, WhatsApp number, address, map link)', 'brand_brief', 6)}
-        {field('Claims rules (one banned phrase per line)', 'claims_rules', 6)}
-        {field('Approvers (admin emails, one per line)', 'approvers', 3)}
-        {field('Video prompt template (optional)', 'video_prompt_template', 4)}
-
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-default-700">Sources and daily caps</legend>
-          {SOURCE_KEYS.map((key) => (
-            <div key={key} className="flex items-center gap-3 text-sm">
-              <label className="flex items-center gap-2 w-32">
-                <input
-                  type="checkbox"
-                  checked={form.sources[key].enabled}
-                  onChange={(e) => setSource(key, { enabled: e.target.checked })}
-                />
-                {key}
-              </label>
+        <SettingsCard step="3" title="When and how" description="Runs happen once a day at the time below.">
+          <div className="grid gap-4 md:grid-cols-3">
+            <label className="block">
+              <span className="text-sm font-medium text-default-800">Run time (IST)</span>
+              <input
+                type="time"
+                className="mt-1.5 w-full rounded-lg border border-default-200 bg-content1 p-2.5"
+                value={form.schedule.run_time_ist}
+                onChange={(e) => set('schedule', { ...form.schedule, run_time_ist: e.target.value })}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium text-default-800">Reel ideas per run</span>
+              <span className="block text-xs text-default-500">Between 3 and 5</span>
               <input
                 type="number"
-                min={0}
-                className="w-24 rounded-lg border border-default-200 p-1"
-                value={form.sources[key].daily_cap}
-                onChange={(e) => setSource(key, { daily_cap: Number(e.target.value) })}
+                min={3}
+                max={5}
+                className="mt-1.5 w-full rounded-lg border border-default-200 bg-content1 p-2.5"
+                value={form.schedule.ideas_per_run}
+                onChange={(e) => set('schedule', { ...form.schedule, ideas_per_run: Number(e.target.value) })}
               />
-              <span className="text-default-500">calls per day</span>
-            </div>
-          ))}
-        </fieldset>
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium text-default-800">Default language</span>
+              <select
+                className="mt-1.5 w-full rounded-lg border border-default-200 bg-content1 p-2.5"
+                value={form.language}
+                onChange={(e) => set('language', e.target.value)}
+              >
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="hinglish">Hinglish</option>
+              </select>
+            </label>
+          </div>
+        </SettingsCard>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <label className="block text-sm font-medium text-default-700">
-            Run time (IST)
-            <input
-              type="time"
-              className="mt-1 w-full rounded-lg border border-default-200 p-2"
-              value={form.schedule.run_time_ist}
-              onChange={(e) => set('schedule', { ...form.schedule, run_time_ist: e.target.value })}
+        <SettingsCard step="4" title="Clinic content" description="The team and rules the research and reel ideas follow. One item per line where noted.">
+          <div className="grid gap-4 md:grid-cols-2">
+            <TextAreaField
+              label="Seed terms"
+              hint="One per line. English, Hindi or Hinglish."
+              rows={6}
+              value={form.seed_terms}
+              onChange={(v) => set('seed_terms', v)}
             />
-          </label>
-          <label className="block text-sm font-medium text-default-700">
-            Reel ideas per run (3 to 5)
-            <input
-              type="number"
-              min={3}
-              max={5}
-              className="mt-1 w-full rounded-lg border border-default-200 p-2"
-              value={form.schedule.ideas_per_run}
-              onChange={(e) => set('schedule', { ...form.schedule, ideas_per_run: Number(e.target.value) })}
+            <TextAreaField
+              label="Services"
+              hint="One per line: name | price | what is included"
+              rows={6}
+              value={form.services}
+              onChange={(v) => set('services', v)}
             />
-          </label>
-          <label className="block text-sm font-medium text-default-700">
-            Default language
-            <select
-              className="mt-1 w-full rounded-lg border border-default-200 p-2"
-              value={form.language}
-              onChange={(e) => set('language', e.target.value)}
-            >
-              <option value="en">English</option>
-              <option value="hi">Hindi</option>
-              <option value="hinglish">Hinglish</option>
-            </select>
-          </label>
+            <TextAreaField
+              label="Brand brief"
+              hint="Tone, doctor profile, WhatsApp number, address, map link"
+              rows={6}
+              value={form.brand_brief}
+              onChange={(v) => set('brand_brief', v)}
+            />
+            <TextAreaField
+              label="Claims rules"
+              hint="One banned phrase per line. Ideas that use these are blocked."
+              rows={6}
+              value={form.claims_rules}
+              onChange={(v) => set('claims_rules', v)}
+            />
+            <TextAreaField
+              label="Approvers"
+              hint="Admin emails, one per line"
+              rows={3}
+              value={form.approvers}
+              onChange={(v) => set('approvers', v)}
+            />
+            <TextAreaField
+              label="Video prompt template"
+              hint="Optional. Starting text for every video prompt."
+              rows={3}
+              value={form.video_prompt_template}
+              onChange={(v) => set('video_prompt_template', v)}
+            />
+          </div>
+        </SettingsCard>
+
+        <div className="sticky bottom-0 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-default-200 bg-content1/95 p-4 shadow-lg backdrop-blur">
+          <p className="text-sm text-default-600">
+            {isDirty ? 'You have unsaved changes.' : 'All changes are saved.'}
+          </p>
+          <Button type="submit" isLoading={isSaving} isDisabled={!canView || !isDirty}>
+            Save settings
+          </Button>
         </div>
-
-        <Button type="submit" isLoading={isSaving} isDisabled={!canView}>Save settings</Button>
       </form>
     </ListPageLayout>
   );
