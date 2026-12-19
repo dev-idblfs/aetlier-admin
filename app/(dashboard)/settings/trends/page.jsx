@@ -16,13 +16,15 @@ import KeyStatusList from '@/components/trends/KeyStatusList';
 import SearchTermsEditor from '@/components/trends/SearchTermsEditor';
 
 const SOURCE_KEYS = ['tavily', 'youtube', 'trends', 'instagram'];
+// Matches the backend defaults: Tavily covers the top tier of search terms each day.
+const DEFAULT_CAP = { tavily: 25, youtube: 10, trends: 1, instagram: 0 };
 
 const EMPTY = {
   search_terms: [],
   services: '',
   brand_brief: '',
   claims_rules: '',
-  sources: Object.fromEntries(SOURCE_KEYS.map((k) => [k, { enabled: true, daily_cap: 5 }])),
+  sources: Object.fromEntries(SOURCE_KEYS.map((k) => [k, { enabled: true, daily_cap: DEFAULT_CAP[k] }])),
   schedule: { run_time_ist: '06:00', ideas_per_run: 3 },
   language: 'hinglish',
   video_prompt_template: '',

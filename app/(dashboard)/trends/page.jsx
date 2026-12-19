@@ -61,7 +61,11 @@ export default function TrendsPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-default-900">Trends in the latest run</h2>
-              <p className="text-sm text-default-500">Sorted by strength. Each trend links to the news or data behind it.</p>
+              <p className="text-sm text-default-500">Sorted by score. Each trend links to the news or data behind it.</p>
+              <p className="mt-1 text-xs text-default-500">
+                Reels publish on Instagram and Facebook only. Google and web search are demand signals. Meta trend
+                data is not connected yet, so the Instagram and Facebook fit is judged from the topic.
+              </p>
             </div>
             {items.length > 0 && (
               <div role="group" aria-label="Filter by language" className="flex flex-wrap gap-1.5">

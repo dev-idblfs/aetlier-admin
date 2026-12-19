@@ -89,3 +89,19 @@ test('blockedReasonText lists each banned phrase once', () => {
   assert.equal(blockedReasonText({ reasons: [{ phrase: 'cure' }, { phrase: 'cure' }] }), 'Contains "cure". Reword these before approving.');
   assert.equal(blockedReasonText({ reasons: [] }), '');
 });
+
+import { OUTLOOK_INFO, describeGrowth, META_ANGLE_LABEL } from '../lib/trends/presentation.js';
+
+test('outlook has exactly rising, steady and fading', () => {
+  assert.deepEqual(Object.keys(OUTLOOK_INFO).sort(), ['fading', 'rising', 'steady']);
+});
+
+test('growth says it is not measured until a full prior week exists', () => {
+  assert.match(describeGrowth({ has_full_prior_week: false }), /Not measured yet/);
+  assert.equal(describeGrowth({ has_full_prior_week: true, recent_7d: 9, prior_7d: 1 }),
+    '9 mentions in the last 7 days, 1 in the 7 days before.');
+});
+
+test('meta angle label never claims Meta trend data', () => {
+  assert.equal(META_ANGLE_LABEL, 'Instagram and Facebook angle');
+});
