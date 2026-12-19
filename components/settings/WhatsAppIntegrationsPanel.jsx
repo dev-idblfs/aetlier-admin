@@ -40,6 +40,7 @@ export default function WhatsAppIntegrationsPanel() {
       whatsapp_access_token: '',
       whatsapp_verify_token: '',
       whatsapp_app_secret: '',
+      instagram_app_secret: '',
     },
   });
 
@@ -57,6 +58,7 @@ export default function WhatsAppIntegrationsPanel() {
         whatsapp_access_token: '',
         whatsapp_verify_token: '',
         whatsapp_app_secret: '',
+        instagram_app_secret: '',
       });
     }
   }, [data, methods]);
@@ -69,6 +71,7 @@ export default function WhatsAppIntegrationsPanel() {
       if (!payload.whatsapp_access_token?.trim()) delete payload.whatsapp_access_token;
       if (!payload.whatsapp_verify_token?.trim()) delete payload.whatsapp_verify_token;
       if (!payload.whatsapp_app_secret?.trim()) delete payload.whatsapp_app_secret;
+      if (!payload.instagram_app_secret?.trim()) delete payload.instagram_app_secret;
       await updateIntegration(payload).unwrap();
       await refetch();
     },
@@ -108,6 +111,7 @@ export default function WhatsAppIntegrationsPanel() {
         if (!payload.whatsapp_access_token?.trim()) delete payload.whatsapp_access_token;
         if (!payload.whatsapp_verify_token?.trim()) delete payload.whatsapp_verify_token;
         if (!payload.whatsapp_app_secret?.trim()) delete payload.whatsapp_app_secret;
+      if (!payload.instagram_app_secret?.trim()) delete payload.instagram_app_secret;
         await updateIntegration(payload).unwrap();
         await refetch();
       }
@@ -224,6 +228,18 @@ export default function WhatsAppIntegrationsPanel() {
                 ? '•••• saved — enter new value to replace'
                 : 'Required for webhook signature verification'
             }
+            isDisabled={!canUpdate}
+          />
+          <FormInput
+            name="instagram_app_secret"
+            label="Instagram app secret"
+            type="password"
+            placeholder={
+              data?.instagram_app_secret
+                ? '•••• saved — enter new value to replace'
+                : 'Meta → Instagram → API setup → Instagram app secret'
+            }
+            description="Signs Instagram webhook events (differs from the Meta app secret)"
             isDisabled={!canUpdate}
           />
         </div>
