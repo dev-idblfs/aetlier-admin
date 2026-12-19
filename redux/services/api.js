@@ -117,6 +117,9 @@ export const api = createApi({
     "Prescription",
     "Location",
     "Specialization",
+    "Trend",
+    "ReelIdea",
+    "TrendSettings",
   ],
 
   endpoints: (builder) => ({
@@ -1634,10 +1637,51 @@ export const api = createApi({
       }),
       invalidatesTags: ["Appointment"],
     }),
+    // Trend research and reel ideas (admin only; backend enforces the admin check)
+    getTrendRuns: builder.query({
+      query: (params = {}) => ({ url: "/admin/trends/runs", params }),
+      providesTags: ["Trend"],
+    }),
+    getTrendItems: builder.query({
+      query: (params = {}) => ({ url: "/admin/trends/items", params }),
+      providesTags: ["Trend"],
+    }),
+    runTrendsNow: builder.mutation({
+      query: () => ({ url: "/admin/trends/runs", method: "POST" }),
+      invalidatesTags: ["Trend", "ReelIdea"],
+    }),
+    getReelIdeas: builder.query({
+      query: (params = {}) => ({ url: "/admin/reel-ideas", params }),
+      providesTags: ["ReelIdea"],
+    }),
+    updateReelIdea: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/admin/reel-ideas/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["ReelIdea"],
+    }),
+    getTrendSettings: builder.query({
+      query: () => "/admin/trends/settings",
+      providesTags: ["TrendSettings"],
+    }),
+    updateTrendSettings: builder.mutation({
+      query: (body) => ({ url: "/admin/trends/settings", method: "PUT", body }),
+      invalidatesTags: ["TrendSettings"],
+    }),
   }),
 });
 
 export const {
+  // Trends & reel ideas
+  useGetTrendRunsQuery,
+  useGetTrendItemsQuery,
+  useRunTrendsNowMutation,
+  useGetReelIdeasQuery,
+  useUpdateReelIdeaMutation,
+  useGetTrendSettingsQuery,
+  useUpdateTrendSettingsMutation,
   // Auth
   // Appointments
   useGetAppointmentsQuery,
