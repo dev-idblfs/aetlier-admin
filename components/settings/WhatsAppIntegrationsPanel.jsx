@@ -227,6 +227,11 @@ export default function WhatsAppIntegrationsPanel() {
             isDisabled={!canUpdate}
           />
         </div>
+        <p className="text-xs text-default-500">
+          In Meta, set one callback URL for WhatsApp and Instagram:{' '}
+          <code>https://api.aetlier.com/api/meta/webhook</code>. Enter the Verify token above as Meta&apos;s verify
+          token, and save here first.
+        </p>
         <div className="flex flex-wrap gap-3">
           <Button
             type="submit"
