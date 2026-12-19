@@ -39,6 +39,8 @@ export default function InstagramIntegrationsPanel() {
   });
 
   const enabled = methods.watch('enabled');
+  // Publishing uses the saved settings, so it waits until they are saved.
+  const publishReady = Boolean(data?.enabled && data?.business_id && data?.has_access_token);
 
   const [file, setFile] = useState(null);
   const [caption, setCaption] = useState('');
@@ -180,7 +182,7 @@ export default function InstagramIntegrationsPanel() {
           <input
             type="file"
             accept="image/jpeg,image/png"
-            disabled={!canUpdate || !enabled}
+            disabled={!canUpdate || !publishReady}
             onChange={(e) => setFile(e.target.files?.[0] || null)}
           />
           <textarea
@@ -189,15 +191,20 @@ export default function InstagramIntegrationsPanel() {
             maxLength={2200}
             placeholder="Caption"
             value={caption}
-            disabled={!canUpdate || !enabled}
+            disabled={!canUpdate || !publishReady}
             onChange={(e) => setCaption(e.target.value)}
           />
+          {!publishReady && (
+            <p className="text-xs text-gray-500">
+              Save Instagram settings with the business account ID and access token before publishing.
+            </p>
+          )}
           <Button
             type="button"
             color="primary"
             onPress={handlePublish}
             isLoading={publishing}
-            isDisabled={!canUpdate || !enabled}
+            isDisabled={!canUpdate || !publishReady}
           >
             Publish to Instagram
           </Button>
