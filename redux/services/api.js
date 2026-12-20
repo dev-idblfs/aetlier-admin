@@ -153,6 +153,7 @@ export const api = createApi({
         doctor_id,
         service_id,
         consultation_mode,
+        source,
         sort,
       } = {}) => {
         const params = new URLSearchParams({
@@ -168,6 +169,7 @@ export const api = createApi({
         if (service_id) params.append("service_id", service_id);
         if (consultation_mode)
           params.append("consultation_mode", consultation_mode);
+        if (source) params.append("source", source);
         if (sort) params.append("sort", sort);
         return `/appointments?${params.toString()}`;
       },
