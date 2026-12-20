@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useMemo } from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
+import apiClient from '@/lib/apiClient';
 import {
     Download,
     Eye,
@@ -97,6 +98,7 @@ export default function AppointmentsPage() {
         doctor_id: '',
         service_id: '',
         consultation_mode: '',
+        source: '',
         date_from: '',
         date_to: '',
         sort: 'date_desc',
@@ -124,6 +126,7 @@ export default function AppointmentsPage() {
             doctor_id: filters.doctor_id || undefined,
             service_id: filters.service_id || undefined,
             consultation_mode: filters.consultation_mode || undefined,
+            source: filters.source || undefined,
             date_from: filters.date_from || undefined,
             date_to: filters.date_to || undefined,
             sort: filters.sort || 'date_desc',
@@ -488,6 +491,26 @@ export default function AppointmentsPage() {
         setPage(1);
     };
 
+    // Printable QR for /quick; `src` records where the code is placed (e.g. reception).
+    const handleDownloadQuickVisitQr = async () => {
+        const src = (window.prompt('Where will this QR be placed? (e.g. reception)', 'reception') || '').trim();
+        if (!src) return;
+        try {
+            const { data } = await apiClient.get('/admin/quick-visits/qr', {
+                params: { src },
+                responseType: 'blob',
+            });
+            const url = URL.createObjectURL(data);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `quick-visit-${src}.png`;
+            link.click();
+            URL.revokeObjectURL(url);
+        } catch {
+            toast.error('Could not generate the QR code');
+        }
+    };
+
     const clearFilters = () => {
         setFilters({
             q: '',
@@ -495,6 +518,7 @@ export default function AppointmentsPage() {
             doctor_id: '',
             service_id: '',
             consultation_mode: '',
+            source: '',
             date_from: '',
             date_to: '',
             sort: 'date_desc',
@@ -556,6 +580,16 @@ export default function AppointmentsPage() {
                         >
                             <span className="hidden sm:inline">Add Appointment</span>
                             <span className="sm:hidden">Add</span>
+                        </Button>
+                    )}
+                    {canViewAppointments && (
+                        <Button
+                            variant="flat"
+                            size="sm"
+                            startContent={<Download className="w-4 h-4" />}
+                            onPress={handleDownloadQuickVisitQr}
+                        >
+                            <span className="hidden sm:inline">Quick Visit QR</span>
                         </Button>
                     )}
                     <Button
@@ -693,6 +727,19 @@ export default function AppointmentsPage() {
                             {option.label}
                         </SelectItem>
                     ))}
+                </Select>
+                <Select
+                    label="Source"
+                    placeholder="All Sources"
+                    selectedKeys={[filters.source || 'all-sources']}
+                    onSelectionChange={(keys) => {
+                        const value = Array.from(keys)[0] || '';
+                        handleFilterChange('source', value === 'all-sources' ? '' : value);
+                    }}
+                    size="sm"
+                >
+                    <SelectItem key="all-sources" value="all-sources" textValue="All Sources">All Sources</SelectItem>
+                    <SelectItem key="qr_walkin" value="qr_walkin" textValue="QR walk-in">QR walk-in</SelectItem>
                 </Select>
                 <Select
                     label="Sort"
