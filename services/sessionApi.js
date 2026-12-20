@@ -54,7 +54,19 @@ export function canRefreshSession() {
   return Boolean(getRefreshToken());
 }
 
-export async function refreshAccessToken() {
+let inflightRefresh = null;
+
+/** Single-flight: concurrent callers (axios + RTK) share one refresh request. */
+export function refreshAccessToken() {
+  if (!inflightRefresh) {
+    inflightRefresh = doRefreshAccessToken().finally(() => {
+      inflightRefresh = null;
+    });
+  }
+  return inflightRefresh;
+}
+
+async function doRefreshAccessToken() {
   if (!canRefreshSession()) {
     throw new Error('No refresh token available');
   }
