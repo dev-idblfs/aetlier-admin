@@ -151,6 +151,7 @@ export const api = createApi({
         scope,
         q,
         doctor_id,
+        patient_id,
         service_id,
         consultation_mode,
         source,
@@ -160,6 +161,7 @@ export const api = createApi({
           page: page.toString(),
           size: String(size ?? page_size),
         });
+        if (patient_id) params.append("patient_id", patient_id);
         if (status) params.append("status", status);
         if (date_from) params.append("date_from", date_from);
         if (date_to) params.append("date_to", date_to);

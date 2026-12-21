@@ -32,6 +32,15 @@ export const AUDIT_ENTITY_ROUTES = {
   payment: { href: () => '/payments', perm: PERMISSIONS.PAYMENT_READ_ANY },
   payment_refund: { href: () => '/payments', perm: PERMISSIONS.PAYMENT_READ_ANY },
   dx_partner_offering: { href: () => '/lab-catalog', perm: PERMISSIONS.DX_CATALOG_READ_ANY },
+  // entity_id is the document / bank account / terms row id (not the partner), so link the list.
+  partner_document: { href: () => '/partners', perm: PERMISSIONS.PARTNER_READ_ANY },
+  partner_bank_account: { href: () => '/partners', perm: PERMISSIONS.PARTNER_READ_ANY },
+  partner_commercial_terms: { href: () => '/partners', perm: PERMISSIONS.PARTNER_READ_ANY },
+  // entity_id is the target user's id (referral.adjust_coins audit).
+  coin_wallet: { href: (id) => `/users/${id}`, perm: PERMISSIONS.USER_READ_ANY },
+  // entity_id is a derived uuid per flag key / a fixed settings id, so link the settings page.
+  feature_flag: { href: () => '/settings/features', perm: PERMISSIONS.SETTINGS_READ },
+  payment_provider_settings: { href: () => '/settings/payments', perm: PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY },
 };
 
 export const AUDIT_ENTITY_TYPES = [

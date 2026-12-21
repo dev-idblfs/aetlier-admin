@@ -98,6 +98,7 @@ export default function AppointmentsPage() {
         q: searchParams.get('q') || '',
         status: searchParams.get('status') || '',
         doctor_id: searchParams.get('doctor_id') || '',
+        patient_id: searchParams.get('patient_id') || '',
         service_id: searchParams.get('service_id') || '',
         consultation_mode: searchParams.get('consultation_mode') || '',
         source: searchParams.get('source') || '',
@@ -126,6 +127,7 @@ export default function AppointmentsPage() {
             q: debouncedQ || undefined,
             status: filters.status || undefined,
             doctor_id: filters.doctor_id || undefined,
+            patient_id: filters.patient_id || undefined,
             service_id: filters.service_id || undefined,
             consultation_mode: filters.consultation_mode || undefined,
             source: filters.source || undefined,
@@ -517,7 +519,7 @@ export default function AppointmentsPage() {
     };
 
     const hasActiveFilters = Boolean(
-        filters.q || filters.status || filters.doctor_id || filters.service_id ||
+        filters.q || filters.status || filters.doctor_id || filters.patient_id || filters.service_id ||
         filters.consultation_mode || filters.source || filters.date_from || filters.date_to,
     );
 
@@ -526,6 +528,7 @@ export default function AppointmentsPage() {
             q: '',
             status: '',
             doctor_id: '',
+            patient_id: '',
             service_id: '',
             consultation_mode: '',
             source: '',
@@ -563,6 +566,7 @@ export default function AppointmentsPage() {
             q: debouncedQ,
             status: filters.status,
             doctor_id: filters.doctor_id,
+            patient_id: filters.patient_id,
             service_id: filters.service_id,
             consultation_mode: onlineTodayOnly ? 'online' : filters.consultation_mode,
             date_from: onlineTodayOnly ? todayYmd : filters.date_from,
@@ -630,6 +634,23 @@ export default function AppointmentsPage() {
                 <span>
                     {totalCount} total appointment{totalCount !== 1 ? 's' : ''}
                 </span>
+                {filters.patient_id && (
+                    <Chip
+                        as="button"
+                        type="button"
+                        size="sm"
+                        variant="flat"
+                        color="primary"
+                        className="cursor-pointer min-h-8"
+                        onClick={() => {
+                            setFilters((prev) => ({ ...prev, patient_id: '' }));
+                            setPage(1);
+                        }}
+                        aria-label="Clear patient filter"
+                    >
+                        Patient filter ✕
+                    </Chip>
+                )}
                 {isDoctorUser && appointmentListScope === 'assigned' && (
                     <Chip
                         as="button"

@@ -139,14 +139,17 @@ export default function EditUserPage() {
                   },
               ]
             : []),
-        ...(canViewAppointments && (user.email || user.phone)
+        ...(canViewAppointments
             ? [
                   {
                       label: 'Appointments',
-                      href: `/appointments?q=${encodeURIComponent(user.email || user.phone)}`,
+                      href: `/appointments?patient_id=${userId}`,
                       meta: 'List',
                   },
               ]
+            : []),
+        ...(hasPermission(authUser, PERMISSIONS.INVOICE_CREATE)
+            ? [{ label: 'New invoice', href: `/invoices/new?customer_id=${userId}`, meta: 'Create' }]
             : []),
     ];
 

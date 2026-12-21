@@ -104,6 +104,7 @@ export default function CustomersPage() {
     const canDelete = hasPermission(authUser, PERMISSIONS.CUSTOMER_DELETE);
     const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
     const canViewInvoices = hasPermission(authUser, PERMISSIONS.INVOICE_VIEW_ANY);
+    const canCreateInvoice = hasPermission(authUser, PERMISSIONS.INVOICE_CREATE);
     const canViewUsers = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
     const canViewAppointments = canReadAppointments(authUser);
 
@@ -659,15 +660,18 @@ export default function CustomersPage() {
                         <DetailRow label="Billing Address" value={selectedCustomer.billing_address} />
                         <DetailRow label="Notes" value={selectedCustomer.notes} />
 
-                        {(canViewInvoices || canViewAppointments || (canViewUsers && selectedCustomer.user_id)) && (
+                        {(canViewInvoices || canCreateInvoice || canViewAppointments || (canViewUsers && selectedCustomer.user_id)) && (
                             <div className="rounded-lg bg-gray-50 p-3">
                                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Related</p>
                                 <div className="flex flex-col gap-1">
                                     {canViewInvoices && (
                                         <EntityLink href={`/invoices?customer_id=${selectedCustomer.id}`} className="text-sm">Invoices</EntityLink>
                                     )}
-                                    {canViewAppointments && (selectedCustomer.email || selectedCustomer.phone) && (
-                                        <EntityLink href={`/appointments?q=${encodeURIComponent(selectedCustomer.email || selectedCustomer.phone)}`} className="text-sm">Appointments</EntityLink>
+                                    {canCreateInvoice && (
+                                        <EntityLink href={`/invoices/new?customer_id=${selectedCustomer.id}`} className="text-sm">New invoice</EntityLink>
+                                    )}
+                                    {canViewAppointments && (selectedCustomer.user_id || selectedCustomer.email || selectedCustomer.phone) && (
+                                        <EntityLink href={selectedCustomer.user_id ? `/appointments?patient_id=${selectedCustomer.user_id}` : `/appointments?q=${encodeURIComponent(selectedCustomer.email || selectedCustomer.phone)}`} className="text-sm">Appointments</EntityLink>
                                     )}
                                     {canViewUsers && selectedCustomer.user_id && (
                                         <EntityLink href={`/users/${selectedCustomer.user_id}`} className="text-sm">User account</EntityLink>

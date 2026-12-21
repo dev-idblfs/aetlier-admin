@@ -9,7 +9,8 @@ import { cn } from '@/utils/cn';
 
 /**
  * Audit/entity type (backend `entity_type`) → detail route builder.
- * Types without a detail page (prescriptions, payments, ...) are omitted.
+ * Types without a detail page (prescriptions, payments, ...) are omitted;
+ * list-only audit targets live in components/audit/entityRoutes.js.
  */
 export const ENTITY_ROUTES = {
   appointments: (id) => `/appointments/${id}`,
@@ -31,6 +32,8 @@ export const ENTITY_ROUTES = {
   whatsapp_templates: (id) => `/whatsapp/templates/${id}`,
   whatsapp_campaigns: (id) => `/whatsapp/campaigns/${id}`,
   whatsapp_automations: (id) => `/whatsapp/automations/${id}`,
+  whatsapp_conversation: (id) => `/whatsapp/inbox?conversation=${id}`,
+  coin_wallet: (id) => `/users/${id}`, // audit entity_id is the user id
 };
 
 /** Detail href for an entity, or null when there is no detail page. */

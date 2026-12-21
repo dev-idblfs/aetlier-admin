@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { useParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { Spinner } from '@/lib/heroui';
-import { Alert, ListPageLayout, RelatedLinks } from '@/components/ui';
+import { Alert, EntityLink, ListPageLayout, RelatedLinks } from '@/components/ui';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { useGetDxCatalogItemQuery } from '@/redux/services/marketplaceApi';
 import CatalogItemEditor from '@/features/marketplace/catalog/CatalogItemEditor';
@@ -15,6 +15,7 @@ import { apiError, money } from '@/features/marketplace/format';
 export default function CatalogItemPage() {
     const { id } = useParams();
     const user = useSelector((state) => state.auth.user);
+    const canOpenPartner = hasPermission(user, PERMISSIONS.PARTNER_READ_ANY);
     const { data: item, isLoading, error } = useGetDxCatalogItemQuery(id, { skip: !hasPermission(user, PERMISSIONS.DX_CATALOG_READ_ANY) });
 
     return (
@@ -38,8 +39,8 @@ export default function CatalogItemPage() {
                             <p className="font-medium text-gray-900 mb-2">Listed by {item.offerings.length} lab{item.offerings.length === 1 ? '' : 's'}</p>
                             <ul className="space-y-1">
                                 {item.offerings.map((o) => (
-                                    <li key={o.partner_slug} className="flex justify-between gap-3">
-                                        <span>{o.partner_name}{o.accreditations?.length ? ` · ${o.accreditations.join(', ')}` : ''}</span>
+                                    <li key={o.partner_id || o.partner_slug} className="flex justify-between gap-3">
+                                        <span>{canOpenPartner && o.partner_id ? <EntityLink href={`/partners/${o.partner_id}`}>{o.partner_name}</EntityLink> : o.partner_name}{o.accreditations?.length ? ` · ${o.accreditations.join(', ')}` : ''}</span>
                                         <span>{money(o.selling_price)} · {o.report_tat_hours} h</span>
                                     </li>
                                 ))}

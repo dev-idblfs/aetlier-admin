@@ -12,7 +12,7 @@ import { useParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
 import { Button, Input, Spinner, Textarea, useDisclosure } from '@/lib/heroui';
-import { Alert, FormModal, ListPageLayout, RelatedLinks, SectionCard, StatusBadge } from '@/components/ui';
+import { Alert, EntityLink, FormModal, ListPageLayout, RelatedLinks, SectionCard, StatusBadge } from '@/components/ui';
 import { auditHistoryHref } from '@/components/audit/entityRoutes';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import {
@@ -97,7 +97,7 @@ export default function LabOrderDetailPage() {
                             <KeyValueGrid
                                 columns={3}
                                 items={[
-                                    { label: 'Customer', value: order.billing_name },
+                                    { label: 'Customer', value: order.user_id && can(PERMISSIONS.USER_READ_ANY) ? <EntityLink href={`/users/${order.user_id}`}>{order.billing_name}</EntityLink> : order.billing_name },
                                     { label: 'Phone', value: order.billing_phone },
                                     { label: 'Email', value: order.billing_email },
                                     { label: 'Pay by', value: order.payment_preference === 'online' ? 'Online (prepaid)' : 'At collection' },
@@ -113,6 +113,8 @@ export default function LabOrderDetailPage() {
                             items={[
                                 ...(order.invoice_id && can(PERMISSIONS.INVOICE_READ_ANY)
                                     ? [{ label: 'Invoice', href: `/invoices/${order.invoice_id}` }] : []),
+                                ...(order.user_id && can(PERMISSIONS.USER_READ_ANY)
+                                    ? [{ label: order.billing_name || 'Customer', meta: 'Customer', href: `/users/${order.user_id}` }] : []),
                                 ...(can(PERMISSIONS.PARTNER_READ_ANY)
                                     ? Array.from(new Map((order.bookings || []).map((b) => [b.partner_id, b.partner_name])))
                                         .map(([pid, name]) => ({ label: name, meta: 'Lab', href: `/partners/${pid}` })) : []),

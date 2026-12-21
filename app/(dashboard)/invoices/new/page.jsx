@@ -21,11 +21,13 @@ import {
     useGetInvoiceSettingsQuery,
     useCreateInvoiceFromAppointmentMutation,
     useGetUserWalletQuery,
+    useGetCustomerQuery,
 } from '@/redux/services/api';
 import {
     useInvoiceCustomerSearch,
     formatCustomerAddressForForm,
     parseCustomerAddressForPayload,
+    mapCustomerSearchRow,
 } from '@/hooks/useInvoiceCustomerSearch';
 import {
     InvoiceLayout,
@@ -49,6 +51,8 @@ export default function NewInvoicePage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const appointmentId = searchParams.get('appointment_id');
+    const prefillCustomerId = searchParams.get('customer_id');
+    const prefillAppliedRef = useRef(false);
     const appointmentCreateStartedRef = useRef(false);
 
     // API Hooks
@@ -170,6 +174,10 @@ export default function NewInvoicePage() {
     }, [appointmentId, createFromAppointment, router]);
 
 
+    const { data: prefillCustomer } = useGetCustomerQuery(prefillCustomerId, {
+        skip: !prefillCustomerId || Boolean(appointmentId),
+    });
+
     const onCustomerSelect = (customer) => {
         setSelectedCustomer(customer);
         // Coins were redeemed against the previous customer's wallet.
@@ -199,6 +207,16 @@ export default function NewInvoicePage() {
             setValue('customer_city', '');
         }
     };
+
+    // Prefill the customer from ?customer_id= (once)
+    useEffect(() => {
+        if (!prefillCustomer || prefillAppliedRef.current) return;
+        const mapped = mapCustomerSearchRow({ ...prefillCustomer, id: prefillCustomer.id ?? prefillCustomerId });
+        if (!mapped) return;
+        prefillAppliedRef.current = true;
+        onCustomerSelect(mapped);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [prefillCustomer]);
 
     const onSubmit = async (data) => {
         try {

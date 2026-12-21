@@ -47,6 +47,7 @@ export default function LabOrdersPage() {
     const [status, setStatus] = useState('');
     const [paymentState, setPaymentState] = useState('');
     const [bookingStatus, setBookingStatus] = useState('');
+    const [userId, setUserId] = useState(searchParams.get('user_id') || '');
     const [partnerId, setPartnerId] = useState(searchParams.get('partner_id') || '');
     const [sort, setSort] = useState('created_desc');
     const [page, setPage] = useState(1);
@@ -54,7 +55,7 @@ export default function LabOrdersPage() {
     const debouncedSearch = useDebounce(search, 300);
 
     const filters = {
-        queue, q: debouncedSearch, status, payment_state: paymentState, booking_status: bookingStatus, partner_id: partnerId,
+        queue, q: debouncedSearch, status, payment_state: paymentState, booking_status: bookingStatus, partner_id: partnerId, user_id: userId || undefined,
     };
     const { data, isLoading, isFetching, error } = useGetLabOrdersQuery({
         ...filters, sort, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE,
@@ -78,11 +79,10 @@ export default function LabOrdersPage() {
         entityLabel: 'order',
     });
 
-    const partnerIdByName = Object.fromEntries((partners?.items || []).map((p) => [p.display_name, p.id]));
     const clearAll = () => {
-        setSearch(''); setStatus(''); setPaymentState(''); setBookingStatus(''); setPartnerId(''); setQueue(''); setPage(1);
+        setSearch(''); setStatus(''); setPaymentState(''); setBookingStatus(''); setPartnerId(''); setUserId(''); setQueue(''); setPage(1);
     };
-    const activeFilters = [status, paymentState, bookingStatus, partnerId].filter(Boolean).length;
+    const activeFilters = [status, paymentState, bookingStatus, partnerId, userId].filter(Boolean).length;
 
     const columns = [
         {
@@ -113,8 +113,8 @@ export default function LabOrdersPage() {
             render: (r) => (
                 <div className="max-w-[16rem]">
                     <p className="text-sm text-gray-900 truncate">{r.title}</p>
-                    {canOpenPartner && partnerIdByName[r.partner_name]
-                        ? <RowLink href={`/partners/${partnerIdByName[r.partner_name]}`} className="text-xs">{r.partner_name}</RowLink>
+                    {canOpenPartner && r.partner_id
+                        ? <RowLink href={`/partners/${r.partner_id}`} className="text-xs">{r.partner_name}</RowLink>
                         : <p className="text-xs text-gray-500">{r.partner_name || '—'}</p>}
                 </div>
             ),
@@ -179,6 +179,13 @@ export default function LabOrdersPage() {
                 </FilterBar>
             )}
         >
+            {userId && (
+                <div>
+                    <Chip className="cursor-pointer min-h-8" variant="flat" color="primary" onClick={() => reset(setUserId)('')}>
+                        Customer filter ✕
+                    </Chip>
+                </div>
+            )}
             <div className="flex flex-wrap gap-2">
                 {ORDER_QUEUES.map((q) => (
                     <Chip

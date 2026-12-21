@@ -207,10 +207,16 @@ export default function EditCustomerPage() {
             ? [{ label: 'Invoices', href: `/invoices?customer_id=${customerId}`, meta: 'List' }]
             : []),
         ...(canCreateInvoice
-            ? [{ label: 'New invoice', href: '/invoices/new', meta: 'Create' }]
+            ? [{ label: 'New invoice', href: `/invoices/new?customer_id=${customerId}`, meta: 'Create' }]
             : []),
-        ...(canViewAppointments && contact
-            ? [{ label: 'Appointments', href: `/appointments?q=${encodeURIComponent(contact)}`, meta: 'List' }]
+        ...(canViewAppointments && (customer.user_id || contact)
+            ? [{
+                label: 'Appointments',
+                href: customer.user_id
+                    ? `/appointments?patient_id=${customer.user_id}`
+                    : `/appointments?q=${encodeURIComponent(contact)}`,
+                meta: 'List',
+            }]
             : []),
         ...(canViewUsers && customer.user_id
             ? [{ label: 'User account', href: `/users/${customer.user_id}`, meta: 'User' }]

@@ -77,14 +77,6 @@ const APPOINTMENT_STATUS_TONE = {
     pending: 'text-warning-600',
 };
 
-function StatLink({ href, children }) {
-    return (
-        <Link href={href} className="block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500">
-            {children}
-        </Link>
-    );
-}
-
 function QuickLink({ href, icon: Icon, label, count, accent = false }) {
     return (
         <Link
@@ -152,23 +144,15 @@ export default function DashboardPage() {
                     <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
                         {canViewAppointments ? (
                             <>
-                                <StatLink href="/appointments">
-                                    <StatsCard title="Appointments" value={appointments.data?.total || 0} icon={Calendar} iconBg="bg-blue-100" iconColor="text-blue-600" />
-                                </StatLink>
-                                <StatLink href="/appointments?status=pending">
-                                    <StatsCard title="Pending" value={pendingCount} icon={Clock} iconBg="bg-amber-100" iconColor="text-amber-600" />
-                                </StatLink>
+                                <StatsCard href="/appointments" title="Appointments" value={appointments.data?.total || 0} icon={Calendar} iconBg="bg-blue-100" iconColor="text-blue-600" />
+                                <StatsCard href="/appointments?status=pending" title="Pending" value={pendingCount} icon={Clock} iconBg="bg-amber-100" iconColor="text-amber-600" />
                             </>
                         ) : null}
                         {canViewUsers ? (
-                            <StatLink href="/users">
-                                <StatsCard title="Users" value={users.data?.total || 0} icon={Users} iconBg="bg-green-100" iconColor="text-green-600" />
-                            </StatLink>
+                            <StatsCard href="/users" title="Users" value={users.data?.total || 0} icon={Users} iconBg="bg-green-100" iconColor="text-green-600" />
                         ) : null}
                         {canViewDoctors ? (
-                            <StatLink href="/doctors">
-                                <StatsCard title="Doctors" value={doctorCount} icon={UserCog} iconBg="bg-purple-100" iconColor="text-purple-600" />
-                            </StatLink>
+                            <StatsCard href="/doctors" title="Doctors" value={doctorCount} icon={UserCog} iconBg="bg-purple-100" iconColor="text-purple-600" />
                         ) : null}
                     </div>
                 ) : null}

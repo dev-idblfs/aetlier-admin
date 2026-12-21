@@ -23,8 +23,8 @@ import { useGetUserQuery } from '@/redux/services/api';
 import { formatDate } from '@/utils/dateFormatters';
 import { canReadAppointments, hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
 
-function ProfileTab({ user, canViewAppointments, canViewInvoices, canCreateAppointment }) {
-    const showRelated = canViewAppointments || canViewInvoices || canCreateAppointment;
+function ProfileTab({ user, canViewAppointments, canViewInvoices, canCreateAppointment, canCreateInvoice, canViewOrders }) {
+    const showRelated = canViewAppointments || canViewInvoices || canCreateAppointment || canCreateInvoice || canViewOrders;
     return (
         <div className="space-y-4">
             <SectionCard title="Profile">
@@ -48,7 +48,7 @@ function ProfileTab({ user, canViewAppointments, canViewInvoices, canCreateAppoi
                         {canViewAppointments ? (
                             <div className="rounded-lg bg-gray-50 p-3">
                                 <p className="mb-1 text-xs text-gray-500">Appointments</p>
-                                <EntityLink href={user.email ? `/appointments?q=${encodeURIComponent(user.email)}` : '/appointments'} className="text-sm">
+                                <EntityLink href={`/appointments?patient_id=${user.id}`} className="text-sm">
                                     View appointments
                                 </EntityLink>
                             </div>
@@ -59,6 +59,18 @@ function ProfileTab({ user, canViewAppointments, canViewInvoices, canCreateAppoi
                                 <EntityLink href={user.email ? `/invoices?search=${encodeURIComponent(user.email)}` : '/invoices'} className="text-sm">
                                     View invoices
                                 </EntityLink>
+                            </div>
+                        ) : null}
+                        {canViewOrders ? (
+                            <div className="rounded-lg bg-gray-50 p-3">
+                                <p className="mb-1 text-xs text-gray-500">Lab orders</p>
+                                <EntityLink href={`/lab-orders?user_id=${user.id}`} className="text-sm">View lab orders</EntityLink>
+                            </div>
+                        ) : null}
+                        {canCreateInvoice ? (
+                            <div className="rounded-lg bg-gray-50 p-3">
+                                <p className="mb-1 text-xs text-gray-500">Billing</p>
+                                <EntityLink href={`/invoices/new?customer_id=${user.id}`} className="text-sm">New invoice</EntityLink>
                             </div>
                         ) : null}
                         {canCreateAppointment ? (
@@ -83,6 +95,8 @@ function UserDetail() {
     const canEdit = hasPermission(authUser, PERMISSIONS.USER_UPDATE_ANY);
     const canViewAppointments = canReadAppointments(authUser);
     const canViewInvoices = hasPermission(authUser, PERMISSIONS.INVOICE_VIEW_ANY);
+    const canCreateInvoice = hasPermission(authUser, PERMISSIONS.INVOICE_CREATE);
+    const canViewOrders = hasPermission(authUser, PERMISSIONS.ORDER_READ_ANY);
     const canCreateAppointment = hasPermission(authUser, PERMISSIONS.APPOINTMENT_CREATE);
     const canSeeAccess = hasAnyPermission(authUser, [
         PERMISSIONS.USER_MANAGE_ROLES,
@@ -138,7 +152,7 @@ function UserDetail() {
                 classNames={{ tabList: 'w-full overflow-x-auto', tab: 'min-h-11', panel: 'pt-4' }}
             >
                 <Tab key="profile" title={<span className="flex items-center gap-2"><UserIcon className="h-4 w-4" />Profile</span>}>
-                    <ProfileTab user={user} canViewAppointments={canViewAppointments} canViewInvoices={canViewInvoices} canCreateAppointment={canCreateAppointment} />
+                    <ProfileTab user={user} canViewAppointments={canViewAppointments} canViewInvoices={canViewInvoices} canCreateAppointment={canCreateAppointment} canCreateInvoice={canCreateInvoice} canViewOrders={canViewOrders} />
                 </Tab>
                 {canSeeAccess ? (
                     <Tab key="access" title={<span className="flex items-center gap-2"><Shield className="h-4 w-4" />Access</span>}>

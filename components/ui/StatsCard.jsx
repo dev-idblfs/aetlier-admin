@@ -4,6 +4,7 @@
 
 'use client';
 
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 
 /**
@@ -17,6 +18,7 @@ import { motion } from 'framer-motion';
  * @param {string} props.trendDirection - up, down, or neutral
  * @param {string} props.iconBg - Icon background color class
  * @param {string} props.iconColor - Icon color class
+ * @param {string} [props.href] - When set, the whole card is a keyboard-accessible link
  */
 export default function StatsCard({
     title,
@@ -27,6 +29,7 @@ export default function StatsCard({
     iconBg = 'bg-primary-100',
     iconColor = 'text-primary-600',
     className = '',
+    href,
 }) {
     const trendColors = {
         up: 'text-green-600 bg-green-50',
@@ -34,13 +37,14 @@ export default function StatsCard({
         neutral: 'text-gray-600 bg-gray-50',
     };
 
-    return (
+    const card = (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className={`
         bg-white rounded-2xl p-6 border border-gray-100 shadow-sm
         hover:shadow-md transition-shadow
+        ${href ? 'hover:border-primary-200' : ''}
         ${className}
       `}
         >
@@ -64,5 +68,15 @@ export default function StatsCard({
                 )}
             </div>
         </motion.div>
+    );
+
+    if (!href) return card;
+    return (
+        <Link
+            href={href}
+            className="block min-h-11 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500"
+        >
+            {card}
+        </Link>
     );
 }

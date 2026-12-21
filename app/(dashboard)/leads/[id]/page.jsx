@@ -131,8 +131,14 @@ export default function LeadDetailPage() {
                     ...(userHref
                         ? [{ label: fullName, href: userHref, meta: 'User' }]
                         : []),
-                    ...(canViewAppointments && contact
-                        ? [{ label: 'Appointments', href: `/appointments?q=${encodeURIComponent(contact)}`, meta: 'List' }]
+                    ...(canViewAppointments && (userId || contact)
+                        ? [{
+                            label: 'Appointments',
+                            href: userId
+                                ? `/appointments?patient_id=${userId}`
+                                : `/appointments?q=${encodeURIComponent(contact)}`,
+                            meta: 'List',
+                        }]
                         : []),
                     ...(canCreateAppointment
                         ? [{ label: 'New appointment', href: '/appointments/new', meta: 'Create' }]
