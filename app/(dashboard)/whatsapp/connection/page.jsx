@@ -33,7 +33,7 @@ function Health({ access }) {
 
   return (
     <section className="grid gap-4 lg:grid-cols-2">
-      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold text-gray-900">Your number</h2>
           <Button size="sm" variant="light" onPress={connection.refetch} isLoading={connection.isFetching}>Check again</Button>
@@ -58,7 +58,7 @@ function Health({ access }) {
           </div>
         )}
       </div>
-      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
         <h2 className="font-semibold text-gray-900">Webhooks from Meta</h2>
         <p className="text-sm text-gray-500">Meta only sends updates for a WhatsApp account this app is subscribed to, to the address below. Each row shows when the last update of that kind arrived; problems appear in the warnings beside it.</p>
         <div className="divide-y divide-gray-100">
@@ -108,7 +108,7 @@ function SettingsForm({ canEdit }) {
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
+    <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
       <div>
         <h2 className="font-semibold text-gray-900">Sending rules</h2>
         <p className="text-sm text-gray-500">Apply to every campaign and automation from this number.</p>

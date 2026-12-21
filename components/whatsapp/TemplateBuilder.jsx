@@ -91,7 +91,7 @@ export default function TemplateBuilder({ initial, existing, linkBase, onSubmit,
     <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-5">
         {error && <p role="alert" className="rounded-xl border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">{error}</p>}
-        <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
+        <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
           <h2 className="font-semibold text-gray-900">Basics</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <Input label="Name" value={form.name} onValueChange={(v) => set({ name: v.toLowerCase().replace(/[^a-z0-9_]/g, '_') })}
@@ -106,7 +106,7 @@ export default function TemplateBuilder({ initial, existing, linkBase, onSubmit,
           <p className="text-xs text-gray-500">Marketing: offers, follow-ups and campaigns. Utility: updates about something the customer started, such as a booking. Meta decides the final category.</p>
         </section>
 
-        <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
+        <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
           <h2 className="font-semibold text-gray-900">Header <span className="font-normal text-gray-500">(optional)</span></h2>
           <Select label="Header type" value={form.header.format} onChange={(v) => setHeader({ format: v, media_handle: '' })}>
             {[['NONE', 'None'], ['TEXT', 'Text'], ['IMAGE', 'Image'], ['VIDEO', 'Video'], ['DOCUMENT', 'Document (PDF)']].map(([k, v]) => <SelectItem key={k}>{v}</SelectItem>)}
@@ -122,7 +122,7 @@ export default function TemplateBuilder({ initial, existing, linkBase, onSubmit,
               <input ref={fileRef} type="file" className="hidden" aria-label="Upload a sample file"
                 accept={{ IMAGE: 'image/jpeg,image/png', VIDEO: 'video/mp4', DOCUMENT: 'application/pdf' }[form.header.format]}
                 onChange={(e) => uploadSample(e.target.files?.[0])} />
-              <Button variant="flat" startContent={<Upload className="h-4 w-4" />} isLoading={uploading} onPress={() => fileRef.current?.click()}>
+              <Button variant="flat" className="min-h-11" startContent={<Upload className="h-4 w-4" />} isLoading={uploading} onPress={() => fileRef.current?.click()}>
                 Upload sample for review
               </Button>
               <span className="text-sm text-gray-600">{form.header.media_handle ? `Uploaded${form.header.sample_name ? `: ${form.header.sample_name}` : ''}` : 'Meta reviews this sample; each send can use a different file.'}</span>
@@ -130,10 +130,10 @@ export default function TemplateBuilder({ initial, existing, linkBase, onSubmit,
           )}
         </section>
 
-        <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
-          <div className="flex items-center justify-between gap-2">
+        <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold text-gray-900">Message</h2>
-            <Button size="sm" variant="flat" startContent={<Plus className="h-4 w-4" />} onPress={addVariable}>Add variable</Button>
+            <Button size="sm" variant="flat" className="min-h-11 sm:min-h-8" startContent={<Plus className="h-4 w-4" />} onPress={addVariable}>Add variable</Button>
           </div>
           <Textarea label="Body" minRows={5} value={form.body} onValueChange={setBody}
             description="Use {{1}}, {{2}}… for values filled in per contact (name, link, date). Up to 1024 characters." />
@@ -148,10 +148,10 @@ export default function TemplateBuilder({ initial, existing, linkBase, onSubmit,
           <Input label="Footer (optional)" value={form.footer} onValueChange={(v) => set({ footer: v })} description="Up to 60 characters, e.g. Reply STOP to opt out" />
         </section>
 
-        <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
-          <div className="flex items-center justify-between gap-2">
+        <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold text-gray-900">Buttons <span className="font-normal text-gray-500">(up to 10)</span></h2>
-            <Button size="sm" variant="flat" startContent={<Plus className="h-4 w-4" />} isDisabled={form.buttons.length >= 10}
+            <Button size="sm" variant="flat" className="min-h-11 sm:min-h-8" startContent={<Plus className="h-4 w-4" />} isDisabled={form.buttons.length >= 10}
               onPress={() => set({ buttons: [...form.buttons, { type: 'QUICK_REPLY', text: '', url: '', url_example: '', track_clicks: false, phone_number: '', code_example: '' }] })}>
               Add button
             </Button>
@@ -164,7 +164,7 @@ export default function TemplateBuilder({ initial, existing, linkBase, onSubmit,
                   {BUTTON_TYPES.map(([k, v]) => <SelectItem key={k}>{v}</SelectItem>)}
                 </Select>
                 <Input label="Button text" value={button.text} onValueChange={(v) => setButton(index, { text: v })} />
-                <Button isIconOnly variant="light" color="danger" aria-label="Remove button"
+                <Button isIconOnly variant="light" color="danger" className="min-h-11 min-w-11 justify-self-end" aria-label="Remove button"
                   onPress={() => set({ buttons: form.buttons.filter((_, i) => i !== index) })}><Trash2 className="h-4 w-4" /></Button>
               </div>
               {button.type === 'URL' && (
@@ -187,7 +187,7 @@ export default function TemplateBuilder({ initial, existing, linkBase, onSubmit,
         </section>
 
         <div className="flex justify-end">
-          <Button color="primary" onPress={submit} isLoading={submitting}>{existing ? 'Resubmit to Meta' : 'Submit to Meta for review'}</Button>
+          <Button color="primary" className="min-h-11 w-full sm:w-auto" onPress={submit} isLoading={submitting}>{existing ? 'Resubmit to Meta' : 'Submit to Meta for review'}</Button>
         </div>
       </div>
       <div className="lg:sticky lg:top-20 lg:self-start">

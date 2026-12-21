@@ -134,14 +134,14 @@ export default function BookingPanel({ booking, order, canManageBookings, canUpl
                     {booking.reports?.length ? (
                         <ul className="divide-y divide-gray-100">
                             {booking.reports.map((r) => (
-                                <li key={r.id} className="py-2 flex items-center justify-between gap-3">
+                                <li key={r.id} className="py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                                     <div>
                                         <p className="text-sm text-gray-900">
                                             {r.title} <span className="text-xs text-gray-500">v{r.version}{r.is_partial ? ' · partial' : ''}</span>
                                         </p>
                                         <p className="text-xs text-gray-500">Released {formatInstant(r.released_at || r.created_at)}</p>
                                     </div>
-                                    <Button size="sm" variant="light" isIconOnly aria-label="View report" onPress={() => openReport(r.id)}>
+                                    <Button size="sm" variant="light" isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" aria-label="View report" onPress={() => openReport(r.id)}>
                                         <Download className="w-4 h-4" />
                                     </Button>
                                 </li>

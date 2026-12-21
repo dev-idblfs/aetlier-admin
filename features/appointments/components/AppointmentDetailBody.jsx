@@ -110,7 +110,7 @@ export default function AppointmentDetailBody({ appointment }) {
               <button
                 type="button"
                 onClick={handleCopyId}
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-gray-700 hover:text-primary-700"
+                className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-gray-700 hover:text-primary-700"
                 aria-label="Copy appointment ID"
               >
                 {shortAppointmentId(appointment.id)}
@@ -183,7 +183,7 @@ export default function AppointmentDetailBody({ appointment }) {
             <h4 className="mb-2 text-sm font-semibold uppercase tracking-wider text-gray-500">
               Notes
             </h4>
-            <p className="rounded-lg bg-gray-50 p-3 text-gray-700 whitespace-pre-wrap">
+            <p className="rounded-lg bg-gray-50 p-3 text-gray-700 whitespace-pre-wrap break-words">
               {appointment.special_notes}
             </p>
           </div>

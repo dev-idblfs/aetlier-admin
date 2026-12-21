@@ -86,7 +86,7 @@ export default function LabOrderDetailPage() {
                             title={order.title}
                             description={`Placed ${formatInstant(order.created_at)}`}
                             headerAction={(
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     <StatusBadge status={order.status} />
                                     <StatusBadge status={order.payment_state} />
                                 </div>
@@ -121,7 +121,7 @@ export default function LabOrderDetailPage() {
                         ))}
 
                         <SectionCard title="Tests">
-                            <table className="w-full text-sm">
+                            <div className="overflow-x-auto -mx-1 px-1"><table className="w-full text-sm min-w-[420px]">
                                 <thead className="text-left text-xs text-gray-500">
                                     <tr><th className="py-1">Test</th><th>Patient</th><th className="text-right">MRP</th><th className="text-right">Price</th></tr>
                                 </thead>
@@ -135,17 +135,17 @@ export default function LabOrderDetailPage() {
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </table></div>
                         </SectionCard>
                     </div>
 
                     <div className="space-y-6">
                         <SectionCard title="Amount">
                             <dl className="text-sm space-y-1">
-                                <div className="flex justify-between"><dt className="text-gray-500">MRP total</dt><dd>{money(order.mrp_total)}</dd></div>
-                                <div className="flex justify-between"><dt className="text-gray-500">Tests</dt><dd>{money(order.subtotal)}</dd></div>
+                                <div className="flex justify-between gap-3"><dt className="text-gray-500">MRP total</dt><dd>{money(order.mrp_total)}</dd></div>
+                                <div className="flex justify-between gap-3"><dt className="text-gray-500">Tests</dt><dd>{money(order.subtotal)}</dd></div>
                                 {order.adjustments.map((a) => (
-                                    <div key={`${a.adjustment_type}-${a.label}`} className="flex justify-between">
+                                    <div key={`${a.adjustment_type}-${a.label}`} className="flex justify-between gap-3">
                                         <dt className="text-gray-500">{a.label}</dt><dd>{money(a.amount)}</dd>
                                     </div>
                                 ))}
@@ -153,9 +153,9 @@ export default function LabOrderDetailPage() {
                                     <dt>Total</dt><dd>{money(order.grand_total)}</dd>
                                 </div>
                                 <div className="flex justify-between text-xs text-gray-500"><dt>Includes GST</dt><dd>{money(order.tax_total)}</dd></div>
-                                <div className="flex justify-between"><dt className="text-gray-500">Paid</dt><dd>{money(order.amount_paid)}</dd></div>
+                                <div className="flex justify-between gap-3"><dt className="text-gray-500">Paid</dt><dd>{money(order.amount_paid)}</dd></div>
                                 {Number(order.amount_refunded) > 0 && (
-                                    <div className="flex justify-between"><dt className="text-gray-500">Refunded</dt><dd>−{money(order.amount_refunded)}</dd></div>
+                                    <div className="flex justify-between gap-3"><dt className="text-gray-500">Refunded</dt><dd>−{money(order.amount_refunded)}</dd></div>
                                 )}
                                 {Number(order.amount_due) > 0 && (
                                     <div className="flex justify-between text-warning-700 font-medium"><dt>Due</dt><dd>{money(order.amount_due)}</dd></div>

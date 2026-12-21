@@ -63,7 +63,7 @@ function AutoReplyForm({ reply, onDone }) {
       <Textarea label="Reply" minRows={4} value={form.reply_text} onValueChange={(reply_text) => set({ reply_text })} description="Sent as a normal message; the customer just wrote to you, so the 24-hour window is open." />
       <Input type="number" min={1} max={1000} label="Priority" value={String(form.priority)} onValueChange={(priority) => set({ priority })} description="Lower numbers are checked first when several match." />
       <Switch isSelected={form.enabled} onValueChange={(enabled) => set({ enabled })}>On</Switch>
-      <div className="flex justify-end gap-2"><Button variant="light" onPress={onDone}>Cancel</Button><Button color="primary" onPress={save} isLoading={isLoading}>Save</Button></div>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end [&>button]:min-h-11 [&>button]:w-full sm:[&>button]:w-auto"><Button variant="light" onPress={onDone}>Cancel</Button><Button color="primary" onPress={save} isLoading={isLoading}>Save</Button></div>
     </div>
   );
 }

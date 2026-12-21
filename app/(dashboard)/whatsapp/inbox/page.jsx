@@ -114,7 +114,7 @@ function Bubble({ message, conversationId }) {
   const outbound = message.direction !== 'inbound';
   return (
     <li className={`flex ${outbound ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[80%] space-y-1 rounded-2xl px-3 py-2 text-sm shadow-sm ${outbound ? 'rounded-br-sm bg-emerald-100 text-gray-900' : 'rounded-bl-sm bg-white text-gray-900'}`}>
+      <div className={`max-w-[88%] space-y-1 sm:max-w-[80%] rounded-2xl px-3 py-2 text-sm shadow-sm ${outbound ? 'rounded-br-sm bg-emerald-100 text-gray-900' : 'rounded-bl-sm bg-white text-gray-900'}`}>
         {(message.source_label || message.from_phone_app || message.template_name) && (
           <p className="text-xs font-medium text-emerald-800">
             {[message.from_phone_app && 'Sent from phone', message.source_label, message.template_name && !message.source_label && `Template ${message.template_name}`].filter(Boolean).join(' · ')}
@@ -166,18 +166,18 @@ function Composer({ conversation, canReply }) {
   };
 
   return (
-    <div className="space-y-2 border-t border-gray-200 bg-white p-3">
+    <div className="max-h-[60%] shrink-0 space-y-2 overflow-y-auto overscroll-contain border-t border-gray-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {open
           ? <>
             <span className="text-emerald-700">{windowLeft(conversation.window_expires_at)}</span>
-            <Button size="sm" variant={mode === 'text' ? 'solid' : 'light'} onPress={() => setMode('text')}>Text</Button>
-            <Button size="sm" variant={mode === 'template' ? 'solid' : 'light'} onPress={() => setMode('template')}>Template</Button>
+            <Button size="sm" className="min-h-11 sm:min-h-8" variant={mode === 'text' ? 'solid' : 'light'} onPress={() => setMode('text')}>Text</Button>
+            <Button size="sm" className="min-h-11 sm:min-h-8" variant={mode === 'template' ? 'solid' : 'light'} onPress={() => setMode('template')}>Template</Button>
           </>
           : <span className="text-amber-700">No message from them in 24 hours: only an approved template can be sent.</span>}
         {!useTemplate && (quick.data?.items || []).length > 0 && (
-          <div className="ml-auto w-48"><Select aria-label="Insert a saved reply" placeholder="Saved replies" value="" onChange={(id) => {
+          <div className="w-full sm:ml-auto sm:w-48"><Select aria-label="Insert a saved reply" placeholder="Saved replies" value="" onChange={(id) => {
             const q = quick.data.items.find((x) => x.id === id);
             if (q) setText((t) => (t ? `${t}\n${q.text}` : q.text));
           }}>
@@ -189,9 +189,9 @@ function Composer({ conversation, canReply }) {
         ? <MessageComposer value={template} onChange={setTemplate} templates={templates.data?.items || []} />
         : <Textarea aria-label="Reply" minRows={2} value={text} onValueChange={setText} placeholder="Write a reply…"
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); }} />}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-gray-500">Replying pauses automations for this contact so they don&apos;t talk over you.</p>
-        <Button color="primary" startContent={<Send className="h-4 w-4" />} onPress={send} isLoading={isLoading}>Send</Button>
+        <Button color="primary" className="min-h-11 w-full sm:w-auto" startContent={<Send className="h-4 w-4" />} onPress={send} isLoading={isLoading}>Send</Button>
       </div>
     </div>
   );
@@ -255,7 +255,7 @@ function ContactPanel({ conversation, access }) {
   const edit = access.conversationReply;
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div>
         <p className="font-semibold text-gray-900">{conversation.display_name || conversation.phone}</p>
         <p className="text-sm text-gray-500">{conversation.phone}</p>
@@ -332,19 +332,19 @@ function Thread({ id, access, onBack }) {
 
   return (
     <div className="flex h-full min-h-0">
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-2 border-b border-gray-200 bg-white px-3 py-2">
-          <Button isIconOnly size="sm" variant="light" className="lg:hidden" aria-label="Back to chats" onPress={onBack}><ArrowLeft className="h-4 w-4" /></Button>
+          <Button isIconOnly size="sm" variant="light" className="min-h-11 min-w-11 lg:hidden" aria-label="Back to chats" onPress={onBack}><ArrowLeft className="h-4 w-4" /></Button>
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold text-gray-900">{conversation.display_name || conversation.phone}</p>
             <p className="flex flex-wrap items-center gap-2 text-xs text-gray-500"><StatusChip value={conversation.status} />{conversation.paused && <span className="text-amber-700">Automations paused</span>}</p>
           </div>
-          <Button size="sm" variant="flat" className="xl:hidden" onPress={() => setShowContact((v) => !v)}>{showContact ? 'Chat' : 'Contact'}</Button>
+          <Button size="sm" variant="flat" className="min-h-11 shrink-0 xl:hidden" onPress={() => setShowContact((v) => !v)}>{showContact ? 'Chat' : 'Contact'}</Button>
         </div>
         {showContact
-          ? <div className="flex-1 overflow-y-auto xl:hidden"><ContactPanel key={panelKey} conversation={conversation} access={access} /></div>
+          ? <div className="min-h-0 flex-1 overflow-y-auto xl:hidden"><ContactPanel key={panelKey} conversation={conversation} access={access} /></div>
           : <>
-            <div className="flex-1 overflow-y-auto bg-[#efeae2] p-3">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#efeae2] p-3">
               {messages.data?.has_more && <div className="mb-3 text-center"><Button size="sm" variant="flat" onPress={() => setLimit((l) => Math.min(200, l + 50))} isDisabled={limit >= 200}>Load earlier messages</Button></div>}
               <ol className="space-y-2" aria-live="polite">
                 {(messages.data?.items || []).map((m) => <Bubble key={m.id} message={m} conversationId={id} />)}
@@ -376,7 +376,7 @@ export default function WhatsAppInboxPage() {
   const total = list.data?.total || 0;
 
   return (
-    <div className="flex h-[calc(100vh-12rem)] min-h-[32rem] overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <div className="flex h-[calc(var(--vvh,100dvh)-9.5rem)] min-h-[20rem] sm:h-[calc(var(--vvh,100dvh)-12rem)] lg:min-h-[32rem] overflow-hidden rounded-2xl border border-gray-200 bg-white">
       <div className={`w-full shrink-0 flex-col border-r border-gray-200 lg:flex lg:w-80 ${selected ? 'hidden' : 'flex'}`}>
         <div className="space-y-2 border-b border-gray-200 p-3">
           <Input aria-label="Search chats" placeholder="Search name or number" value={search} onValueChange={(v) => { setSearch(v); setPage(1); }} />
@@ -398,7 +398,7 @@ export default function WhatsAppInboxPage() {
           {page > 1 && <div className="p-3 text-center"><Button size="sm" variant="light" onPress={() => setPage((p) => p - 1)}>Previous page</Button></div>}
         </div>
       </div>
-      <div className={`min-w-0 flex-1 ${selected ? 'block' : 'hidden lg:block'}`}>
+      <div className={`min-h-0 min-w-0 flex-1 ${selected ? 'block' : 'hidden lg:block'}`}>
         {selected ? <Thread key={selected} id={selected} access={access} onBack={() => select(null)} />
           : <div className="flex h-full items-center justify-center p-6 text-center text-sm text-gray-500">Choose a chat to read and reply.</div>}
       </div>

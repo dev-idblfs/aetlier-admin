@@ -87,7 +87,7 @@ export default function RoleMembers({ role }) {
                 <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
                     {members.map((member) => (
                         <li key={member.id} className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2">
-                            <OptionImage src={member.picture} name={member.name || member.email} className="size-9" />
+                            <OptionImage src={member.picture} name={member.name || member.email} className="size-9 shrink-0" />
                             <Link href={`/users/${member.id}`} className="min-w-0 flex-1 hover:underline">
                                 <p className="truncate text-sm font-medium text-gray-900">{member.name || member.email}</p>
                                 <p className="truncate text-xs text-gray-500">{member.email}</p>
@@ -97,6 +97,7 @@ export default function RoleMembers({ role }) {
                                     isIconOnly
                                     size="sm"
                                     variant="light"
+                                    className="min-h-11 min-w-11 shrink-0 sm:min-h-8 sm:min-w-8"
                                     aria-label={`Remove ${member.name || member.email}`}
                                     isDisabled={saving}
                                     onPress={() => change(member.id, false)}

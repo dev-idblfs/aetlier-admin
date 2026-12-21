@@ -279,7 +279,7 @@ export default function EditInvoicePage({ params }) {
                 icon={<Spinner size="lg" />}
                 title="Loading Invoice"
                 message="Please wait while we fetch the invoice details..."
-                minHeight="min-h-[60vh]"
+                minHeight="min-h-[60dvh]"
             />
         );
     }

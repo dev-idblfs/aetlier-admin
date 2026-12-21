@@ -143,7 +143,7 @@ export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose
         hint="Choose an audience above to see exactly who will receive this campaign." />
       {testNote && <p role="status" className="text-sm text-emerald-700">{testNote}</p>}
 
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end [&>button]:min-h-11 [&>button]:w-full sm:[&>button]:w-auto">
         <Button variant="light" onPress={onClose}>Cancel</Button>
         <Button variant="flat" onPress={testSend} isLoading={isLoading}>Send test to my phone</Button>
         <Button variant={access.campaignSend ? 'flat' : 'solid'} color={access.campaignSend ? 'default' : 'primary'} onPress={save} isLoading={isLoading}>Save draft</Button>

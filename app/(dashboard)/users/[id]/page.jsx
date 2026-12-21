@@ -95,13 +95,13 @@ function UserDetail() {
             breadcrumbs={[{ label: 'Users', href: '/users' }, { label: user.name || user.email }]}
             cancelHref="/users"
             actions={canEdit ? (
-                <Button size="sm" variant="flat" startContent={<Edit className="h-4 w-4" />} onPress={() => router.push(`/users/${id}/edit`)}>
+                <Button size="sm" variant="flat" className="min-h-11" startContent={<Edit className="h-4 w-4" />} onPress={() => router.push(`/users/${id}/edit`)}>
                     Edit profile
                 </Button>
             ) : null}
         >
-            <div className="mb-4 flex items-center gap-4">
-                <Avatar src={user.picture || undefined} name={user.name || user.email} className="h-14 w-14" />
+            <div className="mb-4 flex items-center gap-3 sm:gap-4">
+                <Avatar src={user.picture || undefined} name={user.name || user.email} className="h-14 w-14 shrink-0" />
                 <div className="min-w-0">
                     <p className="truncate text-lg font-semibold text-gray-900">{user.name || 'Unnamed user'}</p>
                     <p className="truncate text-sm text-gray-500">{user.email}</p>
@@ -113,7 +113,7 @@ function UserDetail() {
                 selectedKey={tab}
                 onSelectionChange={changeTab}
                 variant="underlined"
-                classNames={{ tabList: 'w-full overflow-x-auto', panel: 'pt-4' }}
+                classNames={{ tabList: 'w-full overflow-x-auto', tab: 'min-h-11', panel: 'pt-4' }}
             >
                 <Tab key="profile" title={<span className="flex items-center gap-2"><UserIcon className="h-4 w-4" />Profile</span>}>
                     <ProfileTab user={user} />

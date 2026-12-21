@@ -35,7 +35,7 @@ export default function CalculationSummary({
     ];
 
     const bodyGap = compact ? 'gap-2' : 'gap-4';
-    const rowText = compact ? 'text-sm' : 'text-lg';
+    const rowText = compact ? 'text-sm' : 'text-base sm:text-lg';
 
     return (
         <Card className={`shadow-md ${className}`}>
@@ -52,12 +52,12 @@ export default function CalculationSummary({
                 <Divider />
 
                 {/* Subtotal */}
-                <div className="flex justify-between items-center">
+                <div className="flex items-center justify-between gap-3">
                     <span className="text-gray-600 text-sm">Subtotal</span>
                     <span className={`${rowText} font-semibold`}>{formatCurrency(calculations.subtotal)}</span>
                 </div>
 
-                <div className="flex justify-between items-center">
+                <div className="flex items-center justify-between gap-3">
                     <span className="text-gray-600 text-sm">Tax</span>
                     <span className={`${rowText} font-semibold text-blue-600`}>
                         +{formatCurrency(calculations.totalTax)}
@@ -140,7 +140,7 @@ export default function CalculationSummary({
 
                 {/* Round off to nearest rupee */}
                 {calculations.roundOff !== 0 && (
-                    <div className="flex justify-between items-center">
+                    <div className="flex items-center justify-between gap-3">
                         <span className="text-gray-600">Round Off</span>
                         <span
                             className={`text-lg font-semibold ${calculations.roundOff > 0 ? 'text-blue-600' : 'text-orange-600'
@@ -166,7 +166,7 @@ export default function CalculationSummary({
                     <span className={compact ? 'text-base font-bold text-gray-900' : 'text-lg font-bold text-gray-900'}>
                         Total Amount
                     </span>
-                    <span className={compact ? 'text-xl font-bold text-primary-600' : 'text-2xl font-bold text-primary-600'}>
+                    <span className={compact ? 'text-xl font-bold text-primary-600 tabular-nums' : 'text-xl sm:text-2xl font-bold text-primary-600 tabular-nums'}>
                         {formatCurrency(calculations.total || 0)}
                     </span>
                 </div>

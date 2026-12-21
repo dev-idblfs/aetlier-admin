@@ -48,20 +48,20 @@ function Summary({ result }) {
                     {result.header_errors.map((e) => <li key={e}>{e}</li>)}
                 </ul>
             )}
-            <div className="max-h-72 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100">
+            <div className="max-h-[50dvh] sm:max-h-72 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100">
                 {result.rows.slice(0, MAX_ROWS_SHOWN).map((row) => (
-                    <div key={row.line} className="flex items-start gap-3 px-3 py-2 text-sm">
-                        <span className="w-12 shrink-0 text-xs text-gray-400">Row {row.line}</span>
+                    <div key={row.line} className="flex flex-wrap items-start gap-x-3 gap-y-1 px-3 py-2 text-sm sm:flex-nowrap">
+                        <span className="w-auto sm:w-12 shrink-0 text-xs text-gray-400">Row {row.line}</span>
                         <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-xs font-medium', ACTION_STYLE[row.action])}>
                             {ACTION_LABEL[row.action] || row.action}
                         </span>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 basis-full flex-1 sm:basis-0">
                             <p className="truncate font-medium text-gray-900">{row.key || '(no name)'}</p>
                             {row.changes?.length > 0 && row.action !== 'create' && (
-                                <p className="text-xs text-gray-500">Changes: {row.changes.join(', ')}</p>
+                                <p className="text-xs text-gray-500 break-words">Changes: {row.changes.join(', ')}</p>
                             )}
                             {row.errors?.map((e) => (
-                                <p key={e} className="text-xs text-danger-700">{e}</p>
+                                <p key={e} className="text-xs text-danger-700 break-words">{e}</p>
                             ))}
                         </div>
                     </div>
@@ -121,14 +121,15 @@ export default function CatalogCsvImportModal({
                     <span className="text-base font-semibold">Import {entityLabel} from CSV</span>
                     <span className="text-xs font-normal text-gray-500">{help}</span>
                 </ModalHeader>
-                <ModalBody className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gray-50 p-3">
+                <ModalBody className="space-y-4 min-w-0">
+                    <div className="flex flex-col gap-3 rounded-lg bg-gray-50 p-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="text-xs text-gray-600">
                             Start from the template so the column names match. One example row is included.
                         </div>
                         <Button
                             size="sm"
                             variant="flat"
+                            className="min-h-11 w-full sm:min-h-9 sm:w-auto"
                             startContent={<Download className="w-4 h-4" />}
                             isLoading={isDownloading}
                             onPress={downloadTemplate}
@@ -136,7 +137,7 @@ export default function CatalogCsvImportModal({
                             Download template
                         </Button>
                     </div>
-                    <Checkbox isSelected={autofill} onValueChange={setAutofill} size="sm">
+                    <Checkbox isSelected={autofill} onValueChange={setAutofill} size="sm" className="min-h-11 sm:min-h-0">
                         <span className="text-sm">Fill blank SEO copy and slugs from the name</span>
                     </Checkbox>
                     <CsvImportCard
@@ -148,7 +149,7 @@ export default function CatalogCsvImportModal({
                     />
                 </ModalBody>
                 <ModalFooter>
-                    <Button variant="light" onPress={() => onOpenChange(false)}>Close</Button>
+                    <Button variant="light" className="min-h-11 sm:min-h-10" onPress={() => onOpenChange(false)}>Close</Button>
                 </ModalFooter>
             </ModalContent>
         </Modal>

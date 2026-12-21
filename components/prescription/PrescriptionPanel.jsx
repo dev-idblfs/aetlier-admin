@@ -508,7 +508,7 @@ export default function PrescriptionPanel({
         </p>
         {canChangeStatus && (
           <Button
-            className="mt-3"
+            className="mt-3 min-h-11 w-full sm:w-auto"
             color="warning"
             variant="flat"
             isLoading={isCompleting}
@@ -542,17 +542,17 @@ export default function PrescriptionPanel({
   if (showSentView) {
     return (
       <div
-        className="rounded-xl border border-gray-200 bg-white p-4 space-y-3"
+        className="min-w-0 break-words rounded-xl border border-gray-200 bg-white p-3 sm:p-4 space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold text-gray-900">E-Prescription</h3>
             <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
               Sent
             </span>
           </div>
           {canCreate && (
-            <Button size="sm" variant="flat" className="min-h-10" onPress={() => setIsRevising(true)}>
+            <Button size="sm" variant="flat" className="min-h-11 w-full sm:w-auto" onPress={() => setIsRevising(true)}>
               Issue revised prescription
             </Button>
           )}
@@ -567,13 +567,13 @@ export default function PrescriptionPanel({
         {activeRx.symptoms && (
           <div>
             <p className="text-xs text-gray-500">Symptoms</p>
-            <p className="text-sm text-gray-900 whitespace-pre-wrap">{activeRx.symptoms}</p>
+            <p className="text-sm text-gray-900 whitespace-pre-wrap break-words">{activeRx.symptoms}</p>
           </div>
         )}
         {activeRx.medical_history && (
           <div>
             <p className="text-xs text-gray-500">History</p>
-            <p className="text-sm text-gray-900 whitespace-pre-wrap">{activeRx.medical_history}</p>
+            <p className="text-sm text-gray-900 whitespace-pre-wrap break-words">{activeRx.medical_history}</p>
           </div>
         )}
         {activeRx.diagnosis && (
@@ -596,7 +596,7 @@ export default function PrescriptionPanel({
               className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-sm"
             >
               <p className="font-medium text-gray-900">{item.medicine_name}</p>
-              <p className="text-gray-600">
+              <p className="text-gray-600 break-words">
                 {[item.dosage, item.frequency, item.duration, item.meal_timing]
                   .filter(Boolean)
                   .join(' · ')}
@@ -638,7 +638,7 @@ export default function PrescriptionPanel({
             href={activeRx.pdf_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 sm:w-auto rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50"
           >
             <FileText className="h-4 w-4" />
             Open PDF
@@ -656,12 +656,12 @@ export default function PrescriptionPanel({
   const isSaving = isCreating || isUpdating
 
   return (
-    <div className="@container rounded-xl border border-gray-200 bg-white p-3 sm:p-4 space-y-5">
+    <div className="@container min-w-0 rounded-xl border border-gray-200 bg-white p-3 sm:p-4 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-gray-900">E-Prescription</h3>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isRevising && (
-            <Button size="sm" variant="light" className="min-h-10" onPress={() => setIsRevising(false)}>
+            <Button size="sm" variant="light" className="min-h-11 sm:min-h-10" onPress={() => setIsRevising(false)}>
               Cancel revision
             </Button>
           )}
@@ -727,37 +727,22 @@ export default function PrescriptionPanel({
       </section>
 
       <section className="space-y-3" aria-label="Medicines">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className={sectionTitle}>Medicines ({items.length})</p>
-          <Switch isSelected={dispenseAsWritten} onValueChange={setDispenseAsWritten} className="text-sm">
+          <Switch isSelected={dispenseAsWritten} onValueChange={setDispenseAsWritten} className="min-h-11 text-sm">
             Dispense as written
           </Switch>
         </div>
         {items.map((item, index) => (
-          <div key={item._key} className="rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-3">
-            <div className="flex items-start gap-2">
-              <span className="mt-2.5 text-xs font-semibold text-gray-400 tabular-nums">{index + 1}.</span>
-              <div className="grid min-w-0 flex-1 gap-3 @xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                <Input
-                  label="Medicine"
-                  isRequired
-                  placeholder="Name (brand or generic)"
-                  value={item.medicine_name}
-                  onValueChange={(v) => updateItem(index, 'medicine_name', v)}
-                />
-                <Input
-                  label="Strength"
-                  placeholder="e.g. 500 mg"
-                  value={item.dosage}
-                  onValueChange={(v) => updateItem(index, 'dosage', v)}
-                />
-              </div>
-              <div className="flex shrink-0 flex-col gap-1 pt-5">
+          <div key={item._key} className="min-w-0 rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-gray-500 tabular-nums">Medicine {index + 1}</span>
+              <div className="flex shrink-0 items-center gap-1">
                 <Button
                   isIconOnly
                   size="sm"
                   variant="light"
-                  className="min-w-10 min-h-10"
+                  className="min-h-11 min-w-11"
                   aria-label={`Copy schedule of medicine ${index + 1} to a new row`}
                   title="Copy schedule to a new medicine"
                   onPress={() => duplicateItem(index)}
@@ -770,7 +755,7 @@ export default function PrescriptionPanel({
                     size="sm"
                     variant="light"
                     color="danger"
-                    className="min-w-10 min-h-10"
+                    className="min-h-11 min-w-11"
                     aria-label={`Remove medicine ${index + 1}`}
                     onPress={() => setItems((prev) => prev.filter((_, i) => i !== index))}
                   >
@@ -778,6 +763,21 @@ export default function PrescriptionPanel({
                   </Button>
                 )}
               </div>
+            </div>
+            <div className="grid min-w-0 gap-3 @xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <Input
+                label="Medicine"
+                isRequired
+                placeholder="Name (brand or generic)"
+                value={item.medicine_name}
+                onValueChange={(v) => updateItem(index, 'medicine_name', v)}
+              />
+              <Input
+                label="Strength"
+                placeholder="e.g. 500 mg"
+                value={item.dosage}
+                onValueChange={(v) => updateItem(index, 'dosage', v)}
+              />
             </div>
 
             <div className="space-y-2">
@@ -797,7 +797,7 @@ export default function PrescriptionPanel({
                       variant={active ? 'solid' : 'flat'}
                       color={active ? 'primary' : 'default'}
                       aria-pressed={active}
-                      className="min-h-9 min-w-0 px-2.5 text-xs"
+                      className="min-h-11 min-w-0 px-3 text-xs @md:min-h-9"
                       onPress={() => toggleFrequencyChip(index, chip)}
                     >
                       {chip}
@@ -807,7 +807,7 @@ export default function PrescriptionPanel({
               </div>
             </div>
 
-            <div className="grid gap-3 grid-cols-2 @2xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @2xl:grid-cols-4">
               <Select
                 label="Form"
                 selectedKeys={[item.form_preset || DEFAULT_FORM.key]}
@@ -884,7 +884,7 @@ export default function PrescriptionPanel({
         <Button
           type="button"
           variant="flat"
-          className="min-h-10 w-full @xl:w-auto"
+          className="min-h-11 w-full @xl:w-auto"
           startContent={<Plus className="h-4 w-4" />}
           onPress={() => setItems((prev) => [...prev, emptyItem()])}
         >
@@ -929,10 +929,10 @@ export default function PrescriptionPanel({
         </div>
       </section>
 
-      <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-3 @md:flex-row @md:justify-end max-md:sticky max-md:bottom-0 max-md:z-20 max-md:-mx-3 max-md:bg-white max-md:px-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-3 @md:flex-row @md:justify-end max-md:sticky max-md:bottom-[var(--kb-inset,0px)] max-md:z-20 max-md:-mx-3 max-md:bg-white max-md:px-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <Button
           variant="flat"
-          className="min-h-11"
+          className="min-h-11 w-full @md:w-auto"
           isLoading={isSaving && !isSending}
           isDisabled={isSaving || isSending}
           startContent={<Save className="h-4 w-4" />}
@@ -943,7 +943,7 @@ export default function PrescriptionPanel({
         {canSend && (
           <Button
             color="primary"
-            className="min-h-11"
+            className="min-h-11 w-full @md:w-auto"
             isLoading={isSending}
             isDisabled={isSaving || isSending}
             startContent={<Send className="h-4 w-4" />}

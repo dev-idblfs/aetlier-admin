@@ -200,13 +200,13 @@ export default function ExpenseDetailPage({ params }) {
                         </CardHeader>
                         <CardBody>
                             <div className="space-y-3">
-                                <div className="flex justify-between text-sm">
+                                <div className="flex justify-between gap-3 text-sm">
                                     <span className="text-gray-600">Base Amount</span>
                                     <span className="font-medium">{formatCurrency(expense.amount)}</span>
                                 </div>
                                 {expense.tax_amount > 0 && (
                                     <>
-                                        <div className="flex justify-between text-sm">
+                                        <div className="flex justify-between gap-3 text-sm">
                                             <span className="text-gray-600">Tax Amount</span>
                                             <span className="font-medium">{formatCurrency(expense.tax_amount)}</span>
                                         </div>
@@ -312,7 +312,7 @@ export default function ExpenseDetailPage({ params }) {
                                 <StatusBadge status={expense.payment_status} type="payment" />
                             </div>
                             <Divider />
-                            <div className="flex justify-between">
+                            <div className="flex justify-between gap-3">
                                 <span className="text-gray-600">Method</span>
                                 <span className="font-medium">
                                     {paymentMethodLabels[expense.payment_method] || expense.payment_method}
@@ -321,7 +321,7 @@ export default function ExpenseDetailPage({ params }) {
                             {expense.payment_reference && (
                                 <>
                                     <Divider />
-                                    <div className="flex justify-between">
+                                    <div className="flex justify-between gap-3">
                                         <span className="text-gray-600">Reference</span>
                                         <span className="font-mono text-sm font-medium">
                                             {expense.payment_reference}
@@ -371,13 +371,13 @@ export default function ExpenseDetailPage({ params }) {
                                 </div>
                             )}
                             {expense.created_at && (
-                                <div className="flex justify-between">
+                                <div className="flex justify-between gap-3">
                                     <span className="text-gray-600">Created</span>
                                     <span className="font-medium">{formatDate(expense.created_at)}</span>
                                 </div>
                             )}
                             {expense.updated_at && (
-                                <div className="flex justify-between">
+                                <div className="flex justify-between gap-3">
                                     <span className="text-gray-600">Last Updated</span>
                                     <span className="font-medium">{formatDate(expense.updated_at)}</span>
                                 </div>

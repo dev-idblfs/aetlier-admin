@@ -148,7 +148,7 @@ export default function VoucherCreateModal({ isOpen, onOpenChange, onCreated }) 
 
                 {mode === 'single' && (
                     <>
-                        <RadioGroup label="How many times can it be claimed?" orientation="horizontal"
+                        <RadioGroup label="How many times can it be claimed?" orientation="vertical"
                             value={form.usage_type} onValueChange={set('usage_type')}>
                             <Radio value="single_use" description="The first person to claim it gets the coins">Once (single use)</Radio>
                             <Radio value="multi_use" description="Many people, each once">Multiple people</Radio>

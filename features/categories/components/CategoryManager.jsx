@@ -266,7 +266,7 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
             <div className="flex items-center gap-1 shrink-0">
                 <Dropdown placement="bottom-end">
                     <DropdownTrigger>
-                        <Button isIconOnly size="md" variant="light" className="min-w-10 min-h-10" aria-label={`Actions for ${category.name}`}>
+                        <Button isIconOnly size="md" variant="light" className="min-w-11 min-h-11" aria-label={`Actions for ${category.name}`}>
                             <MoreVertical className="w-4 h-4 text-gray-500" />
                         </Button>
                     </DropdownTrigger>
@@ -289,14 +289,14 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
         <div className="space-y-3">
             <div className="flex justify-between items-center gap-2 flex-wrap">
                 <h2 className="text-lg font-semibold">{title}</h2>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex flex-wrap gap-2">
                     {hasPublicPage && canCreate && canUpdate ? (
-                        <Button variant="flat" size="sm" onPress={onImportOpen} startContent={<Upload className="w-4 h-4" />}>
+                        <Button variant="flat" size="sm" className="min-h-11 sm:min-h-9" onPress={onImportOpen} startContent={<Upload className="w-4 h-4" />}>
                             Import CSV
                         </Button>
                     ) : null}
                     {hasPublicPage && canExport ? (
-                        <Button variant="flat" size="sm" onPress={categoryExport.onExportOpen} startContent={<Download className="w-4 h-4" />}>
+                        <Button variant="flat" size="sm" className="min-h-11 sm:min-h-9" onPress={categoryExport.onExportOpen} startContent={<Download className="w-4 h-4" />}>
                             Export
                         </Button>
                     ) : null}
@@ -305,6 +305,7 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
                         startContent={<Plus className="w-4 h-4" />}
                         onPress={handleAddClick}
                         size="sm"
+                        className="min-h-11 sm:min-h-9"
                     >
                         New Category
                     </Button>
@@ -326,7 +327,7 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
             ) : (
                 <div className="grid gap-2">
                     {canDelete && pageCategories.length > 0 && (
-                        <div className="flex items-center gap-2 px-1">
+                        <div className="flex min-h-11 items-center gap-2 px-1">
                             <Checkbox
                                 isSelected={pageCategories.length > 0 && selectedIds.length === pageCategories.length}
                                 isIndeterminate={selectedIds.length > 0 && selectedIds.length < pageCategories.length}
@@ -393,7 +394,7 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
                         placeholder="Optional description"
                     />
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <FormInput
                             name="icon"
                             label="Icon (Emoji)"

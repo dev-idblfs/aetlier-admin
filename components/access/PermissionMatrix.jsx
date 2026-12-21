@@ -55,7 +55,7 @@ function PermissionChip({ permission, state, onToggle, disabled }) {
             disabled={disabled}
             onClick={onToggle}
             className={cn(
-                'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs sm:min-h-9 sm:px-3 font-medium transition-colors',
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 disabled:cursor-default',
                 tone,
             )}
@@ -100,7 +100,7 @@ export default function PermissionMatrix({ permissions = [], getState, onSet, re
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search permissions (e.g. invoice, delete, own)"
-                        className="h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-100"
+                        className="h-11 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-100"
                     />
                 </label>
                 <div className="flex items-center justify-between gap-3 sm:justify-end">
@@ -132,10 +132,10 @@ export default function PermissionMatrix({ permissions = [], getState, onSet, re
                             <button
                                 type="button"
                                 onClick={() => toggleModule(module.key)}
-                                className="flex min-h-10 flex-1 items-center gap-2 text-left"
+                                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
                                 aria-expanded={open}
                             >
-                                <span className="font-semibold text-gray-900">{module.label}</span>
+                                <span className="min-w-0 truncate font-semibold text-gray-900">{module.label}</span>
                                 <span className="rounded-full bg-white px-2 py-0.5 text-xs text-gray-500 ring-1 ring-gray-200">
                                     {on}/{module.ids.length}
                                 </span>
@@ -152,10 +152,10 @@ export default function PermissionMatrix({ permissions = [], getState, onSet, re
                                             {editable ? (
                                                 <GroupCheckbox ids={resource.ids} getState={getState} onSet={onSet} label={resource.label} />
                                             ) : null}
-                                            <span className="text-sm font-medium text-gray-800">{resource.label}</span>
+                                            <span className="min-w-0 break-words text-sm font-medium text-gray-800">{resource.label}</span>
                                             <span className="text-xs text-gray-400">{countOn(resource.ids, getState)}/{resource.ids.length}</span>
                                         </div>
-                                        <div className="flex flex-wrap gap-1.5">
+                                        <div className="flex min-w-0 flex-wrap gap-2">
                                             {resource.permissions.map((permission) => {
                                                 const state = getState(permission.id);
                                                 return (
@@ -178,11 +178,11 @@ export default function PermissionMatrix({ permissions = [], getState, onSet, re
             })}
 
             {editable && modules.length > 1 ? (
-                <div className="flex justify-end gap-2">
-                    <Button size="sm" variant="light" onPress={() => setCollapsed(new Set(modules.map((m) => m.key)))}>
+                <div className="flex flex-wrap justify-end gap-2">
+                    <Button size="sm" variant="light" className="min-h-11 sm:min-h-8" onPress={() => setCollapsed(new Set(modules.map((m) => m.key)))}>
                         Collapse all
                     </Button>
-                    <Button size="sm" variant="light" onPress={() => setCollapsed(new Set())}>
+                    <Button size="sm" variant="light" className="min-h-11 sm:min-h-8" onPress={() => setCollapsed(new Set())}>
                         Expand all
                     </Button>
                 </div>

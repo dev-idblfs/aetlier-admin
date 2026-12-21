@@ -60,7 +60,7 @@ export default function Header() {
   };
 
   return (
-    <header className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-3 md:px-4 sticky top-0 z-30 relative">
+    <header className="h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] bg-white border-b border-gray-200 flex items-center justify-between gap-2 px-3 md:px-4 sticky top-0 z-30">
       <div className="flex items-center gap-1 lg:hidden shrink-0">
         <button
           type="button"
@@ -83,7 +83,7 @@ export default function Header() {
         )}
       </div>
 
-      <p className="md:hidden absolute left-1/2 -translate-x-1/2 text-sm font-semibold text-gray-900 truncate max-w-[46vw] pointer-events-none">
+      <p className="md:hidden absolute left-1/2 -translate-x-1/2 text-sm font-semibold text-gray-900 truncate max-w-[38vw] pointer-events-none">
         {displayTitle || 'Admin'}
       </p>
 

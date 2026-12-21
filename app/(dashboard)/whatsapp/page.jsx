@@ -10,7 +10,7 @@ import { MiniBars, NoAccess, useWhatsAppAccess } from '@/components/whatsapp/sha
 
 function ActionLink({ href, icon: Icon, title, description, action, disabled }) {
   const body = (
-    <span className="flex min-h-[122px] w-full items-start gap-4 rounded-2xl border border-gray-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
+    <span className="flex min-h-[122px] w-full items-start gap-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700"><Icon className="h-5 w-5" aria-hidden="true" /></span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-gray-900">{title}</span>
@@ -41,7 +41,7 @@ export default function WhatsAppOverviewPage() {
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400 text-slate-950"><MessageCircle className="h-6 w-6" aria-hidden="true" /></span>
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Company WhatsApp</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight">{connection.data?.health?.phone?.verified_name || 'Aetlier'} {connection.data?.health?.phone?.display_phone_number ? `· ${connection.data.health.phone.display_phone_number}` : ''}</h1>
+            <h1 className="mt-1 text-2xl break-words font-bold tracking-tight">{connection.data?.health?.phone?.verified_name || 'Aetlier'} {connection.data?.health?.phone?.display_phone_number ? `· ${connection.data.health.phone.display_phone_number}` : ''}</h1>
           </div>
         </div>
         <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300">
@@ -66,7 +66,7 @@ export default function WhatsAppOverviewPage() {
       </div>
 
       <section className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:col-span-2">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 lg:col-span-2">
           <h2 className="font-semibold text-gray-900">Last 14 days</h2>
           <p className="mb-4 text-sm text-gray-500">Messages delivered and read, links clicked, and replies received.</p>
           {points.length ? <MiniBars points={points} series={[
@@ -76,7 +76,7 @@ export default function WhatsAppOverviewPage() {
             { key: 'replied', label: 'Replied', className: 'bg-violet-500' },
           ]} /> : <p className="text-sm text-gray-500">No activity yet.</p>}
         </div>
-        <div className="rounded-2xl border border-gray-200 bg-white p-5">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
           <h2 className="font-semibold text-gray-900">This week</h2>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
             {[['Sent', engagement.sent], ['Delivered', engagement.delivered], ['Read', engagement.read], ['Clicked', engagement.clicked],

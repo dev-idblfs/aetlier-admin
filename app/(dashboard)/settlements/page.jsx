@@ -69,7 +69,7 @@ function Ledger({ partnerOptions, partnerName, canManage }) {
         <div className="space-y-4">
             <div className="flex flex-wrap items-end gap-3">
                 <SimpleSelect label="Lab" placeholder="All labs" value={partnerId} options={partnerOptions}
-                    onChange={(v) => { setPartnerId(v); setPage(1); }} className="w-64" />
+                    onChange={(v) => { setPartnerId(v); setPage(1); }} className="w-full sm:w-64" />
                 <label className="flex items-center gap-2 text-sm pb-2">
                     <input type="checkbox" checked={unbatched} onChange={(e) => { setUnbatched(e.target.checked); setPage(1); }} />
                     Only not yet batched
@@ -176,8 +176,8 @@ function Batches({ partnerOptions, canManage }) {
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-end gap-3">
-                <SimpleSelect label="Lab" placeholder="All labs" value={partnerId} options={partnerOptions} onChange={setPartnerId} className="w-64" />
-                <SimpleSelect label="Status" placeholder="Any" value={status} options={toOptions(SETTLEMENT_BATCH_STATUSES)} onChange={setStatus} className="w-48" />
+                <SimpleSelect label="Lab" placeholder="All labs" value={partnerId} options={partnerOptions} onChange={setPartnerId} className="w-full sm:w-64" />
+                <SimpleSelect label="Status" placeholder="Any" value={status} options={toOptions(SETTLEMENT_BATCH_STATUSES)} onChange={setStatus} className="w-full sm:w-48" />
                 {canManage && (
                     <Button size="sm" color="primary" className="ml-auto" startContent={<Plus className="w-4 h-4" />}
                         onPress={() => { setDraft({ partner_id: partnerId, period_end: todayYmd() }); createModal.onOpen(); }}>

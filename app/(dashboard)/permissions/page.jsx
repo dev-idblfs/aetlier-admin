@@ -39,12 +39,12 @@ const EMPTY_FORM = { resource: '', action: '', scope: 'any', category: 'system',
 function RolesHolding({ roles }) {
     if (!roles.length) return <span className="text-xs text-gray-400">No roles</span>;
     return (
-        <span className="flex flex-wrap gap-1">
+        <span className="flex flex-wrap gap-1.5 md:justify-end">
             {roles.slice(0, 4).map((role) => (
                 <Link
                     key={role.id}
                     href={`/roles/${role.id}`}
-                    className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700 hover:bg-primary-50 hover:text-primary-700"
+                    className="inline-flex min-h-8 items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-700 hover:bg-primary-50 hover:text-primary-700"
                 >
                     {role.name}
                 </Link>
@@ -131,7 +131,7 @@ export default function PermissionsPage() {
             title="Permissions"
             breadcrumbs={[{ label: 'Permissions' }]}
             actions={canCreate ? (
-                <Button color="primary" size="sm" startContent={<Plus className="h-4 w-4" />} onPress={openCreate}>
+                <Button color="primary" size="sm" className="min-h-11 sm:min-h-8" startContent={<Plus className="h-4 w-4" />} onPress={openCreate}>
                     Add permission
                 </Button>
             ) : null}
@@ -157,7 +157,7 @@ export default function PermissionsPage() {
                             aria-expanded={open}
                             className="flex min-h-12 w-full items-center gap-2 bg-gray-50/80 px-4 text-left"
                         >
-                            <span className="font-semibold text-gray-900">{module.label}</span>
+                            <span className="min-w-0 truncate font-semibold text-gray-900">{module.label}</span>
                             <span className="rounded-full bg-white px-2 py-0.5 text-xs text-gray-500 ring-1 ring-gray-200">{module.ids.length}</span>
                             <span className="ml-auto text-gray-400">{open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</span>
                         </button>

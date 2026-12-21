@@ -223,6 +223,10 @@ export default function CategoryForm({ category = null, type = 'SERVICE' }) {
                         onSelectionChange={(key) => setActiveTab(String(key))}
                         variant="underlined"
                         fullWidth
+                        classNames={{
+                            tabList: 'max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+                            tab: 'shrink-0 whitespace-nowrap min-h-11 px-3',
+                        }}
                     >
                         <Tab key="details" title={<TabTitle label="Details" count={errorCounts.details || 0} />}>
                             <div className="space-y-4 pt-3">
@@ -267,7 +271,7 @@ export default function CategoryForm({ category = null, type = 'SERVICE' }) {
                         <Tab key="appearance" title={<TabTitle label="Appearance" count={errorCounts.appearance || 0} />}>
                             <div className="space-y-4 pt-3">
                                 <FormSectionCard embedded title="Banner" description="Shown at the top of the category page and on cards.">
-                                    <div className="flex flex-col sm:flex-row gap-4 items-start">
+                                    <div className="flex flex-col sm:flex-row gap-4 sm:items-start">
                                         <Controller
                                             name="meta.image_url"
                                             render={({ field }) => (
@@ -297,14 +301,14 @@ export default function CategoryForm({ category = null, type = 'SERVICE' }) {
                                     <div className="space-y-3">
                                         <div>
                                             <p className="text-xs font-medium text-gray-600 mb-1.5">Icon</p>
-                                            <div className="flex flex-wrap gap-1.5">
+                                            <div className="flex flex-wrap gap-2 sm:gap-1.5">
                                                 {CATEGORY_ICON_PRESETS.map((emoji) => (
                                                     <button
                                                         key={emoji}
                                                         type="button"
                                                         onClick={() => setValue('icon', emoji, { shouldDirty: true })}
                                                         aria-label={`Use icon ${emoji}`}
-                                                        className={`h-9 w-9 rounded-lg border text-lg ${icon === emoji ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:bg-gray-50'}`}
+                                                        className={`h-11 w-11 sm:h-9 sm:w-9 rounded-lg border text-lg ${icon === emoji ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:bg-gray-50'}`}
                                                     >
                                                         {emoji}
                                                     </button>
@@ -316,7 +320,7 @@ export default function CategoryForm({ category = null, type = 'SERVICE' }) {
                                         </div>
                                         <div>
                                             <p className="text-xs font-medium text-gray-600 mb-1.5">Colour</p>
-                                            <div className="flex flex-wrap items-center gap-1.5">
+                                            <div className="flex flex-wrap items-center gap-2 sm:gap-1.5">
                                                 {CATEGORY_COLOR_PRESETS.map((hex) => (
                                                     <button
                                                         key={hex}
@@ -324,7 +328,7 @@ export default function CategoryForm({ category = null, type = 'SERVICE' }) {
                                                         onClick={() => setValue('color', hex, { shouldDirty: true })}
                                                         aria-label={`Use colour ${hex}`}
                                                         style={{ backgroundColor: hex }}
-                                                        className={`h-8 w-8 rounded-full border-2 ${color === hex ? 'border-gray-900' : 'border-white ring-1 ring-gray-200'}`}
+                                                        className={`h-10 w-10 sm:h-8 sm:w-8 rounded-full border-2 ${color === hex ? 'border-gray-900' : 'border-white ring-1 ring-gray-200'}`}
                                                     />
                                                 ))}
                                                 <input
@@ -332,7 +336,7 @@ export default function CategoryForm({ category = null, type = 'SERVICE' }) {
                                                     aria-label="Custom colour"
                                                     value={color || '#000000'}
                                                     onChange={(e) => setValue('color', e.target.value, { shouldDirty: true })}
-                                                    className="h-8 w-10 cursor-pointer rounded border border-gray-200 bg-white p-0.5"
+                                                    className="h-10 w-12 sm:h-8 sm:w-10 cursor-pointer rounded border border-gray-200 bg-white p-0.5"
                                                 />
                                             </div>
                                         </div>
@@ -359,7 +363,7 @@ export default function CategoryForm({ category = null, type = 'SERVICE' }) {
                                             />
                                         </div>
                                         {isEdit && !slugUnlocked && (
-                                            <Button variant="flat" size="sm" startContent={<Lock className="w-3.5 h-3.5" />} onPress={() => setSlugUnlocked(true)}>
+                                            <Button variant="flat" size="sm" className="min-h-11 w-full sm:w-auto sm:min-h-9" startContent={<Lock className="w-3.5 h-3.5" />} onPress={() => setSlugUnlocked(true)}>
                                                 Change URL
                                             </Button>
                                         )}

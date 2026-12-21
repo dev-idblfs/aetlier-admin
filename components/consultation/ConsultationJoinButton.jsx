@@ -73,7 +73,7 @@ export default function ConsultationJoinButton({
             size={size}
             color="warning"
             variant="solid"
-            className="rounded-full bg-[#db924b] text-white font-semibold min-h-9"
+            className="rounded-full bg-[#db924b] text-white font-semibold min-h-11 sm:min-h-9"
             startContent={<Video className="h-4 w-4" />}
             isDisabled={!joinable}
             onPress={handleJoin}
@@ -87,7 +87,7 @@ export default function ConsultationJoinButton({
         <Button
           size={size}
           variant="bordered"
-          className="rounded-full border-[#d7c3b3] text-gray-700"
+          className="rounded-full min-h-11 border-[#d7c3b3] text-gray-700 sm:min-h-9"
           onPress={handleCopyPatientLink}
           aria-label="Copy patient join link"
         >

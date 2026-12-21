@@ -230,6 +230,7 @@ export default function DoctorsPage() {
                     <Button
                         color="primary"
                         size="sm"
+                        className="min-h-11 sm:min-h-0"
                         startContent={<Plus className="w-4 h-4" />}
                         onPress={handleAdd}
                     >
@@ -413,7 +414,7 @@ export default function DoctorsPage() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-                <div className="flex justify-center mt-6">
+                <div className="flex justify-center mt-6 max-w-full overflow-x-auto pb-1">
                     <Pagination
                         total={totalPages}
                         page={currentPage}
@@ -424,7 +425,7 @@ export default function DoctorsPage() {
                         showControls
                         classNames={{
                             wrapper: "gap-2",
-                            item: "w-8 h-8 text-sm",
+                            item: "w-10 h-10 sm:w-8 sm:h-8 text-sm",
                         }}
                     />
                 </div>
@@ -447,8 +448,8 @@ export default function DoctorsPage() {
                                 name={`${selectedDoctor.first_name || ''} ${selectedDoctor.last_name || ''}`.trim()}
                                 className="w-16 h-16 md:w-20 md:h-20"
                             />
-                            <div>
-                                <h3 className="text-base md:text-lg font-semibold">{selectedDoctor.first_name} {selectedDoctor.last_name}</h3>
+                            <div className="min-w-0">
+                                <h3 className="text-base md:text-lg font-semibold break-words">{selectedDoctor.first_name} {selectedDoctor.last_name}</h3>
                                 <p className="text-sm md:text-base text-primary-600">{selectedDoctor.specializations?.join(', ')}</p>
                                 <div className="flex flex-wrap gap-2 mt-2">
                                     {selectedDoctor.verification_status && (
@@ -464,6 +465,7 @@ export default function DoctorsPage() {
                                 color="primary"
                                 variant="flat"
                                 size="sm"
+                                className="w-full sm:w-auto min-h-11 sm:min-h-0"
                                 startContent={<ShieldCheck className="w-4 h-4" />}
                                 onPress={() => {
                                     onDetailOpenChange(false);
@@ -476,15 +478,15 @@ export default function DoctorsPage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                                <Mail className="w-4 h-4 text-gray-400" />
-                                <div>
+                                <Mail className="w-4 h-4 text-gray-400 shrink-0" />
+                                <div className="min-w-0">
                                     <p className="text-xs text-gray-500">Email</p>
-                                    <p className="text-sm font-medium text-gray-900">{selectedDoctor.email || 'N/A'}</p>
+                                    <p className="text-sm font-medium text-gray-900 break-all">{selectedDoctor.email || 'N/A'}</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                                <Phone className="w-4 h-4 text-gray-400" />
-                                <div>
+                                <Phone className="w-4 h-4 text-gray-400 shrink-0" />
+                                <div className="min-w-0">
                                     <p className="text-xs text-gray-500">Phone</p>
                                     <p className="text-sm font-medium text-gray-900">{selectedDoctor.phone || 'N/A'}</p>
                                 </div>

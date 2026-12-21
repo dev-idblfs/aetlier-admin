@@ -26,7 +26,7 @@ export default function SectionCard({
             <div className="min-w-0">
               {title && <h4 className="text-sm font-semibold text-gray-900">{title}</h4>}
               {description && (
-                <p className="text-xs text-gray-500 mt-0.5">{description}</p>
+                <p className="text-xs text-gray-500 mt-0.5 break-words [overflow-wrap:anywhere]">{description}</p>
               )}
             </div>
             {headerAction}

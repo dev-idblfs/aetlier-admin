@@ -267,7 +267,7 @@ export default function SettingsPage() {
                             classNames={{
                                 tabList: "border-b border-gray-200 gap-0 min-w-max",
                                 cursor: "bg-primary-500",
-                                tab: "px-3 md:px-4 py-3 text-sm",
+                                tab: "min-h-11 px-3 md:px-4 py-3 text-sm",
                             }}
                         >
                             <Tab
@@ -299,16 +299,16 @@ export default function SettingsPage() {
                                         </div>
                                         <div className="mt-5 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4">
                                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                                <div className="flex items-center gap-3">
+                                                <div className="flex min-w-0 items-center gap-3">
                                                     {invoiceSettings?.logo_url ? (
                                                         // eslint-disable-next-line @next/next/no-img-element
                                                         <img
                                                             src={invoiceSettings.logo_url}
                                                             alt="Clinic logo"
-                                                            className="h-12 w-40 rounded bg-white border border-gray-200 object-contain p-2"
+                                                            className="h-12 w-28 shrink-0 sm:w-40 rounded bg-white border border-gray-200 object-contain p-2"
                                                         />
                                                     ) : (
-                                                        <div className="flex h-12 w-40 items-center rounded border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700">
+                                                        <div className="flex h-12 w-28 shrink-0 sm:w-40 items-center rounded border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700">
                                                             Aetlier
                                                         </div>
                                                     )}
@@ -327,6 +327,7 @@ export default function SettingsPage() {
                                                 <Button
                                                     size="sm"
                                                     variant="flat"
+                                                    className="min-h-11 w-full sm:w-auto"
                                                     isLoading={isUploadingLogo}
                                                     onPress={() => logoInputRef.current?.click()}
                                                 >

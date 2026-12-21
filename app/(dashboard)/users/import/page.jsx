@@ -173,7 +173,7 @@ export default function UserImportPage() {
                                     color="primary"
                                     onPress={onOpen}
                                     isDisabled={!canImport}
-                                    className="min-h-11"
+                                    className="min-h-11 w-full sm:w-auto"
                                 >
                                     Import {toWrite} {toWrite === 1 ? 'row' : 'rows'}
                                 </Button>
@@ -189,10 +189,10 @@ export default function UserImportPage() {
                         report={result}
                         footer={
                             <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                                <Button variant="flat" onPress={resetAll} className="min-h-11">
+                                <Button variant="flat" onPress={resetAll} className="min-h-11 w-full sm:w-auto">
                                     Import another file
                                 </Button>
-                                <Button color="primary" onPress={() => router.push('/users')} className="min-h-11">
+                                <Button color="primary" onPress={() => router.push('/users')} className="min-h-11 w-full sm:w-auto">
                                     Back to users
                                 </Button>
                             </div>

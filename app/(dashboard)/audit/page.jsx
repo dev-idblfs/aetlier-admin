@@ -205,6 +205,7 @@ export default function AuditExplorerPage() {
           <Button
             variant="light"
             size="sm"
+            className="min-h-11 w-full sm:min-h-8 sm:w-auto"
             startContent={<X className="w-4 h-4" />}
             onPress={() =>
               setFilters({
@@ -243,7 +244,7 @@ export default function AuditExplorerPage() {
         <Card padding="md">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold text-gray-800">Entry detail</h3>
-            <Button size="sm" variant="light" onPress={() => setSelectedEntry(null)}>
+            <Button size="sm" variant="light" className="min-h-11 sm:min-h-8" onPress={() => setSelectedEntry(null)}>
               Close
             </Button>
           </div>

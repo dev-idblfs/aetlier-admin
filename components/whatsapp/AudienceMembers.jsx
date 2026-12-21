@@ -75,7 +75,7 @@ function CsvImport({ audienceId, onCommitted }) {
       <h3 className="font-semibold text-gray-900">Import a CSV</h3>
       <p className="text-sm text-gray-600">A column named <code>phone</code> (or mobile / whatsapp). Numbers are matched to existing accounts. Unknown numbers are never messaged because they have no consent.</p>
       <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" aria-label="Choose CSV file" onChange={(e) => upload(e.target.files?.[0])} />
-      <Button variant="flat" size="sm" startContent={<Upload className="h-4 w-4" />} isLoading={isLoading && !report} onPress={() => fileRef.current?.click()}>Choose CSV</Button>
+      <Button variant="flat" size="sm" className="min-h-11 sm:min-h-8" startContent={<Upload className="h-4 w-4" />} isLoading={isLoading && !report} onPress={() => fileRef.current?.click()}>Choose CSV</Button>
       {error && <p role="alert" className="text-sm text-danger-600">{error}</p>}
       {report && (
         <div className="space-y-2 rounded-xl bg-gray-50 p-3 text-sm" role="status">

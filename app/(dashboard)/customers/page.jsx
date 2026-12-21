@@ -335,7 +335,7 @@ export default function CustomersPage() {
             ]}
             actions={
                 canCreate && (
-                    <Button color="primary" size="sm" startContent={<Plus className="w-4 h-4" />} onPress={handleAddCustomer}>
+                    <Button color="primary" size="sm" className="min-h-11" startContent={<Plus className="w-4 h-4" />} onPress={handleAddCustomer}>
                         New Customer
                     </Button>
                 )
@@ -346,9 +346,9 @@ export default function CustomersPage() {
                         value={search}
                         onChange={setSearch}
                         placeholder="Search customers..."
-                        className="flex-1"
+                        className="w-full sm:flex-1"
                     />
-                    <div className="flex gap-2">
+                    <div className="flex w-full sm:w-auto gap-2">
                         <Select
                             placeholder="Type"
                             selectedKeys={typeFilter ? [typeFilter] : ['all']}
@@ -356,7 +356,7 @@ export default function CustomersPage() {
                                 const value = Array.from(keys)[0] || 'all';
                                 setTypeFilter(value === 'all' ? '' : value);
                             }}
-                            className="w-full sm:w-36"
+                            className="min-w-0 flex-1 sm:flex-none sm:w-36"
                             size="sm"
                             classNames={{ trigger: 'bg-white' }}
                         >
@@ -367,7 +367,7 @@ export default function CustomersPage() {
                             ))}
                         </Select>
                         {(search || typeFilter) && (
-                            <Button variant="flat" size="sm" onPress={() => { setSearch(''); setTypeFilter(''); }}>
+                            <Button variant="flat" size="sm" className="min-h-11 shrink-0" onPress={() => { setSearch(''); setTypeFilter(''); }}>
                                 Clear
                             </Button>
                         )}
@@ -426,7 +426,7 @@ export default function CustomersPage() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-                <div className="flex justify-center mt-4">
+                <div className="flex justify-center mt-4 max-w-full overflow-x-auto">
                     <Pagination
                         total={totalPages}
                         page={page}
@@ -465,7 +465,7 @@ export default function CustomersPage() {
                     </RadioGroup>
 
                     {/* Name fields */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                         <Select
                             label="Salutation"
                             labelPlacement="outside"
@@ -553,6 +553,8 @@ export default function CustomersPage() {
                         />
                         <Input
                             label="Age (years)"
+                            labelPlacement="outside"
+                            inputMode="numeric"
                             type="number"
                             min={0}
                             max={120}
@@ -619,16 +621,16 @@ export default function CustomersPage() {
             >
                 {selectedCustomer && (
                     <div className="space-y-4">
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-3 sm:gap-4">
                             <Avatar
                                 name={selectedCustomer.display_name}
                                 size="lg"
                                 icon={selectedCustomer.customer_type === 'business' ? <Building className="w-6 h-6" /> : <User className="w-6 h-6" />}
                             />
-                            <div>
-                                <h3 className="text-lg font-semibold">{selectedCustomer.display_name}</h3>
+                            <div className="min-w-0">
+                                <h3 className="text-lg font-semibold break-words">{selectedCustomer.display_name}</h3>
                                 {selectedCustomer.company_name && (
-                                    <p className="text-gray-500">{selectedCustomer.company_name}</p>
+                                    <p className="text-gray-500 break-words">{selectedCustomer.company_name}</p>
                                 )}
                                 <Chip size="sm" variant="flat" className="mt-1">
                                     {selectedCustomer.customer_type === 'business' ? 'Business' : 'Individual'}
@@ -687,9 +689,9 @@ export default function CustomersPage() {
 // Detail Row
 function DetailRow({ label, value }) {
     return (
-        <div>
+        <div className="min-w-0">
             <span className="block text-sm text-gray-500 mb-1">{label}</span>
-            <span className="text-gray-900">{value || 'N/A'}</span>
+            <span className="text-gray-900 break-words">{value || 'N/A'}</span>
         </div>
     );
 }

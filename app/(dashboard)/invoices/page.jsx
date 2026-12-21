@@ -189,7 +189,7 @@ function InvoicesList() {
                     ) : (
                         <p className="font-medium text-gray-900">{row.customer_name || 'N/A'}</p>
                     )}
-                    <p className="text-sm text-gray-500">{row.customer_email}</p>
+                    <p className="text-sm text-gray-500 break-all">{row.customer_email}</p>
                 </div>
             ),
         },
@@ -248,7 +248,7 @@ function InvoicesList() {
                         placeholder="Search invoices..."
                         className="flex-1"
                     />
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-2">
                         <Select
                             placeholder="Status"
                             selectedKeys={statusFilter ? [statusFilter] : ['all']}
@@ -258,7 +258,7 @@ function InvoicesList() {
                             }}
                             className="w-full sm:w-40"
                             size="sm"
-                            classNames={{ trigger: 'bg-white' }}
+                            classNames={{ trigger: 'bg-white min-h-11 sm:min-h-8' }}
                         >
                             {statusOptions.map((option) => (
                                 <SelectItem key={option.value} value={option.value} textValue={option.label}>
@@ -270,6 +270,7 @@ function InvoicesList() {
                             <Button
                                 variant="flat"
                                 size="sm"
+                                className="min-h-11 shrink-0 sm:min-h-8"
                                 onPress={() => {
                                     setSearch('');
                                     setStatusFilter('');
@@ -314,6 +315,7 @@ function InvoicesList() {
                             href="/invoices/new"
                             color="primary"
                             startContent={<Plus className="w-4 h-4" />}
+                            className="min-h-11"
                         >
                             New Invoice
                         </LinkButton>
@@ -410,7 +412,7 @@ function InvoiceMobileCard({ invoice, actions, onClick }) {
                     <MobileCard.Title>{invoice.invoice_number}</MobileCard.Title>
                     <MobileCard.Subtitle>{invoice.customer_name || 'No customer'}</MobileCard.Subtitle>
                 </div>
-                <div className="text-right">
+                <div className="shrink-0 text-right">
                     <p className="font-semibold text-gray-900">{formatCurrency(invoice.grand_total)}</p>
                     <StatusBadge status={invoice.status} type="invoice" />
                 </div>

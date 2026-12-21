@@ -36,7 +36,7 @@ function RoleCard({ role, onDuplicate, onDelete }) {
                     <Shield className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">
-                    <Link href={`/roles/${role.id}`} className="font-semibold text-gray-900 after:absolute after:inset-0 hover:underline">
+                    <Link href={`/roles/${role.id}`} className="break-words font-semibold text-gray-900 after:absolute after:inset-0 hover:underline">
                         {role.name}
                     </Link>
                     <p className="mt-0.5 line-clamp-2 text-sm text-gray-500">{role.description || 'No description'}</p>
@@ -44,7 +44,7 @@ function RoleCard({ role, onDuplicate, onDelete }) {
                 {actions.length ? (
                     <Dropdown placement="bottom-end">
                         <DropdownTrigger>
-                            <Button isIconOnly size="sm" variant="light" aria-label={`${role.name} actions`} className="relative z-10 min-h-9 min-w-9">
+                            <Button isIconOnly size="sm" variant="light" aria-label={`${role.name} actions`} className="relative z-10 min-h-11 min-w-11 sm:min-h-9 sm:min-w-9">
                                 <MoreVertical className="h-4 w-4 text-gray-500" />
                             </Button>
                         </DropdownTrigger>
@@ -68,7 +68,7 @@ function RoleCard({ role, onDuplicate, onDelete }) {
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-600">
                 <span className="flex items-center gap-1.5"><Key className="h-4 w-4 text-gray-400" />{role.is_super_admin ? 'All' : role.permissions.length} permissions</span>
                 <span className="flex items-center gap-1.5"><Users className="h-4 w-4 text-gray-400" />{role.user_count} member{role.user_count === 1 ? '' : 's'}</span>
-                <span className="ml-auto flex gap-1">
+                <span className="flex gap-1 sm:ml-auto">
                     {role.is_system_role ? <Chip size="sm" variant="flat" color="warning">System</Chip> : null}
                     {role.grants_admin_portal ? <Chip size="sm" variant="flat" color="primary">Admin</Chip> : null}
                 </span>
@@ -112,7 +112,7 @@ export default function RolesPage() {
             title="Roles"
             breadcrumbs={[{ label: 'Roles' }]}
             actions={canCreate ? (
-                <Button color="primary" size="sm" startContent={<Plus className="h-4 w-4" />} onPress={() => router.push('/roles/new')}>
+                <Button color="primary" size="sm" className="min-h-11 sm:min-h-8" startContent={<Plus className="h-4 w-4" />} onPress={() => router.push('/roles/new')}>
                     New role
                 </Button>
             ) : null}

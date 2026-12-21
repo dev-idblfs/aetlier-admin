@@ -50,7 +50,7 @@ export default function VerificationReviewSteps({ verification, canVerify, canAp
   ];
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-5 space-y-4">
+    <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-5 space-y-4">
       <div className="flex items-center gap-2">
         <ShieldCheck className="w-5 h-5 text-primary-600" />
         <h2 className="text-base font-semibold text-gray-900">Review steps</h2>
@@ -58,14 +58,14 @@ export default function VerificationReviewSteps({ verification, canVerify, canAp
       <ol className="space-y-3">
         {steps.map((step, index) => (
           <li key={step.id} className="flex gap-3">
-            <div className="mt-0.5">
+            <div className="mt-0.5 shrink-0">
               {step.done ? (
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               ) : (
                 <Circle className="w-5 h-5 text-gray-300" />
               )}
             </div>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <p className={`text-sm font-medium ${step.done ? 'text-gray-900' : 'text-gray-700'}`}>
                 {index + 1}. {step.label}
               </p>

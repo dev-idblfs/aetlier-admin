@@ -208,7 +208,7 @@ export default function Sidebar() {
     const renderSidebarContent = () => (
         <>
             {/* Logo */}
-            <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
+            <div className="h-16 shrink-0 flex items-center justify-between px-4 border-b border-gray-200">
                 <AnimatePresence mode="wait">
                     {showLabels && (
                         <motion.div
@@ -251,7 +251,7 @@ export default function Sidebar() {
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 py-4 px-3 overflow-y-auto">
+            <nav className="flex-1 min-h-0 py-4 px-3 overflow-y-auto overscroll-contain">
                 {isLoading ? (
                     <NavSkeleton />
                 ) : isError ? (
@@ -277,7 +277,7 @@ export default function Sidebar() {
                                         <button
                                             onClick={() => toggleSection(item.label)}
                                             className={`
-                                                w-full flex items-center gap-3 px-2 py-1.5 rounded-lg transition-all
+                                                w-full flex items-center gap-3 px-2 py-1.5 min-h-11 lg:min-h-0 rounded-lg transition-all
                                                 ${isActive
                                                     ? 'bg-primary-50 text-primary-700'
                                                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
@@ -319,7 +319,7 @@ export default function Sidebar() {
                                                                     href={child.href || '#'}
                                                                     onClick={handleNavClick}
                                                                     className={`
-                                                                        flex items-center gap-3 px-2 py-1.5 rounded-lg transition-all text-xs
+                                                                        flex items-center gap-3 px-2 py-1.5 min-h-11 lg:min-h-0 rounded-lg transition-all text-xs
                                                                         ${isChildActive
                                                                             ? 'bg-primary-50 text-primary-700 font-medium'
                                                                             : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
@@ -346,7 +346,7 @@ export default function Sidebar() {
                                         href={item.href || '#'}
                                         onClick={handleNavClick}
                                         className={`
-                                            flex items-center gap-3 px-2 py-1.5 rounded-lg transition-all
+                                            flex items-center gap-3 px-2 py-1.5 min-h-11 lg:min-h-0 rounded-lg transition-all
                                             ${isActive
                                                 ? 'bg-primary-50 text-primary-700'
                                                 : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
@@ -375,7 +375,7 @@ export default function Sidebar() {
             </nav>
 
             {/* User & Logout */}
-            <div className="p-3 border-t border-gray-200">
+            <div className="p-3 border-t border-gray-200 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <AnimatePresence mode="wait">
                     {showLabels && user && (
                         <motion.div
@@ -395,7 +395,7 @@ export default function Sidebar() {
 
                 <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-2 py-1.5 rounded-lg text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors text-sm"
+                    className="w-full flex items-center gap-3 px-2 py-1.5 min-h-11 lg:min-h-0 rounded-lg text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors text-sm"
                 >
                     <LogOut className="w-4 h-4 shrink-0" />
                     <AnimatePresence mode="wait">

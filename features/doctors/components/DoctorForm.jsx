@@ -283,7 +283,7 @@ export default function DoctorForm({
                         minRows={2}
                         isRequired={wantsPrescribe}
                     />
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-2">
                             <p className="text-sm font-medium text-gray-700">Stamp image <span className="text-danger">*</span></p>
                             {visibleStampPreview ? (
@@ -291,7 +291,7 @@ export default function DoctorForm({
                                 <img
                                     src={visibleStampPreview}
                                     alt="Doctor stamp preview"
-                                    className="h-20 w-auto rounded border border-gray-200 bg-white object-contain p-1"
+                                    className="h-20 w-auto max-w-full rounded border border-gray-200 bg-white object-contain p-1"
                                 />
                             ) : (
                                 <p className="text-xs text-gray-500">No stamp uploaded</p>
@@ -310,6 +310,7 @@ export default function DoctorForm({
                             <Button
                                 size="sm"
                                 variant="flat"
+                                className="min-h-11 w-full sm:w-auto sm:min-h-0"
                                 isLoading={isUploading}
                                 isDisabled={!doctorId}
                                 onPress={() => stampInputRef.current?.click()}
@@ -324,7 +325,7 @@ export default function DoctorForm({
                                 <img
                                     src={visibleSignaturePreview}
                                     alt="Doctor signature preview"
-                                    className="h-20 w-auto rounded border border-gray-200 bg-white object-contain p-1"
+                                    className="h-20 w-auto max-w-full rounded border border-gray-200 bg-white object-contain p-1"
                                 />
                             ) : (
                                 <p className="text-xs text-gray-500">No signature uploaded</p>
@@ -343,6 +344,7 @@ export default function DoctorForm({
                             <Button
                                 size="sm"
                                 variant="flat"
+                                className="min-h-11 w-full sm:w-auto sm:min-h-0"
                                 isLoading={isUploading}
                                 isDisabled={!doctorId}
                                 onPress={() => signatureInputRef.current?.click()}

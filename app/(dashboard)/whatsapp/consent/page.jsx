@@ -48,7 +48,7 @@ export default function WhatsAppConsentPage() {
       </div>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-gray-200 bg-white p-5">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
           <h2 className="font-semibold text-gray-900">Last {s.days || 30} days</h2>
           <div className="mt-3 divide-y divide-gray-100">
             {Object.entries(s.recent_by_kind || {}).map(([kind, count]) => (
@@ -57,7 +57,7 @@ export default function WhatsAppConsentPage() {
             {!Object.keys(s.recent_by_kind || {}).length && <p className="py-2 text-sm text-gray-500">No changes in this period.</p>}
           </div>
         </div>
-        <div className="rounded-2xl border border-gray-200 bg-white p-5">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
           <h2 className="font-semibold text-gray-900">Where changes came from</h2>
           <div className="mt-3 divide-y divide-gray-100">
             {recentSources.map(([source, count]) => <KeyValue key={source} label={label(source)}>{count}</KeyValue>)}

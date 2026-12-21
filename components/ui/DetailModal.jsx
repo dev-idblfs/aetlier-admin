@@ -69,7 +69,7 @@ export default function DetailModal({
                                     handleClose();
                                     modalOnClose();
                                 }}
-                                className="w-full sm:w-auto order-2 sm:order-1"
+                                className="max-sm:min-h-11 w-full sm:w-auto order-2 sm:order-1"
                             >
                                 Close
                             </Button>
@@ -84,7 +84,7 @@ export default function DetailModal({
                                         modalOnClose();
                                         onEdit();
                                     }}
-                                    className="w-full sm:w-auto order-1 sm:order-2"
+                                    className="max-sm:min-h-11 w-full sm:w-auto order-1 sm:order-2"
                                 >
                                     {editLabel}
                                 </Button>

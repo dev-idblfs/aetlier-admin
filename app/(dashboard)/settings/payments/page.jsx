@@ -59,7 +59,7 @@ export default function PaymentSettingsPage() {
         <ListPageLayout
             title="Payment gateway"
             breadcrumbs={[{ label: 'Settings', href: '/settings' }, { label: 'Payment gateway' }]}
-            actions={<Button color="primary" size="sm" onPress={handleSave} isLoading={saving} isDisabled={!data}>Save</Button>}
+            actions={<Button color="primary" size="sm" className="min-h-11 sm:min-h-8" onPress={handleSave} isLoading={saving} isDisabled={!data}>Save</Button>}
         >
             {error && <Alert variant="danger" title="Failed to load settings" message={apiError(error)} />}
             {isLoading && <div className="flex justify-center py-12"><Spinner /></div>}

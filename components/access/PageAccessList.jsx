@@ -42,7 +42,7 @@ export default function PageAccessList({ pages = [], getState, onSet, readOnly =
                             return (
                                 <li
                                     key={page.id}
-                                    className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2.5"
+                                    className="flex min-h-14 items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2.5"
                                 >
                                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
                                         <Layout className="h-4 w-4" />

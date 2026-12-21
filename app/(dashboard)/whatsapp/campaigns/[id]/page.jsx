@@ -33,7 +33,7 @@ const RETARGET = ['clicked', 'replied', 'no_reply', 'read', 'delivered', 'failed
 function Timing({ campaign, pending, canSend, onSchedule }) {
   if (!campaign) return null;
   const start = toDate(campaign.scheduled_at);
-  const box = (children) => <section className="space-y-2 rounded-2xl border border-gray-200 bg-white p-5">{children}</section>;
+  const box = (children) => <section className="space-y-2 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">{children}</section>;
   if (campaign.status === 'draft') {
     return box(<>
       <h2 className="font-semibold text-gray-900">When to send</h2>
@@ -98,7 +98,7 @@ export default function WhatsAppCampaignDetailPage() {
 
   return (
     <div className="space-y-5">
-      <Link href="/whatsapp/campaigns" className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />All campaigns</Link>
+      <Link href="/whatsapp/campaigns" className="inline-flex min-h-11 items-center gap-1 text-sm text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />All campaigns</Link>
       <SectionHeader eyebrow="Campaign results" title={campaign?.name || 'Campaign'}
         description={campaign ? <span className="inline-flex flex-wrap items-center gap-2"><StatusChip value={campaign.status} />{campaign.scheduled_at && <span>Send time {dateTime(campaign.scheduled_at)}</span>}</span> : null}
         actions={access.messageRead && <Button variant="flat" startContent={<Download className="h-4 w-4" />} isLoading={exporting} onPress={exportCsv}>Export {stage ? stageLabel.toLowerCase() : 'recipients'}</Button>} />
@@ -112,7 +112,7 @@ export default function WhatsAppCampaignDetailPage() {
 
       {data && (
         <section className="grid gap-4 lg:grid-cols-3">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:col-span-2">
+          <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 lg:col-span-2">
             <h2 className="mb-4 font-semibold text-gray-900">Funnel</h2>
             <Funnel stages={data.funnel} />
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
@@ -121,7 +121,7 @@ export default function WhatsAppCampaignDetailPage() {
               ))}
             </dl>
           </div>
-          <div className="rounded-2xl border border-gray-200 bg-white p-5">
+          <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
             <h2 className="font-semibold text-gray-900">Follow up</h2>
             <p className="mb-3 text-sm text-gray-500">Save a group from this campaign as an audience, then send it a follow-up campaign or start an automation.</p>
             <div className="flex flex-wrap gap-2">
@@ -129,7 +129,7 @@ export default function WhatsAppCampaignDetailPage() {
             </div>
             {!access.audienceManage && <p className="mt-2 text-xs text-gray-500">You need audience permission to save groups.</p>}
           </div>
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:col-span-3">
+          <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 lg:col-span-3">
             <h2 className="mb-4 font-semibold text-gray-900">Over time</h2>
             {data.timeline.length ? <MiniBars points={data.timeline.map((p) => ({ ...p, label: shortTime(p.at) }))} series={[
               { key: 'sent', label: 'Sent', className: 'bg-gray-300' },
@@ -145,7 +145,7 @@ export default function WhatsAppCampaignDetailPage() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="font-semibold text-gray-900">Recipients</h2>
-          <div className="w-56"><Select aria-label="Filter recipients by stage" value={stage} onChange={(v) => { setStage(v || ''); setPage(1); }}>
+          <div className="w-full sm:w-56"><Select aria-label="Filter recipients by stage" value={stage} onChange={(v) => { setStage(v || ''); setPage(1); }}>
             {STAGES.map((s) => <SelectItem key={s.key} textValue={s.label}>{s.label}</SelectItem>)}
           </Select></div>
         </div>

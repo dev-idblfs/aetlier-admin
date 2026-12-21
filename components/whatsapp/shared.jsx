@@ -81,10 +81,10 @@ export function NoAccess({ what = 'this section' }) {
 
 export function SectionHeader({ eyebrow, title, description, actions }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">{eyebrow}</p>}
-        <h2 className="mt-1 text-xl font-bold text-gray-900">{title}</h2>
+        <h2 className="mt-1 text-lg font-bold text-gray-900 sm:text-xl">{title}</h2>
         {description && <p className="mt-1 max-w-3xl text-sm text-gray-500">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -98,7 +98,7 @@ export function Funnel({ stages }) {
   return (
     <ol className="space-y-2" aria-label="Engagement funnel">
       {stages.map((stage, index) => (
-        <li key={stage.stage} className="grid grid-cols-[7rem_1fr_5.5rem] items-center gap-3 text-sm">
+        <li key={stage.stage} className="grid grid-cols-[5.5rem_1fr_4.5rem] items-center gap-2 sm:grid-cols-[7rem_1fr_5.5rem] sm:gap-3 text-sm">
           <span className="capitalize text-gray-600">{label(stage.stage)}</span>
           <span className="h-3 overflow-hidden rounded-full bg-gray-100">
             <span className="block h-full rounded-full bg-emerald-500" style={{ width: top ? `${Math.max(2, (stage.count / top) * 100)}%` : '0%' }} />

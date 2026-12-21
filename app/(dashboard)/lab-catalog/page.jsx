@@ -66,16 +66,16 @@ function CatalogItemsList({ canManage }) {
                 activeFiltersCount={[type, published].filter(Boolean).length}
                 onClearAll={() => { setSearch(''); setType(''); setPublished(''); setPage(1); }}
             >
-                <div className="flex flex-wrap gap-2 col-span-full">
+                <div className="flex flex-wrap gap-2 col-span-full min-w-0">
                     {[['', 'All types'], ['test', 'Tests'], ['package', 'Packages']].map(([value, label]) => (
-                        <Chip key={value || 'all'} className="cursor-pointer" variant={type === value ? 'solid' : 'bordered'}
+                        <Chip key={value || 'all'} className="cursor-pointer min-h-9 px-3 sm:min-h-0" variant={type === value ? 'solid' : 'bordered'}
                             color={type === value ? 'primary' : 'default'} onClick={() => { setType(value); setPage(1); }}>
                             {label}
                         </Chip>
                     ))}
-                    <span className="w-px bg-gray-200 mx-1" />
+                    <span className="hidden sm:block w-px bg-gray-200 mx-1" />
                     {[['', 'Any status'], ['true', 'Published'], ['false', 'Drafts']].map(([value, label]) => (
-                        <Chip key={value || 'any'} className="cursor-pointer" variant={published === value ? 'solid' : 'bordered'}
+                        <Chip key={value || 'any'} className="cursor-pointer min-h-9 px-3 sm:min-h-0" variant={published === value ? 'solid' : 'bordered'}
                             color={published === value ? 'primary' : 'default'} onClick={() => { setPublished(value); setPage(1); }}>
                             {label}
                         </Chip>
@@ -97,7 +97,7 @@ function CatalogItemsList({ canManage }) {
                 actions={[{ label: 'Open', icon: <Eye className="w-4 h-4" />, onClick: (r) => router.push(`/lab-catalog/${r.id}`) }]}
             />
             {totalPages > 1 && (
-                <div className="flex justify-center mt-6">
+                <div className="flex justify-center mt-6 max-w-full overflow-x-auto pb-1">
                     <Pagination total={totalPages} page={page} onChange={setPage} showControls />
                 </div>
             )}
@@ -144,7 +144,7 @@ function TagsList({ canManage }) {
         <div className="space-y-4">
             {canManage && (
                 <div className="flex justify-end">
-                    <Button size="sm" color="primary" startContent={<Plus className="w-4 h-4" />}
+                    <Button size="sm" color="primary" className="min-h-11 sm:min-h-9" startContent={<Plus className="w-4 h-4" />}
                         onPress={() => { setTag(EMPTY_TAG); modal.onOpen(); }}>
                         Add tag
                     </Button>
@@ -183,10 +183,10 @@ function TagsList({ canManage }) {
                     <Textarea label="Intro (landing page)" minRows={3} value={tag.description} onValueChange={set('description')} />
                     <Input label="SEO title" maxLength={70} value={tag.seo_title} onValueChange={set('seo_title')} />
                     <Textarea label="Meta description" maxLength={170} minRows={2} value={tag.seo_description} onValueChange={set('seo_description')} />
-                    <div className="grid grid-cols-2 gap-4 items-end">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:items-end">
                         <Input label="Sort order" type="number" value={tag.sort_order} onValueChange={set('sort_order')} />
-                        <label className="flex items-center gap-2 text-sm">
-                            <input type="checkbox" checked={tag.is_active} onChange={(e) => set('is_active')(e.target.checked)} />
+                        <label className="flex min-h-11 items-center gap-2 text-sm">
+                            <input type="checkbox" className="h-5 w-5" checked={tag.is_active} onChange={(e) => set('is_active')(e.target.checked)} />
                             Active
                         </label>
                     </div>
@@ -207,12 +207,13 @@ export default function LabCatalogPage() {
             title="Lab catalog"
             breadcrumbs={[{ label: 'Lab catalog' }]}
             actions={canManage && tab === 'items' ? (
-                <Button color="primary" size="sm" startContent={<Plus className="w-4 h-4" />} onPress={() => router.push('/lab-catalog/new')}>
+                <Button color="primary" size="sm" className="min-h-11 sm:min-h-9" startContent={<Plus className="w-4 h-4" />} onPress={() => router.push('/lab-catalog/new')}>
                     <span className="hidden sm:inline">New test / package</span>
+                    <span className="sm:hidden">New</span>
                 </Button>
             ) : null}
         >
-            <Tabs aria-label="Catalog sections" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))} variant="underlined">
+            <Tabs aria-label="Catalog sections" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))} variant="underlined" classNames={{ tab: 'min-h-11' }}>
                 <Tab key="items" title="Tests & packages">
                     <div className="pt-4"><CatalogItemsList canManage={canManage} /></div>
                 </Tab>

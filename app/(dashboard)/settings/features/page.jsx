@@ -55,10 +55,10 @@ export default function FeatureFlagsPage() {
                             />
                         )}
                     >
-                        <div className="flex flex-wrap items-center gap-4 text-sm">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                             <span className="text-gray-500">Turned off for:</span>
                             {CLIENT_APPS.map((app) => (
-                                <label key={app} className="flex items-center gap-1">
+                                <label key={app} className="flex min-h-11 items-center gap-2 sm:min-h-0 sm:gap-1">
                                     <input
                                         type="checkbox"
                                         disabled={!canUpdate || saving || !flag.enabled}
@@ -72,7 +72,7 @@ export default function FeatureFlagsPage() {
                                     {humanize(app)}
                                 </label>
                             ))}
-                            <span className="ml-auto text-xs text-gray-400">Source: {flag.source}</span>
+                            <span className="text-xs sm:ml-auto text-gray-400">Source: {flag.source}</span>
                         </div>
                     </SectionCard>
                 ))}

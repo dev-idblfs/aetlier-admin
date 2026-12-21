@@ -307,12 +307,12 @@ export default function EditExpensePage({ params }) {
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
                                     <p className="text-xs text-gray-600">New Receipt:</p>
-                                    <Button size="sm" color="danger" variant="flat" isIconOnly onPress={removeReceipt}><X className="w-4 h-4" /></Button>
+                                    <Button size="sm" color="danger" variant="flat" isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" onPress={removeReceipt}><X className="w-4 h-4" /></Button>
                                 </div>
                                 {receiptPreview ? (
                                     <Image src={receiptPreview} alt="Receipt preview" width={400} height={300} className="rounded-lg border" style={{ maxHeight: '160px', objectFit: 'contain' }} />
                                 ) : (
-                                    <div className="p-3 border border-dashed rounded-lg bg-gray-50 text-sm">{receiptFile.name}</div>
+                                    <div className="p-3 border border-dashed rounded-lg bg-gray-50 text-sm break-all">{receiptFile.name}</div>
                                 )}
                             </div>
                         )}

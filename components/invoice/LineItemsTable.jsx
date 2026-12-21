@@ -173,7 +173,7 @@ function LineItemsTable({
             aria-label={`Remove item ${index + 1}`}
             onPress={() => handleRemoveItem(index)}
             isDisabled={items.length === 1}
-            className="min-w-10 min-h-10"
+            className="min-h-11 min-w-11"
         >
             <Trash2 className="w-4 h-4" />
         </Button>
@@ -198,11 +198,11 @@ function LineItemsTable({
                 {items.map((item, index) => (
                     <div key={item.id || index} className="bg-white border border-gray-200 rounded-lg p-3 shadow-sm">
                         <div className="flex items-start gap-2">
-                            <span className="mt-2 text-xs font-semibold text-gray-400 tabular-nums">{index + 1}.</span>
+                            <span className="mt-3 text-xs font-semibold text-gray-400 tabular-nums">{index + 1}.</span>
                             <div className="min-w-0 flex-1">{itemCell(item, index)}</div>
                             {!readonly && removeButton(index)}
                         </div>
-                        <div className={cn('mt-3 grid gap-2', showTax ? 'grid-cols-3' : 'grid-cols-2')}>
+                        <div className={cn('mt-3 grid gap-2', showTax ? 'grid-cols-2 min-[420px]:grid-cols-3' : 'grid-cols-2')}>
                             <div className="flex min-w-0 flex-col gap-1">
                                 <span className="text-xs font-medium text-gray-600">Qty</span>
                                 {readonly ? readonlyNumber(item.quantity) : qtyInput(item, index)}
@@ -275,7 +275,7 @@ function LineItemsTable({
                         variant="flat"
                         startContent={<Plus className="w-4 h-4" />}
                         onPress={handleAddItem}
-                        className="w-full @xl:w-auto min-h-10"
+                        className="w-full @xl:w-auto min-h-11"
                     >
                         Add line item
                     </Button>

@@ -25,6 +25,26 @@ import { FormInput, FormSelect, FormSwitchRow } from '@/components/ui/FormFields
 import { SelectItem } from '@/lib/heroui';
 import { hasAnyPermission, PERMISSIONS } from '@/utils/permissions';
 import { mobilePromotionSchema, PROMOTION_PLACEMENTS } from '@/lib/validation';
+import { cn } from '@/utils/cn';
+
+const ICON_BTN = 'min-h-11 min-w-11 sm:min-h-8 sm:min-w-8';
+
+/** Tappable filter pill (44px on phones, keyboard accessible). */
+function FilterPill({ active, onClick, children }) {
+    return (
+        <button
+            type="button"
+            aria-pressed={active}
+            onClick={onClick}
+            className={cn(
+                'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors sm:min-h-8 sm:px-3',
+                active ? 'border-primary bg-primary text-white' : 'border-default-300 bg-white text-default-700 hover:bg-default-100',
+            )}
+        >
+            {children}
+        </button>
+    );
+}
 
 /** Each channel has its own placements; website banners use the web_* placements. */
 const CHANNELS = {
@@ -222,34 +242,22 @@ export default function MobilePromotionManager() {
         <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
                 {Object.entries(CHANNELS).map(([key, config]) => (
-                    <Chip
-                        key={key}
-                        variant={channel === key ? 'solid' : 'bordered'}
-                        color={channel === key ? 'primary' : 'default'}
-                        className="cursor-pointer"
-                        onClick={() => switchChannel(key)}
-                    >
+                    <FilterPill key={key} active={channel === key} onClick={() => switchChannel(key)}>
                         {config.label}
-                    </Chip>
+                    </FilterPill>
                 ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <div className="flex flex-wrap gap-2">
                     {channelConfig.filters.map(({ key, label }) => (
-                        <Chip
-                            key={key}
-                            variant={placementFilter === key ? 'solid' : 'bordered'}
-                            color={placementFilter === key ? 'primary' : 'default'}
-                            className="cursor-pointer"
-                            onClick={() => setPlacementFilter(key)}
-                        >
+                        <FilterPill key={key} active={placementFilter === key} onClick={() => setPlacementFilter(key)}>
                             {label}
-                        </Chip>
+                        </FilterPill>
                     ))}
                 </div>
                 {canCreate && (
-                    <Button color="primary" startContent={<Plus size={16} />} onPress={openCreate}>
+                    <Button color="primary" className="min-h-11 w-full sm:min-h-10 sm:w-auto" startContent={<Plus size={16} />} onPress={openCreate}>
                         Add {channel === 'web' ? 'website banner' : 'promotion'}
                     </Button>
                 )}
@@ -270,7 +278,7 @@ export default function MobilePromotionManager() {
                         >
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <p className="truncate font-medium">{row.title}</p>
+                                    <p className="min-w-0 break-words font-medium">{row.title}</p>
                                     <Chip size="sm" variant="flat">
                                         {placementLabel(row.placement)}
                                     </Chip>
@@ -285,17 +293,18 @@ export default function MobilePromotionManager() {
                                         {row.subtitle}
                                     </p>
                                 )}
-                                <p className="mt-1 text-xs text-default-400">
+                                <p className="mt-1 break-all text-xs text-default-400">
                                     CTA {row.cta_type}: {row.cta_value || '—'} · order {row.sort_order}
                                 </p>
                             </div>
-                            <div className="flex shrink-0 items-center gap-1">
+                            <div className="flex shrink-0 items-center justify-end gap-1">
                                 {canWrite && (
                                     <>
                                         <Button
                                             isIconOnly
                                             size="sm"
                                             variant="light"
+                                            className={ICON_BTN}
                                             aria-label="Move up"
                                             onPress={() => move(row, -1)}
                                         >
@@ -305,6 +314,7 @@ export default function MobilePromotionManager() {
                                             isIconOnly
                                             size="sm"
                                             variant="light"
+                                            className={ICON_BTN}
                                             aria-label="Move down"
                                             onPress={() => move(row, 1)}
                                         >
@@ -314,6 +324,7 @@ export default function MobilePromotionManager() {
                                             isIconOnly
                                             size="sm"
                                             variant="light"
+                                            className={ICON_BTN}
                                             aria-label="Edit"
                                             onPress={() => openEdit(row)}
                                         >
@@ -327,6 +338,7 @@ export default function MobilePromotionManager() {
                                         size="sm"
                                         variant="light"
                                         color="danger"
+                                        className={ICON_BTN}
                                         aria-label="Delete"
                                         onPress={() => {
                                             setToDelete(row);

@@ -55,14 +55,14 @@ export default function ImportFileCard({
                         variant="flat"
                         startContent={<Upload className="w-4 h-4" />}
                         onPress={() => inputRef.current?.click()}
-                        className="min-h-11"
+                        className="min-h-11 w-full sm:w-auto"
                     >
                         {file ? 'Choose another file' : 'Choose CSV file'}
                     </Button>
                     {file ? (
                         <div className="flex items-center gap-2 text-sm text-gray-700 min-w-0">
                             <FileText className="w-4 h-4 shrink-0 text-gray-500" />
-                            <span className="truncate">{file.name}</span>
+                            <span className="truncate min-w-0">{file.name}</span>
                             <span className="text-gray-400 shrink-0">
                                 ({Math.max(1, Math.round(file.size / 1024))} KB)
                             </span>
@@ -94,13 +94,13 @@ export default function ImportFileCard({
                     </Select>
                 </div>
 
-                <div className="flex justify-end">
+                <div className="flex sm:justify-end">
                     <Button
                         color="primary"
                         onPress={onPreview}
                         isDisabled={!file || isPreviewing}
                         isLoading={isPreviewing}
-                        className="min-h-11"
+                        className="min-h-11 w-full sm:w-auto"
                     >
                         Preview import
                     </Button>

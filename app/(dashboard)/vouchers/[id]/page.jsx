@@ -186,12 +186,12 @@ export default function VoucherDetailPage() {
                     >
                         <div className="flex flex-col sm:flex-row gap-2">
                             <Input aria-label="Claim link" readOnly value={voucher.claim_url} className="font-mono" />
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <Button variant="bordered" startContent={<Copy className="w-4 h-4" />}
                                     onPress={() => copyText(voucher.claim_url, 'Claim link')}>Copy link</Button>
                                 <Button variant="bordered" startContent={<Copy className="w-4 h-4" />}
                                     onPress={() => copyText(voucher.display_code, 'Code')}>Copy code</Button>
-                                <Button variant="light" isIconOnly aria-label="Open claim page"
+                                <Button variant="light" isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" aria-label="Open claim page"
                                     onPress={() => window.open(voucher.claim_url, '_blank', 'noopener')}>
                                     <ExternalLink className="w-4 h-4" />
                                 </Button>

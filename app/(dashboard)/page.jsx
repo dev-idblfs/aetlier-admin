@@ -90,7 +90,7 @@ function QuickLink({ href, icon: Icon, label, count, accent = false }) {
                 <span className="truncate text-sm font-medium text-gray-900">{label}</span>
             </span>
             {count > 0 ? (
-                <span className="rounded-full bg-warning-100 px-2 py-0.5 text-xs font-medium text-warning-700">{count}</span>
+                <span className="shrink-0 rounded-full bg-warning-100 px-2 py-0.5 text-xs font-medium text-warning-700">{count}</span>
             ) : null}
         </Link>
     );

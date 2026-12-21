@@ -137,7 +137,7 @@ export default function DoctorServiceAssignments({ doctorId }) {
                 title="Services offered"
                 description="Select treatments this doctor performs. Online Consultation is online-only; other services are typically in-clinic. Modes can be adjusted per service."
             >
-                <div className="divide-y divide-gray-100 border border-gray-100 rounded-lg max-h-96 overflow-y-auto">
+                <div className="divide-y divide-gray-100 border border-gray-100 rounded-lg max-h-[60dvh] sm:max-h-96 overflow-y-auto">
                     {allServices.length === 0 ? (
                         <p className="text-sm text-gray-500 p-3">No active services found.</p>
                     ) : (
@@ -146,7 +146,7 @@ export default function DoctorServiceAssignments({ doctorId }) {
                             const isOn = Boolean(selected[serviceId]);
                             const modes = selected[serviceId] || {};
                             return (
-                                <div key={serviceId} className="p-3 hover:bg-gray-50/80">
+                                <div key={serviceId} className="p-3 min-h-11 hover:bg-gray-50/80">
                                     <div className="flex items-start gap-3">
                                         <Checkbox
                                             aria-label={service.name}
@@ -167,7 +167,7 @@ export default function DoctorServiceAssignments({ doctorId }) {
                                         </Checkbox>
                                     </div>
                                     {isOn && (
-                                        <div className="flex flex-wrap gap-4 pl-8 pt-2">
+                                        <div className="flex flex-wrap gap-x-4 gap-y-2 pl-8 pt-2">
                                             <Checkbox
                                                 size="sm"
                                                 isSelected={Boolean(modes.supports_in_person)}

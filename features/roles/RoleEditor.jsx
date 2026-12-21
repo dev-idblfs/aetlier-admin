@@ -190,14 +190,14 @@ export default function RoleEditor({ roleId = null, startFromRoleId = null }) {
 
     const title = isNew ? 'New role' : role.name;
     const headerActions = !isNew ? (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
             {hasPermission(authUser, PERMISSIONS.ROLE_CREATE) ? (
-                <Button size="sm" variant="flat" startContent={<Copy className="h-4 w-4" />} onPress={() => router.push(`/roles/new?from=${roleId}`)}>
+                <Button size="sm" variant="flat" className="min-h-11 sm:min-h-8" startContent={<Copy className="h-4 w-4" />} onPress={() => router.push(`/roles/new?from=${roleId}`)}>
                     Duplicate
                 </Button>
             ) : null}
             {canDelete && !isSystem ? (
-                <Button size="sm" variant="flat" color="danger" startContent={<Trash2 className="h-4 w-4" />} onPress={() => setConfirmDelete(true)}>
+                <Button size="sm" variant="flat" color="danger" className="min-h-11 sm:min-h-8" startContent={<Trash2 className="h-4 w-4" />} onPress={() => setConfirmDelete(true)}>
                     Delete
                 </Button>
             ) : null}
@@ -228,7 +228,7 @@ export default function RoleEditor({ roleId = null, startFromRoleId = null }) {
                     selectedKey={tab}
                     onSelectionChange={setTab}
                     variant="underlined"
-                    classNames={{ tabList: 'w-full overflow-x-auto', panel: 'pt-4' }}
+                    classNames={{ tabList: 'w-full overflow-x-auto', tab: 'min-h-11 shrink-0 whitespace-nowrap', panel: 'pt-4' }}
                 >
                     <Tab key="details" title={<span className="flex items-center gap-2"><Shield className="h-4 w-4" />Details{detailsDirty ? ' •' : ''}</span>}>
                         <div className="grid max-w-3xl grid-cols-1 gap-3">

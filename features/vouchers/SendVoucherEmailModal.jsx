@@ -106,7 +106,7 @@ function SendVoucherEmailForm({ voucher, isOpen, onOpenChange }) {
                                 title="Email preview"
                                 srcDoc={preview.html}
                                 sandbox=""
-                                className="w-full h-[560px] border-0"
+                                className="w-full h-96 sm:h-[560px] border-0"
                             />
                         )}
                     </div>

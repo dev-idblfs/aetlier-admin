@@ -74,7 +74,7 @@ export default function FormModal({
                                         handleClose();
                                         modalOnClose();
                                     }}
-                                    className="w-full sm:w-auto order-2 sm:order-1"
+                                    className="max-sm:min-h-11 w-full sm:w-auto order-2 sm:order-1"
                                     isDisabled={isLoading}
                                 >
                                     {cancelLabel}
@@ -84,7 +84,7 @@ export default function FormModal({
                                     onPress={onSubmit}
                                     isLoading={isLoading}
                                     isDisabled={isDisabled || isLoading}
-                                    className="w-full sm:w-auto order-1 sm:order-2"
+                                    className="max-sm:min-h-11 w-full sm:w-auto order-1 sm:order-2"
                                 >
                                     {submitLabel}
                                 </Button>

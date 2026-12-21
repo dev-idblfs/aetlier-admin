@@ -180,14 +180,14 @@ export default function LeadsPage() {
                 const userEmail = row.user?.email;
                 const userSearchHref = userEmail ? `/users?search=${encodeURIComponent(userEmail)}` : null;
                 return (
-                    <div>
+                    <div className="min-w-0 break-words">
                         {userSearchHref ? (
                             <EntityLink href={userSearchHref} className="font-medium">{name}</EntityLink>
                         ) : (
                             <p className="font-medium text-gray-900">{name}</p>
                         )}
                         {row.user?.email && (
-                            <p className="text-xs text-gray-500 flex items-center gap-1">
+                            <p className="text-xs text-gray-500 flex items-center gap-1 break-all">
                                 <Mail className="w-3 h-3" />
                                 {row.user.email}
                             </p>
@@ -240,7 +240,7 @@ export default function LeadsPage() {
                             const val = [...keys][0];
                             if (val && val !== row.status) handleStatusUpdate(row, val);
                         }}
-                        classNames={{ trigger: 'min-h-unit-8 h-8' }}
+                        classNames={{ trigger: 'min-h-11 sm:min-h-8 h-auto sm:h-8', base: 'min-w-32' }}
                     >
                         {LEAD_STATUSES.map((s) => (
                             <SelectItem key={s} value={s}>
@@ -278,6 +278,7 @@ export default function LeadsPage() {
                     onPress={onExportOpen}
                     aria-label={exportsSelection ? `Export ${exportCount} selected` : 'Export all'}
                     isDisabled={!exportCount}
+                    className="min-h-11"
                 >
                     <span className="hidden sm:inline">
                         {exportsSelection ? `Export (${exportCount})` : 'Export all'}
@@ -301,7 +302,7 @@ export default function LeadsPage() {
                             key="all"
                             variant={!statusFilter ? 'solid' : 'bordered'}
                             color={!statusFilter ? 'primary' : 'default'}
-                            className="cursor-pointer"
+                            className="cursor-pointer min-h-9 sm:min-h-0"
                             onClick={() => { setStatusFilter(''); setCurrentPage(1); }}
                         >
                             All
@@ -311,7 +312,7 @@ export default function LeadsPage() {
                                 key={s}
                                 variant={statusFilter === s ? 'solid' : 'bordered'}
                                 color={statusFilter === s ? STATUS_COLORS[s] : 'default'}
-                                className="cursor-pointer"
+                                className="cursor-pointer min-h-9 sm:min-h-0"
                                 onClick={() => handleStatusFilterChange(s)}
                             >
                                 {s}

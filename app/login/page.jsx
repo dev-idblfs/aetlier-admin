@@ -117,8 +117,8 @@ function LoginContent() {
   }
 
   return (
-    <div className="min-h-dvh bg-gray-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+    <div className="min-h-dvh bg-gray-50 flex items-start sm:items-center justify-center px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-5 sm:p-8 shadow-sm">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-gray-900">Aetlier Admin</h1>
           <p className="mt-1 text-sm text-gray-500">Sign in to the staff portal</p>

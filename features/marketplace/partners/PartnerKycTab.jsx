@@ -122,7 +122,7 @@ export default function PartnerKycTab({ partner, canManage }) {
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <StatusBadge status={d.status} />
-                                    <Button size="sm" variant="light" isIconOnly aria-label="Open document" onPress={() => openDocument(d.id)}>
+                                    <Button size="sm" variant="light" isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" aria-label="Open document" onPress={() => openDocument(d.id)}>
                                         <Download className="w-4 h-4" />
                                     </Button>
                                     {canManage && d.status === 'pending' && (
@@ -159,7 +159,7 @@ export default function PartnerKycTab({ partner, canManage }) {
                 {partner.accreditation_records?.length ? (
                     <ul className="divide-y divide-gray-100">
                         {partner.accreditation_records.map((a) => (
-                            <li key={a.id} className="py-2 flex items-center justify-between gap-3">
+                            <li key={a.id} className="py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                                 <div>
                                     <p className="font-medium text-gray-900">{a.body} · {a.certificate_number}</p>
                                     <p className="text-xs text-gray-500">
@@ -169,7 +169,7 @@ export default function PartnerKycTab({ partner, canManage }) {
                                 <div className="flex items-center gap-2">
                                     <StatusBadge status={a.is_valid ? 'active' : 'expired'} label={a.is_valid ? 'Valid' : 'Not valid'} />
                                     {canManage && (
-                                        <Button isIconOnly size="sm" variant="light" color="danger" aria-label="Delete accreditation"
+                                        <Button isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" size="sm" variant="light" color="danger" aria-label="Delete accreditation"
                                             onPress={async () => {
                                                 try {
                                                     await deleteAccreditation({ partnerId: partner.id, accreditationId: a.id }).unwrap();
@@ -217,7 +217,7 @@ export default function PartnerKycTab({ partner, canManage }) {
                         onChange={(v) => setAcc('body')(v || 'NABL')} />
                     <Input label="Certificate number" isRequired value={accreditation.certificate_number}
                         onValueChange={setAcc('certificate_number')} />
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input label="Valid from" type="date" isRequired value={accreditation.valid_from} onValueChange={setAcc('valid_from')} />
                         <Input label="Valid until" type="date" isRequired value={accreditation.valid_until} onValueChange={setAcc('valid_until')} />
                     </div>

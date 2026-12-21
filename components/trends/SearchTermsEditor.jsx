@@ -18,7 +18,7 @@ export default function SearchTermsEditor({ terms, onChange, onReset, isResettin
           The daily research searches terms that are switched on, lowest run order first. Under the daily cap,
           the top of the list always runs.
         </p>
-        <Button size="sm" variant="outline" isLoading={isResetting} onPress={onReset}>
+        <Button size="sm" variant="outline" className="min-h-11 sm:min-h-8" isLoading={isResetting} onPress={onReset}>
           Reset to website list
         </Button>
       </div>
@@ -59,7 +59,7 @@ export default function SearchTermsEditor({ terms, onChange, onReset, isResettin
 
 function TermRow({ term, onToggle, onEdit, onPriority, onRemove }) {
   return (
-    <li className="flex flex-wrap items-center gap-3 py-2">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:py-2">
       <label className="flex items-center gap-2 text-xs text-default-600">
         <input
           type="checkbox"
@@ -71,7 +71,7 @@ function TermRow({ term, onToggle, onEdit, onPriority, onRemove }) {
         On
       </label>
       <input
-        className="min-w-0 flex-1 rounded-lg border border-default-200 px-2 py-1 text-sm"
+        className="min-w-0 flex-1 min-h-11 rounded-lg border border-default-200 px-3 py-2 text-sm sm:min-h-0 sm:px-2 sm:py-1"
         value={term.term}
         onChange={(e) => onEdit(e.target.value)}
         aria-label="Search term"
@@ -82,17 +82,17 @@ function TermRow({ term, onToggle, onEdit, onPriority, onRemove }) {
           type="number"
           min={1}
           max={999}
-          className="w-16 rounded-lg border border-default-200 px-2 py-1 text-sm"
+          className="w-16 min-h-11 rounded-lg border border-default-200 px-3 py-2 text-sm sm:min-h-0 sm:px-2 sm:py-1"
           value={term.priority ?? 100}
           onChange={(e) => onPriority(Number(e.target.value) || 100)}
           aria-label="Run order"
         />
       </label>
-      <span className="text-xs text-default-500 truncate max-w-xs" title={term.source_label}>
+      <span className="text-xs text-default-500 truncate max-w-full sm:max-w-xs" title={term.source_label}>
         {term.source_label || 'No source'}
         {term.source_slug ? ` · ${term.source_slug}` : ''}
       </span>
-      <button type="button" className="text-xs text-danger-700 underline" onClick={onRemove}>
+      <button type="button" className="min-h-11 px-2 text-xs text-danger-700 underline sm:min-h-0 sm:px-0" onClick={onRemove}>
         Remove
       </button>
     </li>
@@ -114,13 +114,13 @@ function AddTerm({ onAdd, isDuplicate: duplicate }) {
   return (
     <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
       <input
-        className="min-w-0 flex-1 rounded-lg border border-default-200 px-2 py-1 text-sm"
+        className="min-w-0 flex-1 min-h-11 rounded-lg border border-default-200 px-3 py-2 text-sm sm:min-h-0 sm:px-2 sm:py-1"
         placeholder="Add a search term"
         value={text}
         onChange={(e) => setText(e.target.value)}
         aria-label="New search term"
       />
-      <Button size="sm" type="submit" variant="outline" isDisabled={!trimmed || Boolean(clash)}>
+      <Button size="sm" type="submit" variant="outline" className="min-h-11 sm:min-h-8" isDisabled={!trimmed || Boolean(clash)}>
         Add
       </Button>
       {clash && <span className="text-xs text-warning-800">Already in this group.</span>}

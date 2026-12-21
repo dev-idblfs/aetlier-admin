@@ -59,11 +59,11 @@ export default function DocumentReviewCard({ doc, onUpdated }) {
 
   return (
     <div className="p-3 bg-gray-50 rounded-lg border border-gray-100 space-y-2">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="w-4 h-4 text-gray-400 shrink-0" />
-          <div>
-            <p className="text-sm font-medium text-gray-700 truncate">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-gray-700 break-words">
               {formatDocumentType(doc.document_type)}
             </p>
             <p className="text-xs text-gray-400">
@@ -71,7 +71,7 @@ export default function DocumentReviewCard({ doc, onUpdated }) {
             </p>
           </div>
         </div>
-        <Button size="sm" variant="flat" onPress={handlePreview}>
+        <Button size="sm" variant="flat" className="min-h-11 w-full sm:min-h-0 sm:w-auto" onPress={handlePreview}>
           Preview <ExternalLink className="w-3 h-3 ml-1" />
         </Button>
       </div>
@@ -87,7 +87,7 @@ export default function DocumentReviewCard({ doc, onUpdated }) {
               minRows={2}
             />
           )}
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row [&>button]:min-h-11 sm:[&>button]:min-h-0">
             <Button
               size="sm"
               color="success"

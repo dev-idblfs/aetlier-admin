@@ -70,7 +70,7 @@ export default function AudienceEditor({ audience, onSaved, onClose }) {
           <AudiencePreviewPanel filter={form.filter} hint="Add a condition to see who matches." />
         </>
       )}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end [&>button]:min-h-11 [&>button]:w-full sm:[&>button]:w-auto">
         <Button variant="flat" onPress={onClose}>Cancel</Button>
         <Button color="primary" onPress={save} isLoading={isLoading}>Save audience</Button>
       </div>

@@ -247,17 +247,17 @@ export default function NewExpensePage() {
                                 <p className="text-xs text-gray-400 mt-1">PNG, JPG, or PDF up to 5MB</p>
                             </div>
                         ) : (
-                            <div className="relative border rounded-lg p-3">
-                                <button onClick={removeReceipt} type="button" className="absolute top-2 right-2 p-1 bg-gray-100 rounded-full hover:bg-gray-200 z-10">
+                            <div className="relative border rounded-lg p-3 pr-12">
+                                <button onClick={removeReceipt} type="button" aria-label="Remove receipt" className="absolute top-1 right-1 p-2.5 bg-gray-100 rounded-full hover:bg-gray-200 z-10 min-w-11 min-h-11 flex items-center justify-center">
                                     <X className="w-4 h-4 text-gray-600" />
                                 </button>
                                 {receiptPreview ? (
                                     <img src={receiptPreview} alt="Receipt preview" className="max-h-40 mx-auto rounded" />
                                 ) : (
-                                    <div className="flex items-center gap-3 p-2">
+                                    <div className="flex items-center gap-3 p-2 min-w-0">
                                         <Receipt className="w-7 h-7 text-gray-400" />
-                                        <div>
-                                            <p className="font-medium text-sm">{receiptFile.name}</p>
+                                        <div className="min-w-0">
+                                            <p className="font-medium text-sm break-all">{receiptFile.name}</p>
                                             <p className="text-xs text-gray-500">{(receiptFile.size / 1024).toFixed(1)} KB</p>
                                         </div>
                                     </div>

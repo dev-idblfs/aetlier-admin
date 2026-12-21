@@ -176,7 +176,7 @@ export default function PartnerCapacityTab({ partner, canManage }) {
                 {exceptions.length ? (
                     <ul className="divide-y divide-gray-100">
                         {exceptions.map((x) => (
-                            <li key={x.id} className="py-2 flex items-center justify-between gap-3">
+                            <li key={x.id} className="py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                                 <div>
                                     <p className="font-medium text-gray-900">
                                         {x.on_date} · {x.capacity_override === 0 ? 'Closed' : `Capacity ${x.capacity_override}`}
@@ -189,7 +189,7 @@ export default function PartnerCapacityTab({ partner, canManage }) {
                                     </p>
                                 </div>
                                 {canManage && (
-                                    <Button isIconOnly size="sm" variant="light" color="danger" aria-label="Delete exception"
+                                    <Button isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" size="sm" variant="light" color="danger" aria-label="Delete exception"
                                         onPress={async () => {
                                             try {
                                                 await deleteException({ partnerId, exceptionId: x.id }).unwrap();
@@ -266,7 +266,7 @@ export default function PartnerCapacityTab({ partner, canManage }) {
                             ))}
                         </div>
                     )}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input label="From" type="time" value={template.start_time} onValueChange={setT('start_time')} />
                         <Input label="To" type="time" value={template.end_time} onValueChange={setT('end_time')} />
                         <Input label="Slot length (min)" type="number" min="10" step="5" value={template.slot_minutes}
@@ -294,7 +294,7 @@ export default function PartnerCapacityTab({ partner, canManage }) {
                         options={toOptions(FULFILLMENT_MODES)} onChange={setE('fulfillment_mode')} />
                     <SimpleSelect label="Centre (optional)" placeholder="All" value={exception.partner_location_id}
                         options={locationOptions} onChange={setE('partner_location_id')} />
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input label="From (optional)" type="time" value={exception.start_time} onValueChange={setE('start_time')} />
                         <Input label="To (optional)" type="time" value={exception.end_time} onValueChange={setE('end_time')} />
                     </div>

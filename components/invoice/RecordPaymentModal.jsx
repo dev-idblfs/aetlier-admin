@@ -96,13 +96,13 @@ export default function RecordPaymentModal({
                 backdrop: 'bg-black/50 backdrop-blur-sm',
                 base: 'border border-gray-200 bg-white shadow-xl',
                 header: 'border-b border-gray-100 pb-3',
-                body: 'py-6',
-                footer: 'border-t border-gray-100 pt-4',
+                body: 'min-h-0 overflow-y-auto py-4 sm:py-6',
+                footer: 'border-t border-gray-100 pt-3 sm:pt-4',
             }}
         >
             <ModalContent>
                 <FormProvider {...methods}>
-                    <form onSubmit={onFormSubmit}>
+                    <form onSubmit={onFormSubmit} className="flex min-h-0 flex-1 flex-col">
                         <ModalHeader className="flex flex-col gap-1">
                             <span>Record Payment</span>
                             {invoiceNumber && (
@@ -112,11 +112,11 @@ export default function RecordPaymentModal({
                             )}
                         </ModalHeader>
 
-                        <ModalBody className="flex flex-col gap-6">
+                        <ModalBody className="flex min-h-0 flex-col gap-4 sm:gap-6">
                             {/* Balance due — matches invoice summary total styling */}
-                            <div className="p-4 bg-primary-50 rounded-lg border-2 border-primary-200">
+                            <div className="p-3 sm:p-4 bg-primary-50 rounded-lg border-2 border-primary-200">
                                 <p className="text-sm text-gray-600 mb-1">Balance due</p>
-                                <p className="text-3xl font-bold text-primary-600 tabular-nums">
+                                <p className="text-2xl sm:text-3xl font-bold text-primary-600 tabular-nums">
                                     {formatCurrency(maxAmount)}
                                 </p>
                             </div>
@@ -156,9 +156,8 @@ export default function RecordPaymentModal({
                                 />
                                 <Button
                                     type="button"
-                                    size="sm"
                                     variant="flat"
-                                    className="text-primary"
+                                    className="min-h-11 w-full text-primary sm:w-auto"
                                     onPress={() => setValue('amount', maxAmount, { shouldValidate: true })}
                                 >
                                     Pay full balance
@@ -184,7 +183,7 @@ export default function RecordPaymentModal({
                                                             key={method.value}
                                                             type="button"
                                                             className={cn(
-                                                                'px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors text-left',
+                                                                'min-h-11 px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors text-left',
                                                                 selected
                                                                     ? 'border-primary-500 bg-primary-50 text-primary-700 ring-1 ring-primary-200'
                                                                     : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50'
@@ -229,10 +228,11 @@ export default function RecordPaymentModal({
                             />
                         </ModalBody>
 
-                        <ModalFooter className="gap-2">
+                        <ModalFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                             <Button
                                 type="button"
                                 variant="flat"
+                                className="min-h-11 w-full sm:w-auto"
                                 onPress={handleClose}
                                 isDisabled={isLoading}
                             >
@@ -241,6 +241,7 @@ export default function RecordPaymentModal({
                             <Button
                                 type="submit"
                                 color="primary"
+                                className="min-h-11 w-full sm:w-auto"
                                 isLoading={isLoading}
                                 isDisabled={maxAmount <= 0}
                             >

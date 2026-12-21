@@ -74,7 +74,7 @@ export default function TrendsPage() {
                     key={option.value}
                     size="sm"
                     variant={language === option.value ? 'primary' : 'ghost'}
-                    className={language === option.value ? '' : 'border border-default-200'}
+                    className={`min-h-11 sm:min-h-8 ${language === option.value ? '' : 'border border-default-200'}`}
                     aria-pressed={language === option.value}
                     onPress={() => setLanguage(option.value)}
                   >

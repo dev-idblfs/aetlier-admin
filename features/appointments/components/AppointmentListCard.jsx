@@ -41,7 +41,7 @@ export default function AppointmentListCard({
       <CardBody className="p-4">
         <div className="flex items-start justify-between gap-3">
           {canSelect ? (
-            <div onClick={(e) => e.stopPropagation()}>
+            <div className="flex min-h-11 min-w-8 shrink-0 items-center" onClick={(e) => e.stopPropagation()}>
               <Checkbox
                 isSelected={isSelected}
                 onValueChange={onSelect}
@@ -68,7 +68,7 @@ export default function AppointmentListCard({
           {actions.length > 0 ? (
             <Dropdown>
               <DropdownTrigger>
-                <Button variant="light" isIconOnly size="sm" aria-label="More actions">
+                <Button variant="light" isIconOnly size="sm" className="min-h-11 min-w-11 shrink-0 -mr-2 -mt-2" aria-label="More actions">
                   <MoreVertical className="w-4 h-4" />
                 </Button>
               </DropdownTrigger>
@@ -93,7 +93,7 @@ export default function AppointmentListCard({
 
         <Divider className="my-3" />
 
-        <div className="grid grid-cols-2 gap-3 text-sm">
+        <div className="grid grid-cols-1 gap-3 text-sm min-[420px]:grid-cols-2 [&>div]:min-w-0">
           <div>
             <p className="text-gray-500">Service</p>
             <p className="font-medium text-gray-900 truncate">
@@ -108,7 +108,7 @@ export default function AppointmentListCard({
           </div>
           <div>
             <p className="text-gray-500">When</p>
-            <p className="font-medium text-gray-900">
+            <p className="font-medium text-gray-900 break-words">
               {formatDate(apt.appointment_date || apt.preferred_date)}
               {' · '}
               {formatTime(apt.appointment_time || apt.preferred_time)}

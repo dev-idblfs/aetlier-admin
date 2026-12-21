@@ -108,10 +108,10 @@ export default function AuditTimeline({
               {entry.created_at && ` · ${new Date(entry.created_at).toLocaleString()}`}
             </p>
             {formatChanges(entry.changes) && (
-              <p className="text-xs text-gray-400 mt-0.5">{formatChanges(entry.changes)}</p>
+              <p className="text-xs text-gray-400 mt-0.5 break-words">{formatChanges(entry.changes)}</p>
             )}
             {entry.metadata?.rejection_reason && (
-              <p className="text-xs text-red-600 mt-0.5">{entry.metadata.rejection_reason}</p>
+              <p className="text-xs text-red-600 mt-0.5 break-words">{entry.metadata.rejection_reason}</p>
             )}
           </li>
         ))}

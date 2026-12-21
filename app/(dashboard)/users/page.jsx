@@ -224,7 +224,7 @@ export default function UsersPage() {
                             name={row.name || 'U'}
                             size="sm"
                         />
-                        <div>
+                        <div className="min-w-0">
                             <p className="font-medium text-gray-900">{row.name || 'Unknown'}</p>
                             <p className="text-sm text-gray-500">{row.email}</p>
                         </div>
@@ -297,7 +297,7 @@ export default function UsersPage() {
             title="Users"
             breadcrumbs={[{ label: 'Users' }]}
             actions={(canCreate || canView) ? (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                     {canCreate && (
                         <Button
                             color="primary"
@@ -437,7 +437,7 @@ export default function UsersPage() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-                <div className="flex justify-center mt-6">
+                <div className="flex justify-center mt-6 max-w-full overflow-x-auto">
                     <Pagination
                         total={totalPages}
                         page={currentPage}
@@ -448,7 +448,7 @@ export default function UsersPage() {
                         showControls
                         classNames={{
                             wrapper: "gap-2",
-                            item: "w-8 h-8 text-sm",
+                            item: "w-9 h-9 sm:w-8 sm:h-8 text-sm",
                         }}
                     />
                 </div>

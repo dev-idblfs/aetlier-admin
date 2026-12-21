@@ -62,7 +62,7 @@ export default function ReelIdeaCard({ idea, onApprove, onReject, onMarkShot, on
   };
 
   return (
-    <article className="rounded-2xl border border-default-200 bg-content1 p-5 space-y-4">
+    <article className="rounded-2xl border border-default-200 bg-content1 p-4 sm:p-5 space-y-4">
       <header className="flex flex-wrap items-center gap-2">
         {idea.trend_topic && (
           <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-xs text-primary-700">
@@ -114,7 +114,7 @@ export default function ReelIdeaCard({ idea, onApprove, onReject, onMarkShot, on
           )}
 
           <p className="text-xs text-default-500">Saving returns the idea to To review so it can be checked again.</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 [&>button]:min-h-11 sm:[&>button]:min-h-8">
             <Button type="submit" size="sm" isLoading={isSaving}>Save changes</Button>
             <Button size="sm" variant="ghost" isDisabled={isSaving} onPress={() => setEditing(false)}>
               Cancel
@@ -174,7 +174,7 @@ export default function ReelIdeaCard({ idea, onApprove, onReject, onMarkShot, on
             </details>
           )}
 
-          <footer className="flex flex-wrap items-center gap-2 border-t border-default-200 pt-4">
+          <footer className="flex flex-wrap items-center gap-2 border-t border-default-200 pt-4 [&>button]:min-h-11 sm:[&>button]:min-h-8">
             {status !== 'approved' && status !== 'shot' && (
               <Button
                 size="sm"

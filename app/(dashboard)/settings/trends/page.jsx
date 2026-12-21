@@ -50,12 +50,12 @@ function toForm(s) {
 
 function SettingsCard({ step, title, description, children }) {
   return (
-    <section className="rounded-2xl border border-default-200 bg-content1 p-5 md:p-6 space-y-4">
+    <section className="rounded-2xl border border-default-200 bg-content1 p-4 md:p-6 space-y-4">
       <header className="flex items-start gap-3">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-sm font-semibold text-primary-700">
           {step}
         </span>
-        <div>
+        <div className="min-w-0">
           <h2 className="font-semibold text-default-900">{title}</h2>
           {description && <p className="text-sm text-default-500">{description}</p>}
         </div>
@@ -143,10 +143,10 @@ export default function TrendSettingsPage() {
           <div className="divide-y divide-default-200 rounded-xl border border-default-200">
             {SOURCE_KEYS.map((key) => (
               <div key={key} className="flex flex-wrap items-center justify-between gap-3 p-3">
-                <label className="flex items-center gap-3">
+                <label className="flex min-h-11 min-w-0 items-center gap-3">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 accent-primary-600"
+                    className="h-5 w-5 shrink-0 accent-primary-600"
                     checked={form.sources[key].enabled}
                     onChange={(e) => setSource(key, { enabled: e.target.checked })}
                   />
@@ -162,7 +162,7 @@ export default function TrendSettingsPage() {
                     min={0}
                     aria-label={`Daily call limit for ${SOURCE_INFO[key].label}`}
                     disabled={!form.sources[key].enabled}
-                    className="w-20 rounded-lg border border-default-200 bg-content1 p-1.5 text-right disabled:opacity-50"
+                    className="h-11 w-24 rounded-lg border border-default-200 bg-content1 p-1.5 text-right sm:h-9 sm:w-20 disabled:opacity-50"
                     value={form.sources[key].daily_cap}
                     onChange={(e) => setSource(key, { daily_cap: Number(e.target.value) })}
                   />
@@ -174,12 +174,12 @@ export default function TrendSettingsPage() {
         </SettingsCard>
 
         <SettingsCard step="3" title="When and how" description="Runs happen once a day at the time below.">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <label className="block">
               <span className="text-sm font-medium text-default-800">Run time (IST)</span>
               <input
                 type="time"
-                className="mt-1.5 w-full rounded-lg border border-default-200 bg-content1 p-2.5"
+                className="mt-1.5 block min-h-11 w-full min-w-0 rounded-lg border border-default-200 bg-content1 p-2.5"
                 value={form.schedule.run_time_ist}
                 onChange={(e) => set('schedule', { ...form.schedule, run_time_ist: e.target.value })}
               />
@@ -191,7 +191,7 @@ export default function TrendSettingsPage() {
                 type="number"
                 min={3}
                 max={5}
-                className="mt-1.5 w-full rounded-lg border border-default-200 bg-content1 p-2.5"
+                className="mt-1.5 block min-h-11 w-full min-w-0 rounded-lg border border-default-200 bg-content1 p-2.5"
                 value={form.schedule.ideas_per_run}
                 onChange={(e) => set('schedule', { ...form.schedule, ideas_per_run: Number(e.target.value) })}
               />
@@ -199,7 +199,7 @@ export default function TrendSettingsPage() {
             <label className="block">
               <span className="text-sm font-medium text-default-800">Default language</span>
               <select
-                className="mt-1.5 w-full rounded-lg border border-default-200 bg-content1 p-2.5"
+                className="mt-1.5 block min-h-11 w-full min-w-0 rounded-lg border border-default-200 bg-content1 p-2.5"
                 value={form.language}
                 onChange={(e) => set('language', e.target.value)}
               >
@@ -221,7 +221,7 @@ export default function TrendSettingsPage() {
         </SettingsCard>
 
         <SettingsCard step="5" title="Clinic content" description="The team and rules the research and reel ideas follow. One item per line where noted.">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <TextAreaField
               label="Services"
               hint="One per line: name | price | what is included"
@@ -260,11 +260,11 @@ export default function TrendSettingsPage() {
           </div>
         </SettingsCard>
 
-        <div className="sticky bottom-0 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-default-200 bg-content1/95 p-4 shadow-lg backdrop-blur">
+        <div className="sticky bottom-0 z-20 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-default-200 bg-content1/95 p-4 shadow-lg backdrop-blur">
           <p className="text-sm text-default-600">
             {isDirty ? 'You have unsaved changes.' : 'All changes are saved.'}
           </p>
-          <Button type="submit" isLoading={isSaving} isDisabled={!canView || !isDirty}>
+          <Button type="submit" className="min-h-11 w-full sm:w-auto" isLoading={isSaving} isDisabled={!canView || !isDirty}>
             Save settings
           </Button>
         </div>

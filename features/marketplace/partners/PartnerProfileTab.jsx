@@ -178,7 +178,7 @@ export default function PartnerProfileTab({ partner, canManage }) {
                 {partner.contacts?.length ? (
                     <ul className="divide-y divide-gray-100">
                         {partner.contacts.map((c) => (
-                            <li key={c.id} className="py-2 flex items-center justify-between gap-3">
+                            <li key={c.id} className="py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                                 <button type="button" className="text-left" disabled={!canManage}
                                     onClick={() => { setContact({ ...EMPTY_CONTACT, ...c, email: c.email || '', phone: c.phone || '' }); contactModal.onOpen(); }}>
                                     <p className="font-medium text-gray-900">
@@ -189,7 +189,7 @@ export default function PartnerProfileTab({ partner, canManage }) {
                                     </p>
                                 </button>
                                 {canManage && (
-                                    <Button isIconOnly size="sm" variant="light" color="danger" aria-label="Remove contact"
+                                    <Button isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" size="sm" variant="light" color="danger" aria-label="Remove contact"
                                         onPress={async () => {
                                             try {
                                                 await deleteContact({ partnerId: partner.id, contactId: c.id }).unwrap();

@@ -292,6 +292,7 @@ export function SeoTab({ isEdit, pagePath, nameValue, descriptionValue, isAuto }
                         <Button
                             variant="flat"
                             size="sm"
+                            className="min-h-11 w-full sm:w-auto sm:min-h-9"
                             startContent={<Lock className="w-3.5 h-3.5" />}
                             onPress={() => setSlugUnlocked(true)}
                         >
@@ -368,13 +369,13 @@ export function VisibilityTab({ onJump }) {
                             <button
                                 type="button"
                                 onClick={() => onJump?.(item.tab)}
-                                className="w-full flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-gray-50"
+                                className="w-full min-h-11 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-gray-50"
                             >
-                                <span className="flex items-center gap-2 text-gray-800">
+                                <span className="flex min-w-0 items-center gap-2 text-gray-800">
                                     {item.ok ? (
-                                        <CheckCircle className="w-4 h-4 text-success-600" />
+                                        <CheckCircle className="w-4 h-4 shrink-0 text-success-600" />
                                     ) : (
-                                        <Circle className="w-4 h-4 text-gray-300" />
+                                        <Circle className="w-4 h-4 shrink-0 text-gray-300" />
                                     )}
                                     {item.label}
                                 </span>
@@ -440,10 +441,10 @@ export function DoctorsTab({
                     }
                 >
                     <div className="flex flex-wrap gap-2 mb-3">
-                        <Button size="sm" variant="flat" onPress={onSelectAll} isDisabled={doctorOptions.length === 0}>
+                        <Button size="sm" variant="flat" className="min-h-11 sm:min-h-9" onPress={onSelectAll} isDisabled={doctorOptions.length === 0}>
                             Select all
                         </Button>
-                        <Button size="sm" variant="light" onPress={onClear} isDisabled={selectedDoctorIds.length === 0}>
+                        <Button size="sm" variant="light" className="min-h-11 sm:min-h-9" onPress={onClear} isDisabled={selectedDoctorIds.length === 0}>
                             Clear
                         </Button>
                         <span className="text-xs text-gray-500 self-center">{selectedDoctorIds.length} selected</span>

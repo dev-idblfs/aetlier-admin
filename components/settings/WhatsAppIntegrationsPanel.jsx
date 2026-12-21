@@ -140,12 +140,12 @@ export default function WhatsAppIntegrationsPanel() {
         </div>
       )}
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6 space-y-4">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            <MessageCircle className="w-6 h-6 text-primary-600" />
+          <div className="flex min-w-0 items-start gap-3">
+            <MessageCircle className="w-6 h-6 shrink-0 text-primary-600" />
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h3 className="text-base font-semibold text-gray-900 sm:text-lg">
                 Enable WhatsApp notifications
               </h3>
               <p className="text-sm text-gray-600 max-w-xl">
@@ -178,7 +178,7 @@ export default function WhatsAppIntegrationsPanel() {
         )}
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6 space-y-4">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 space-y-4">
         <div>
           <h3 className="text-lg font-semibold text-gray-900">Meta credentials</h3>
           <p className="text-sm text-gray-600 mt-1">
@@ -251,9 +251,10 @@ export default function WhatsAppIntegrationsPanel() {
           <code>https://api.aetlier.com/api/meta/webhook</code>. Enter the Verify token above as Meta&apos;s verify
           token, and save here first.
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Button
             type="button"
+            className="min-h-11 w-full sm:w-auto"
             color="primary"
             onPress={methods.handleSubmit(handleSubmit)}
             startContent={<Save className="w-4 h-4" />}
@@ -264,6 +265,7 @@ export default function WhatsAppIntegrationsPanel() {
           </Button>
           <Button
             type="button"
+            className="min-h-11 w-full sm:w-auto"
             variant="bordered"
             startContent={<Zap className="w-4 h-4" />}
             isLoading={testing}

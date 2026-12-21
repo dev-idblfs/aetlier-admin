@@ -99,12 +99,12 @@ function NavigationItemCard({ item, onEdit, onDelete, onManagePermissions, onTog
     const hasChildren = item.children && item.children.length > 0;
 
     return (
-        <div className={`${level > 0 ? 'ml-6 border-l-2 border-gray-200 pl-4' : ''}`}>
+        <div className={`${level > 0 ? 'ml-3 border-l-2 border-gray-200 pl-2 sm:ml-6 sm:pl-4' : ''}`}>
             <Card className="mb-2">
                 <CardBody className="p-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-2 sm:flex-nowrap sm:gap-3">
                         {/* Drag Handle — visual only; reorder via sort_order field when editing */}
-                        <GripVertical className="w-4 h-4 text-gray-400" />
+                        <GripVertical className="hidden h-4 w-4 shrink-0 text-gray-400 sm:block" />
                         <Checkbox
                             isSelected={selectedIds.includes(item.id)}
                             onValueChange={() => onToggleSelect(item.id)}
@@ -115,7 +115,8 @@ function NavigationItemCard({ item, onEdit, onDelete, onManagePermissions, onTog
                         {hasChildren ? (
                             <button
                                 onClick={() => setIsExpanded(!isExpanded)}
-                                className="p-1 hover:bg-gray-100 rounded"
+                                aria-label={isExpanded ? 'Collapse' : 'Expand'}
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded hover:bg-gray-100 sm:h-8 sm:w-8"
                             >
                                 {isExpanded ? (
                                     <ChevronDown className="w-4 h-4 text-gray-500" />
@@ -124,18 +125,18 @@ function NavigationItemCard({ item, onEdit, onDelete, onManagePermissions, onTog
                                 )}
                             </button>
                         ) : (
-                            <div className="w-6" />
+                            <div className="hidden w-8 shrink-0 sm:block" />
                         )}
 
                         {/* Icon */}
-                        <div className={`p-2 rounded-lg ${item.is_active ? 'bg-primary-50' : 'bg-gray-100'}`}>
+                        <div className={`shrink-0 p-2 rounded-lg ${item.is_active ? 'bg-primary-50' : 'bg-gray-100'}`}>
                             <IconComponent className={`w-4 h-4 ${item.is_active ? 'text-primary-600' : 'text-gray-400'}`} />
                         </div>
 
                         {/* Label & Info */}
                         <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                                <span className={`font-medium ${!item.is_active ? 'text-gray-400' : ''}`}>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className={`break-words font-medium ${!item.is_active ? 'text-gray-400' : ''}`}>
                                     {item.label}
                                 </span>
                                 {!item.is_active && (
@@ -154,18 +155,20 @@ function NavigationItemCard({ item, onEdit, onDelete, onManagePermissions, onTog
                             size="sm"
                             variant="flat"
                             color="secondary"
-                            className="cursor-pointer"
+                            className="order-last ml-1 cursor-pointer sm:order-none sm:ml-0"
                             onClick={() => onManagePermissions(item)}
                         >
                             {item.permissions?.length || 0} permissions
                         </Chip>
 
                         {/* Actions */}
-                        <div className="flex items-center gap-1">
+                        <div className="flex shrink-0 items-center gap-1">
                             <Button
                                 isIconOnly
                                 size="sm"
                                 variant="light"
+                                aria-label="Edit"
+                                className="h-11 w-11 min-w-11 sm:h-8 sm:w-8 sm:min-w-8"
                                 onPress={() => onEdit(item)}
                             >
                                 <Edit className="w-4 h-4" />
@@ -175,6 +178,8 @@ function NavigationItemCard({ item, onEdit, onDelete, onManagePermissions, onTog
                                 size="sm"
                                 variant="light"
                                 color="danger"
+                                aria-label="Delete"
+                                className="h-11 w-11 min-w-11 sm:h-8 sm:w-8 sm:min-w-8"
                                 onPress={() => onDelete(item)}
                             >
                                 <Trash2 className="w-4 h-4" />
@@ -521,6 +526,7 @@ export default function NavigationManagementPage() {
                 <Button
                     color="primary"
                     size="sm"
+                    className="min-h-11 sm:min-h-8"
                     startContent={<Plus className="w-4 h-4" />}
                     onPress={() => {
                         resetForm();
@@ -642,7 +648,7 @@ export default function NavigationManagementPage() {
                 submitLabel="Save Permissions"
                 size="2xl"
             >
-                <div className="space-y-2 max-h-96 overflow-y-auto">
+                <div className="space-y-2 max-h-[55dvh] overflow-y-auto sm:max-h-96">
                     <p className="text-sm text-gray-500 mb-4">
                         Select which permissions are required to view this navigation item.
                         Users with any of the selected permissions will see this item.
@@ -667,8 +673,8 @@ export default function NavigationManagementPage() {
                                             onValueChange={() => togglePermission(perm.id)}
                                             aria-label={`Select permission ${perm.name}`}
                                         />
-                                        <div>
-                                            <p className="font-mono text-sm">{perm.name}</p>
+                                        <div className="min-w-0">
+                                            <p className="break-all font-mono text-sm">{perm.name}</p>
                                             {perm.description && (
                                                 <p className="text-xs text-gray-500">{perm.description}</p>
                                             )}

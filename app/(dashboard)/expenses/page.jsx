@@ -168,7 +168,7 @@ export default function ExpensesPage() {
                 { label: 'Expenses' },
             ]}
             actions={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <LinkButton
                         href="/expenses/categories"
                         variant="flat"
@@ -205,7 +205,7 @@ export default function ExpensesPage() {
                                 const value = Array.from(keys)[0] || 'all';
                                 setCategoryFilter(value === 'all' ? '' : value);
                             }}
-                            className="w-full sm:w-40"
+                            className="w-full sm:w-40 min-w-0"
                             size="sm"
                             classNames={{ trigger: 'bg-white' }}
                         >
@@ -222,7 +222,7 @@ export default function ExpensesPage() {
                                 const value = Array.from(keys)[0] || 'all';
                                 setStatusFilter(value === 'all' ? '' : value);
                             }}
-                            className="w-full sm:w-32"
+                            className="w-full sm:w-32 min-w-0"
                             size="sm"
                             classNames={{ trigger: 'bg-white' }}
                         >
@@ -233,7 +233,7 @@ export default function ExpensesPage() {
                             ))}
                         </Select>
                         {(search || categoryFilter || statusFilter) && (
-                            <Button variant="flat" size="sm" onPress={() => { setSearch(''); setCategoryFilter(''); setStatusFilter(''); }}>
+                            <Button variant="flat" size="sm" className="w-full sm:w-auto min-h-11 sm:min-h-0" onPress={() => { setSearch(''); setCategoryFilter(''); setStatusFilter(''); }}>
                                 Clear
                             </Button>
                         )}
@@ -341,7 +341,7 @@ function ExpenseMobileCard({ expense, actions, onClick }) {
                     <MobileCard.Title>{expense.description}</MobileCard.Title>
                     <MobileCard.Subtitle>{expense.vendor || 'No vendor'}</MobileCard.Subtitle>
                 </div>
-                <div className="text-right">
+                <div className="text-right shrink-0">
                     <p className="font-semibold text-red-600">-{formatCurrency(expense.amount)}</p>
                     <StatusBadge status={expense.payment_status} type="payment" />
                 </div>

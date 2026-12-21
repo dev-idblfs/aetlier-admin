@@ -112,7 +112,7 @@ export default function AppointmentDetailPage() {
   if (!appointment) {
     return (
       <div className="flex flex-col items-center justify-center py-24">
-        <p className="mb-4 text-gray-600">Appointment not found</p>
+        <p className="mb-4 text-center text-gray-600">Appointment not found</p>
         <Button onPress={() => router.push('/appointments')}>Back to list</Button>
       </div>
     )
@@ -183,7 +183,7 @@ export default function AppointmentDetailPage() {
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
           Primary actions
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:min-h-11 [&>button]:min-w-0 sm:[&>button]:min-h-0">
           {isOnline ? (
             <ConsultationJoinButton appointment={appointment} size="md" />
           ) : null}
@@ -300,7 +300,7 @@ export default function AppointmentDetailPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <HeroCard className="lg:col-span-2">
+        <HeroCard className="min-w-0 lg:col-span-2">
           <CardBody className="p-4 md:p-6">
             <AppointmentDetailBody appointment={appointment} />
           </CardBody>
@@ -312,6 +312,7 @@ export default function AppointmentDetailPage() {
             {canPrescribe ? (
               <Button
                 fullWidth
+                className="min-h-11"
                 variant="bordered"
                 color="secondary"
                 startContent={<FileCheck className="h-4 w-4" />}
@@ -327,6 +328,7 @@ export default function AppointmentDetailPage() {
             {canEdit ? (
               <Button
                 fullWidth
+                className="min-h-11"
                 variant="bordered"
                 startContent={<Edit className="h-4 w-4" />}
                 onPress={() =>
@@ -339,6 +341,7 @@ export default function AppointmentDetailPage() {
             {canDelete && appointment.status !== 'cancelled' ? (
               <Button
                 fullWidth
+                className="min-h-11"
                 color="danger"
                 variant="flat"
                 startContent={<XCircle className="h-4 w-4" />}

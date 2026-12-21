@@ -29,13 +29,15 @@ export default function ConfirmModal({
     onOpenChange,
     onConfirm,
     title = 'Confirm Action',
-    message = 'Are you sure you want to proceed?',
+    message: messageProp,
+    description,
     confirmLabel = 'Confirm',
     cancelLabel = 'Cancel',
     type = 'warning',
     isLoading = false,
 }) {
     const { icon: IconComponent, color, bg } = iconMap[type] || iconMap.warning;
+    const message = messageProp ?? description ?? 'Are you sure you want to proceed?';
 
     const isMobile = useMediaQuery('(max-width: 639px)');
 
@@ -91,7 +93,7 @@ export default function ConfirmModal({
                                     handleClose();
                                     modalOnClose();
                                 }}
-                                className="w-full sm:w-auto order-2 sm:order-1"
+                                className="max-sm:min-h-11 w-full sm:w-auto order-2 sm:order-1"
                                 isDisabled={isLoading}
                             >
                                 {cancelLabel}
@@ -104,7 +106,7 @@ export default function ConfirmModal({
                                     }
                                 }}
                                 isLoading={isLoading}
-                                className="w-full sm:w-auto order-1 sm:order-2"
+                                className="max-sm:min-h-11 w-full sm:w-auto order-1 sm:order-2"
                             >
                                 {confirmLabel}
                             </Button>

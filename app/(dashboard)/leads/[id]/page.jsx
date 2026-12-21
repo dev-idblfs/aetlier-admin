@@ -137,28 +137,28 @@ export default function LeadDetailPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="flex items-center gap-3">
                         <User className="w-4 h-4 text-gray-400 shrink-0" />
-                        <div>
+                        <div className="min-w-0">
                             <p className="text-xs text-gray-400">Name</p>
                             {userHref ? (
                                 <EntityLink href={userHref} className="text-sm font-medium">{fullName}</EntityLink>
                             ) : (
-                                <p className="text-sm font-medium text-gray-900">{fullName}</p>
+                                <p className="text-sm font-medium text-gray-900 break-words">{fullName}</p>
                             )}
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
                         <Mail className="w-4 h-4 text-gray-400 shrink-0" />
-                        <div>
+                        <div className="min-w-0">
                             <p className="text-xs text-gray-400">Email</p>
                             <div className="flex flex-wrap items-center gap-2">
-                                <p className="text-sm text-gray-900">{lead.user?.email || '—'}</p>
+                                <p className="text-sm text-gray-900 break-all">{lead.user?.email || '—'}</p>
                                 <StatusBadge status={lead.user?.is_verified ? 'verified' : 'unverified'} />
                             </div>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
                         <Phone className="w-4 h-4 text-gray-400 shrink-0" />
-                        <div>
+                        <div className="min-w-0">
                             <p className="text-xs text-gray-400">Phone</p>
                             <p className="text-sm text-gray-900">{lead.user?.phone || '—'}</p>
                         </div>

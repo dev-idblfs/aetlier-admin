@@ -97,7 +97,7 @@ export default function WhatsAppAutomationPage() {
 
   return (
     <div className="space-y-5">
-      <Link href="/whatsapp/automations" className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />All automations</Link>
+      <Link href="/whatsapp/automations" className="inline-flex min-h-11 items-center gap-1 text-sm text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />All automations</Link>
       <SectionHeader eyebrow={isNew ? 'New automation' : `Version ${row?.version || 1}`} title={form.name || 'Untitled automation'}
         description={!isNew && stats.data ? `${stats.data.enrollments.active || 0} in progress · ${stats.data.enrollments.completed || 0} finished · ${stats.data.enrollments.stopped || 0} stopped` : 'Build the steps, save, then switch it on.'}
         actions={<>
@@ -120,7 +120,7 @@ export default function WhatsAppAutomationPage() {
                 <p className="text-sm text-gray-500">Top stop reasons: {Object.entries(stats.data.exit_reasons).slice(0, 3).map(([r, n]) => `${r} (${n})`).join(', ')}</p>
               )}
             </div>
-            <div className="w-48"><Select aria-label="Filter by status" value={enrollmentStatus} onChange={(v) => { setEnrollmentStatus(v || ''); setPage(1); }}>
+            <div className="w-full sm:w-48"><Select aria-label="Filter by status" value={enrollmentStatus} onChange={(v) => { setEnrollmentStatus(v || ''); setPage(1); }}>
               {[['', 'Everyone'], ['active', 'In progress'], ['waiting', 'Waiting'], ['completed', 'Finished'], ['stopped', 'Stopped'], ['skipped', 'Skipped']]
                 .map(([k, text]) => <SelectItem key={k} textValue={text}>{text}</SelectItem>)}
             </Select></div>

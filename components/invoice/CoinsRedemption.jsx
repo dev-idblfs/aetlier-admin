@@ -81,7 +81,7 @@ export default function CoinsRedemption({
 
                 {/* Wallet Info */}
                 {showWalletInfo && (
-                    <div className="grid grid-cols-2 gap-3 p-3 bg-white rounded-lg border border-warning-200">
+                    <div className="grid grid-cols-1 gap-3 p-3 bg-white min-[400px]:grid-cols-2 rounded-lg border border-warning-200">
                         <div>
                             <p className="text-xs text-gray-600">Available Coins</p>
                             <p className="text-lg font-bold text-warning-700">
@@ -112,6 +112,7 @@ export default function CoinsRedemption({
                 <div className="space-y-2">
                     <Input
                         type="number"
+                        inputMode="numeric"
                         label="Coins to Redeem"
                         labelPlacement="outside"
                         value={localValue}
@@ -128,6 +129,8 @@ export default function CoinsRedemption({
                                     color="danger"
                                     onPress={handleClear}
                                     isIconOnly
+                                    className="min-h-9 min-w-9"
+                                    aria-label="Clear coins"
                                 >
                                     ×
                                 </Button>
@@ -153,7 +156,7 @@ export default function CoinsRedemption({
                             startContent={<Zap className="w-4 h-4" />}
                             onPress={handleApplyMax}
                             isDisabled={disabled || maxRedeemable === 0}
-                            className="flex-1"
+                            className="min-h-11 flex-1"
                         >
                             Apply Max
                         </Button>

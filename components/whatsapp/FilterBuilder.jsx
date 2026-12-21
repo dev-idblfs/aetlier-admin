@@ -93,7 +93,7 @@ function RuleRow({ rule, fields, onChange, onRemove }) {
         {field.operators.map((op) => <SelectItem key={op}>{OPERATOR_LABELS[op] || op}</SelectItem>)}
       </Select>}
       {field && <ValueEditor field={field} rule={rule} onChange={(value) => onChange({ ...rule, value })} />}
-      <Button isIconOnly variant="light" color="danger" aria-label="Remove condition" onPress={onRemove}><Trash2 className="h-4 w-4" /></Button>
+      <Button isIconOnly variant="light" color="danger" className="min-h-11 min-w-11 justify-self-end" aria-label="Remove condition" onPress={onRemove}><Trash2 className="h-4 w-4" /></Button>
     </div>
   );
 }
@@ -119,13 +119,13 @@ export default function FilterBuilder({ value, onChange, fields = [], depth = 0 
       </div>
       {group.rules.map((rule, index) => ('rules' in rule
         ? <div key={index} className="flex items-start gap-2">
-          <div className="flex-1"><FilterBuilder value={rule} fields={fields} depth={depth + 1} onChange={(next) => setRule(index, next)} /></div>
-          <Button isIconOnly variant="light" color="danger" aria-label="Remove group" onPress={() => remove(index)}><Trash2 className="h-4 w-4" /></Button>
+          <div className="min-w-0 flex-1"><FilterBuilder value={rule} fields={fields} depth={depth + 1} onChange={(next) => setRule(index, next)} /></div>
+          <Button isIconOnly variant="light" color="danger" className="min-h-11 min-w-11 shrink-0" aria-label="Remove group" onPress={() => remove(index)}><Trash2 className="h-4 w-4" /></Button>
         </div>
         : <RuleRow key={index} rule={rule} fields={fields} onChange={(next) => setRule(index, next)} onRemove={() => remove(index)} />))}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="flat" startContent={<Plus className="h-4 w-4" />} onPress={addRule}>Add condition</Button>
-        {depth < MAX_DEPTH && <Button size="sm" variant="light" onPress={() => onChange({ ...group, rules: [...group.rules, emptyGroup()] })}>Add group</Button>}
+        <Button size="sm" variant="flat" className="min-h-11 sm:min-h-8" startContent={<Plus className="h-4 w-4" />} onPress={addRule}>Add condition</Button>
+        {depth < MAX_DEPTH && <Button size="sm" variant="light" className="min-h-11 sm:min-h-8" onPress={() => onChange({ ...group, rules: [...group.rules, emptyGroup()] })}>Add group</Button>}
       </div>
     </div>
   );

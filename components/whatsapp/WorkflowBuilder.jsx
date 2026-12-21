@@ -37,7 +37,7 @@ const fromCsv = (text) => text.split(',').map((t) => t.trim()).filter(Boolean);
 function AddStep({ onAdd }) {
   const [open, setOpen] = useState(false);
   if (!open) {
-    return <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 px-3 py-1 text-xs text-gray-600 hover:border-emerald-500 hover:text-emerald-700"><Plus className="h-3 w-3" />Add step</button>;
+    return <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center gap-1 rounded-full border border-dashed sm:min-h-0 border-gray-300 px-3 py-1 text-xs text-gray-600 hover:border-emerald-500 hover:text-emerald-700"><Plus className="h-3 w-3" />Add step</button>;
   }
   return (
     <div className="grid gap-1 rounded-xl border border-gray-200 bg-white p-2 sm:grid-cols-2">
@@ -47,7 +47,7 @@ function AddStep({ onAdd }) {
           <span className="font-medium text-gray-900">{s.label}</span><span className="block text-xs text-gray-500">{s.hint}</span>
         </button>
       ))}
-      <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-left text-sm text-gray-500 hover:bg-gray-50">Cancel</button>
+      <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 py-2 text-left text-sm text-gray-500 hover:bg-gray-50">Cancel</button>
     </div>
   );
 }
@@ -137,7 +137,7 @@ function Lane({ steps, onChange, ctx, depth = 0 }) {
           <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-gray-900"><span className="mr-2 text-xs font-normal text-gray-400">{index + 1}</span>{STEP_LABEL[step.type]}</p>
-              {!ctx.locked && <Button isIconOnly size="sm" variant="light" aria-label={`Remove ${STEP_LABEL[step.type]} step`} onPress={() => remove(step.id)}><Trash2 className="h-4 w-4" /></Button>}
+              {!ctx.locked && <Button isIconOnly size="sm" variant="light" className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8" aria-label={`Remove ${STEP_LABEL[step.type]} step`} onPress={() => remove(step.id)}><Trash2 className="h-4 w-4" /></Button>}
             </div>
             <StepFields step={step} set={(patch) => set(step.id, patch)} ctx={ctx} />
             <StepStats stats={ctx.stats?.[step.id]} />

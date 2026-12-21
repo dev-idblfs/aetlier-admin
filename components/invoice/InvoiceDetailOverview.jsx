@@ -95,7 +95,7 @@ export default function InvoiceDetailOverview({ invoice, isOverdue = false, coin
         {address && (
           <div className="sm:col-span-2 lg:col-span-4 min-w-0">
             <p className="text-xs text-gray-500 uppercase tracking-wide">Address</p>
-            <p className="text-sm text-gray-700 truncate">{address}</p>
+            <p className="text-sm text-gray-700 break-words">{address}</p>
           </div>
         )}
       </div>

@@ -16,7 +16,7 @@ export default function RunStatusCard({ run, isLoading, isRunning, onRunNow, run
   const status = describeRun(run);
 
   return (
-    <section className="rounded-2xl border border-default-200 bg-content1 p-5 space-y-3">
+    <section className="rounded-2xl border border-default-200 bg-content1 p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <p className="text-xs font-medium uppercase tracking-wide text-default-500">Last research run</p>
@@ -29,8 +29,8 @@ export default function RunStatusCard({ run, isLoading, isRunning, onRunNow, run
           <p className="text-sm text-default-600">{isLoading ? ' ' : status.detail}</p>
         </div>
 
-        <div className="flex flex-col items-start gap-1 sm:items-end">
-          <Button variant="primary" size="md" isLoading={isRunning} onPress={onRunNow}>
+        <div className="flex w-full flex-col items-start gap-1 sm:w-auto sm:items-end">
+          <Button variant="primary" size="md" className="min-h-11 w-full sm:w-auto" isLoading={isRunning} onPress={onRunNow}>
             {isRunning ? 'Starting…' : 'Run now'}
           </Button>
           <p className="text-xs text-default-500">Looks for new trends. Takes a few minutes.</p>

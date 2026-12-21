@@ -346,6 +346,10 @@ export default function ServiceForm({
                         onSelectionChange={(key) => setActiveTab(String(key))}
                         variant="underlined"
                         fullWidth
+                        classNames={{
+                            tabList: 'max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+                            tab: 'shrink-0 whitespace-nowrap min-h-11 px-3',
+                        }}
                     >
                         {visibleTabs.map((tab) => (
                             <Tab

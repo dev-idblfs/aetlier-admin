@@ -30,7 +30,7 @@ export default function RoleMultiPicker({ roles = [], value, onChange, canManage
                     <span
                         key={role.id}
                         className={cn(
-                            'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm',
+                            'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3 text-sm sm:min-h-9',
                             role.is_super_admin ? 'border-danger-200 bg-danger-50 text-danger-700' : 'border-primary-200 bg-primary-50 text-primary-700',
                         )}
                     >
@@ -41,7 +41,7 @@ export default function RoleMultiPicker({ roles = [], value, onChange, canManage
                                 type="button"
                                 aria-label={`Remove ${role.name}`}
                                 onClick={() => onChange([role.id], false)}
-                                className="-mr-1 ml-0.5 rounded-full p-1 hover:bg-white/70"
+                                className="-mr-2 ml-0.5 flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/70"
                             >
                                 <X className="h-3.5 w-3.5" />
                             </button>

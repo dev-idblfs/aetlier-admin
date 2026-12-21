@@ -31,7 +31,7 @@ export default function ScheduleForm({ campaign, onSave, onClose }) {
       </p>
       <SendTimePicker value={value} onChange={setValue} recipients={preview.data?.will_send}
         ratePerMinute={campaign.send_rate_per_minute} respectQuietHours={campaign.respect_quiet_hours} />
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end [&>button]:min-h-11 [&>button]:w-full sm:[&>button]:w-auto">
         <Button variant="light" onPress={onClose}>Cancel</Button>
         <Button color="primary" onPress={submit} isLoading={saving}>{value.mode === 'now' ? 'Send now' : 'Schedule'}</Button>
       </div>

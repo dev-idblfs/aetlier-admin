@@ -217,7 +217,7 @@ export default function ServiceList() {
             title="Services"
             breadcrumbs={[{ label: 'Services' }]}
             actions={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     {canUpdate && canCreate ? (
                         <Button variant="flat" size="sm" onPress={onImportOpen} startContent={<Upload className="w-4 h-4" />} className="min-h-11">
                             <span className="hidden sm:inline">Import CSV</span>
@@ -243,7 +243,7 @@ export default function ServiceList() {
                             size="sm"
                             startContent={<Plus className="w-4 h-4" />}
                             onPress={handleAdd}
-                            className="min-h-11 w-full sm:w-auto"
+                            className="min-h-11 sm:w-auto"
                         >
                             <span className="hidden sm:inline">Add Service</span>
                             <span className="sm:hidden">Add</span>
@@ -372,7 +372,7 @@ export default function ServiceList() {
             {/* Pagination */}
             {
                 totalPages > 1 && (
-                    <div className="flex justify-center mt-6">
+                    <div className="flex justify-center mt-6 max-w-full overflow-x-auto pb-1">
                         <Pagination
                             total={totalPages}
                             page={currentPage}
@@ -383,7 +383,7 @@ export default function ServiceList() {
                             showControls
                             classNames={{
                                 wrapper: "gap-2",
-                                item: "w-8 h-8 text-sm",
+                                item: "w-10 h-10 sm:w-8 sm:h-8 text-sm",
                             }}
                         />
                     </div>
@@ -421,11 +421,11 @@ export default function ServiceList() {
                                         alt={selectedService.name}
                                         size="md"
                                     />
-                                    <div>
-                                        <h3 className="text-base md:text-lg font-semibold">{selectedService.name}</h3>
+                                    <div className="min-w-0">
+                                        <h3 className="text-base md:text-lg font-semibold break-words">{selectedService.name}</h3>
                                         <p className="text-sm text-gray-500 capitalize">{selectedService.category || 'Uncategorized'}</p>
                                     </div>
-                                    <div className="ml-auto">
+                                    <div className="ml-auto shrink-0">
                                         <WebsiteStatusBadge row={selectedService} />
                                     </div>
                                 </div>
@@ -439,7 +439,7 @@ export default function ServiceList() {
                                     </div>
                                 )}
 
-                                <div className="grid grid-cols-2 gap-3">
+                                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                                     <div className="p-3 bg-gray-50 rounded-lg">
                                         <p className="text-xs text-gray-500">Selling price</p>
                                         <p className="text-sm font-medium text-gray-900">
@@ -476,7 +476,7 @@ export default function ServiceList() {
                                     <div className="p-3 bg-gray-50 rounded-lg space-y-2">
                                         <span className="block text-xs text-gray-500">Additional charges</span>
                                         {detailService.fees.map((fee, index) => (
-                                            <div key={`${fee.name}-${index}`} className="flex justify-between text-sm">
+                                            <div key={`${fee.name}-${index}`} className="flex justify-between gap-3 text-sm">
                                                 <span className="text-gray-700">{fee.name}</span>
                                                 <span className="font-medium text-gray-900">
                                                     {formatCurrency(fee.amount)}

@@ -17,7 +17,7 @@ export default function InvoiceDetailsFields({ disabled = false, compact = false
     const gap = compact ? 'gap-3' : 'gap-4';
 
     return (
-        <div className={`grid grid-cols-1 sm:grid-cols-3 ${gap}`}>
+        <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gap}`}>
             <FormInput
                 name="invoice_date"
                 label="Invoice Date"

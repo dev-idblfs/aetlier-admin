@@ -110,7 +110,7 @@ function RowList({ rows, onChange, render, makeEmpty, addLabel, disabled }) {
                         {render(row, (patch) => onChange(rows.map((r, i) => (i === index ? { ...r, ...patch } : r))))}
                     </div>
                     {!disabled && (
-                        <Button isIconOnly size="sm" variant="light" color="danger" aria-label="Remove row"
+                        <Button isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" size="sm" variant="light" color="danger" aria-label="Remove row"
                             onPress={() => onChange(rows.filter((_, i) => i !== index))}>
                             <Trash2 className="w-4 h-4" />
                         </Button>
@@ -309,7 +309,7 @@ export default function CatalogItemEditor({ item, canManage }) {
                             <li key={c.id} className="flex items-center justify-between text-sm">
                                 <span>{c.name}</span>
                                 {!disabled && (
-                                    <Button isIconOnly size="sm" variant="light" color="danger" aria-label={`Remove ${c.name}`}
+                                    <Button isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" size="sm" variant="light" color="danger" aria-label={`Remove ${c.name}`}
                                         onPress={() => setForm((p) => ({
                                             ...p,
                                             component_ids: p.component_ids.filter((id) => id !== c.id),
@@ -435,7 +435,7 @@ export default function CatalogItemEditor({ item, canManage }) {
                 </SectionCard>
             )}
             {canManage && (
-                <div className="flex justify-end gap-2 sticky bottom-0 bg-white/80 backdrop-blur py-3">
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sticky bottom-0 z-10 bg-white/90 backdrop-blur py-3 [&>button]:min-h-11 [&>button]:w-full sm:[&>button]:w-auto">
                     <Button variant="flat" onPress={() => router.push('/lab-catalog')}>Back</Button>
                     <Button color="primary" onPress={handleSave} isLoading={creatingItem || updating} isDisabled={!form.name.trim()}>
                         {creating ? 'Create draft' : 'Save changes'}

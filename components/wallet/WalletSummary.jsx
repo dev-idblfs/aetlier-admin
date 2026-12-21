@@ -10,9 +10,9 @@ import WalletTransactionsTable from './WalletTransactionsTable';
 
 function StatTile({ label, value, tone = 'text-gray-900' }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-3">
+    <div className="min-w-0 rounded-lg border border-gray-200 bg-white p-3">
       <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
-      <p className={`mt-1 text-lg font-semibold ${tone}`}>{formatCoins(toCoinNumber(value))}</p>
+      <p className={`mt-1 text-base sm:text-lg font-semibold break-words ${tone}`}>{formatCoins(toCoinNumber(value))}</p>
     </div>
   );
 }
@@ -57,8 +57,8 @@ export default function WalletSummary({ userId }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 rounded-lg bg-warning-50 border border-warning-200 p-3">
-        <Coins className="w-5 h-5 text-warning-600" />
-        <div>
+        <Coins className="w-5 h-5 shrink-0 text-warning-600" />
+        <div className="min-w-0">
           <p className="text-xs uppercase tracking-wide text-warning-800">Available balance</p>
           <p className="text-2xl font-bold text-warning-700">{formatCoins(toCoinNumber(wallet?.balance))}</p>
         </div>

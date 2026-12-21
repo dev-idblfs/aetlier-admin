@@ -208,7 +208,7 @@ export default function PartnerOfferingsTab({ partner, canManage }) {
                     )}
                     <Input label="Lab item code" value={offering.partner_item_code} onValueChange={setO('partner_item_code')}
                         description="The lab's own code — used to match future CSV imports" />
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input label="MRP (₹)" type="number" min="0" step="0.01" isRequired value={offering.mrp} onValueChange={setO('mrp')} />
                         <Input label="Selling price (₹)" type="number" min="0" step="0.01" isRequired value={offering.selling_price}
                             onValueChange={setO('selling_price')}

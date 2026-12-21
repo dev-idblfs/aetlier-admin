@@ -109,7 +109,7 @@ export default function PartnerCoverageTab({ partner, canManage }) {
                 {partner.locations?.length ? (
                     <ul className="divide-y divide-gray-100">
                         {partner.locations.map((l) => (
-                            <li key={l.id} className="py-2 flex items-center justify-between gap-3">
+                            <li key={l.id} className="py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                                 <div className="min-w-0">
                                     <p className="font-medium text-gray-900">{l.name}</p>
                                     <p className="text-xs text-gray-500">
@@ -122,7 +122,7 @@ export default function PartnerCoverageTab({ partner, canManage }) {
                                 <div className="flex items-center gap-2">
                                     <StatusBadge status={l.is_active ? 'active' : 'inactive'} />
                                     {canManage && (
-                                        <Button isIconOnly size="sm" variant="light" aria-label="Edit centre"
+                                        <Button isIconOnly className="min-w-11 min-h-11 sm:min-w-8 sm:min-h-8" size="sm" variant="light" aria-label="Edit centre"
                                             onPress={() => {
                                                 setLocation({
                                                     ...EMPTY_LOCATION,
@@ -149,7 +149,7 @@ export default function PartnerCoverageTab({ partner, canManage }) {
                 description="PIN codes served per mode. Customers only see this lab where it serves their PIN code."
                 headerAction={(
                     <SimpleSelect aria-label="Filter by mode" placeholder="All modes" value={modeFilter}
-                        options={toOptions(FULFILLMENT_MODES)} onChange={setModeFilter} className="w-48" />
+                        options={toOptions(FULFILLMENT_MODES)} onChange={setModeFilter} className="w-full sm:w-48" />
                 )}
             >
                 {canManage && (
@@ -218,13 +218,13 @@ export default function PartnerCoverageTab({ partner, canManage }) {
                     <Input label="Centre name" isRequired value={location.name} onValueChange={setLoc('name')} />
                     <Input label="Address line 1" isRequired value={location.line1} onValueChange={setLoc('line1')} />
                     <Input label="Address line 2" value={location.line2} onValueChange={setLoc('line2')} />
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input label="Landmark" value={location.landmark} onValueChange={setLoc('landmark')} />
                         <Input label="PIN code" isRequired maxLength={6} value={location.pincode}
                             onValueChange={(v) => setLoc('pincode')(v.replace(/\D/g, ''))} />
                         <Input label="Phone" value={location.phone} onValueChange={setLoc('phone')} />
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input label="Opens" type="time" value={location.opens} onValueChange={setLoc('opens')} />
                         <Input label="Closes" type="time" value={location.closes} onValueChange={setLoc('closes')} />
                     </div>

@@ -97,10 +97,10 @@ export default function InstagramIntegrationsPanel() {
       <div className="space-y-6 pt-4 md:pt-6">
         <FormErrorSummary error={methods.formState.errors.root?.message} />
 
-        <div className="rounded-xl border border-gray-200 bg-white p-6 space-y-4">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-3">
-              <MessageCircle className="w-6 h-6 text-primary-600" />
+            <div className="flex min-w-0 items-start gap-3">
+              <MessageCircle className="w-6 h-6 shrink-0 text-primary-600" />
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">Instagram</h3>
                 <p className="text-sm text-gray-600 max-w-xl">
@@ -121,7 +121,7 @@ export default function InstagramIntegrationsPanel() {
           </Switch>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-6 space-y-4">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 space-y-4">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">Business account</h3>
             <p className="text-sm text-gray-600 mt-1">
@@ -168,6 +168,7 @@ export default function InstagramIntegrationsPanel() {
           )}
           <Button
             type="button"
+            className="min-h-11 w-full sm:w-auto"
             color="primary"
             variant="bordered"
             onPress={methods.handleSubmit(handleSubmit)}
@@ -179,19 +180,20 @@ export default function InstagramIntegrationsPanel() {
           </Button>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-6 space-y-4">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 space-y-4">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">Publish a post</h3>
             <p className="text-sm text-gray-600 mt-1">JPEG or PNG, up to 8 MB. Posts go live immediately.</p>
           </div>
           <input
             type="file"
+            className="block w-full min-w-0 text-sm file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-gray-100 file:px-4"
             accept="image/jpeg,image/png"
             disabled={!canUpdate || !publishReady}
             onChange={(e) => setFile(e.target.files?.[0] || null)}
           />
           <textarea
-            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-base sm:text-sm"
             rows={4}
             maxLength={2200}
             placeholder="Caption"
@@ -206,6 +208,7 @@ export default function InstagramIntegrationsPanel() {
           )}
           <Button
             type="button"
+            className="min-h-11 w-full sm:w-auto"
             color="primary"
             onPress={handlePublish}
             isLoading={publishing}

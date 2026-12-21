@@ -432,12 +432,12 @@ export function Select({
         {...rest}
         aria-label={selectAriaLabel}
       >
-        <HeroSelect.Trigger className={cn('min-h-10', classNames?.trigger)}>
+        <HeroSelect.Trigger className={cn('min-h-11 sm:min-h-10', classNames?.trigger)}>
           <HeroSelect.Value />
           <HeroSelect.Indicator />
         </HeroSelect.Trigger>
         {description ? <Description>{description}</Description> : null}
-        <HeroSelect.Popover>
+        <HeroSelect.Popover className="max-h-[min(24rem,calc(var(--vvh,100dvh)-6rem))] overflow-y-auto">
           <ListBox>
             {items.map((child, index) => {
               const id = itemId(child, index);
@@ -546,10 +546,10 @@ export function SearchableSelect({
               <OptionImage src={selected.imageUrl} name={selected.label} shape={selected.imageShape} className="size-6" />
             </span>
           ) : null}
-          <HeroInput placeholder={placeholder} className="min-h-10" />
+          <HeroInput placeholder={placeholder} className="min-h-11 sm:min-h-10" />
           <HeroComboBox.Trigger />
         </HeroComboBox.InputGroup>
-        <HeroComboBox.Popover>
+        <HeroComboBox.Popover className="max-h-[min(20rem,calc(var(--vvh,100dvh)-6rem))] overflow-y-auto">
           <ListBox renderEmptyState={() => <div className="px-3 py-2 text-sm text-gray-500">{emptyLabel}</div>}>
             {items.map((item) => (
               <ListBox.Item key={String(item.id)} id={String(item.id)} textValue={item.label}>
@@ -595,10 +595,10 @@ export function SuggestInput({
         isDisabled={isDisabled}
       >
         <HeroComboBox.InputGroup>
-          <HeroInput placeholder={placeholder} className="min-h-10" />
+          <HeroInput placeholder={placeholder} className="min-h-11 sm:min-h-10" />
           <HeroComboBox.Trigger />
         </HeroComboBox.InputGroup>
-        <HeroComboBox.Popover>
+        <HeroComboBox.Popover className="max-h-[min(20rem,calc(var(--vvh,100dvh)-6rem))] overflow-y-auto">
           <ListBox>
             {suggestions.map((option) => (
               <ListBox.Item key={option} id={option} textValue={option}>
@@ -669,11 +669,11 @@ export function Input({
       {startContent || endContent ? (
         <InputGroup>
           {startContent ? <InputGroup.Prefix>{startContent}</InputGroup.Prefix> : null}
-          <InputGroup.Input className={classNames?.input} {...rest} />
+          <InputGroup.Input className={cn('max-sm:min-h-11', classNames?.input)} {...rest} />
           {endContent ? <InputGroup.Suffix>{endContent}</InputGroup.Suffix> : null}
         </InputGroup>
       ) : (
-        <HeroInput className={classNames?.input} {...rest} />
+        <HeroInput className={cn('max-sm:min-h-11', classNames?.input)} {...rest} />
       )}
       {(description || rest.type === 'tel') ? (
         <Description>{description || '10-digit Indian number or include country code, e.g. +91 98765 43210'}</Description>

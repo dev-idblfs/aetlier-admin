@@ -570,7 +570,7 @@ export default function AppointmentsPage() {
             title="Appointments"
             breadcrumbs={[{ label: 'Appointments' }]}
             actions={
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                     {canCreate && (
                         <Button
                             color="primary"
@@ -790,12 +790,12 @@ export default function AppointmentsPage() {
                     }}
                     size="sm"
                 />
-                <div className="flex items-end gap-2">
+                <div className="flex items-end gap-2 sm:col-auto">
                     <Button
                         variant={onlineTodayOnly ? 'solid' : 'flat'}
                         color={onlineTodayOnly ? 'warning' : 'default'}
                         size="sm"
-                        className={onlineTodayOnly ? 'bg-[#db924b] text-white' : ''}
+                        className={`min-h-11 w-full sm:min-h-0 sm:w-auto ${onlineTodayOnly ? 'bg-[#db924b] text-white' : ''}`}
                         onPress={() => {
                             setOnlineTodayOnly((v) => !v);
                             setPage(1);
@@ -809,7 +809,7 @@ export default function AppointmentsPage() {
             {joinableOnline.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2.5">
                     <Video className="w-4 h-4 text-amber-700 shrink-0" />
-                    <span className="text-sm text-amber-900 font-medium">
+                    <span className="w-full text-sm font-medium text-amber-900 sm:w-auto">
                         {joinableOnline.length} ready to join
                     </span>
                     {joinableOnline.slice(0, 4).map((apt) => (
@@ -817,7 +817,7 @@ export default function AppointmentsPage() {
                             key={apt.id}
                             size="sm"
                             color="warning"
-                            className="bg-[#db924b] text-white"
+                            className="min-h-11 bg-[#db924b] text-white sm:min-h-0"
                             onPress={() => handleJoinVideo(apt)}
                         >
                             {getPatientName(apt) || 'Join'}
@@ -935,7 +935,7 @@ export default function AppointmentsPage() {
                 size="md"
             >
                 <div className="space-y-3">
-                    <p className="text-gray-600 text-sm">
+                    <p className="text-gray-600 text-sm break-words">
                         Are you sure you want to cancel this appointment for{' '}
                         <strong>{selectedAppointment?.patient_info?.full_name || selectedAppointment?.user?.name}</strong>?
                     </p>

@@ -281,7 +281,7 @@ export default function EditAppointmentPage() {
                                 ) : null
                             }
                         >
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 {canChangeStatus && (
                                     <Select
                                         label="Status"
@@ -336,7 +336,7 @@ export default function EditAppointmentPage() {
 
                 <FormCompactCard>
                     <FormSectionCard embedded title="Visit context" description="Read-only details for this booking">
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 gap-3 text-sm [&>div]:min-w-0 [&_p]:break-words">
                             <div>
                                 <p className="text-gray-500 text-xs">Mode</p>
                                 <p className="font-medium text-gray-900">{consultationMode}</p>
@@ -367,9 +367,9 @@ export default function EditAppointmentPage() {
                                 </div>
                             ) : null}
                             {appointment.patient_info?.email || appointment.user?.email ? (
-                                <div className="min-w-0 sm:col-span-2">
+                                <div className="min-w-0 min-[420px]:col-span-2">
                                     <p className="text-gray-500 text-xs">Email</p>
-                                    <p className="font-medium text-gray-900 truncate">
+                                    <p className="font-medium text-gray-900">
                                         {appointment.patient_info?.email ||
                                             appointment.user?.email}
                                     </p>

@@ -36,7 +36,7 @@ export default function TrendCard({ item }) {
   const outlookInfo = outlook ? OUTLOOK_INFO[outlook.label] : null;
 
   return (
-    <article className="flex flex-col gap-4 rounded-2xl border border-default-200 bg-content1 p-5">
+    <article className="flex flex-col gap-4 rounded-2xl border border-default-200 bg-content1 p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap gap-1.5">

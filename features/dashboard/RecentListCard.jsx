@@ -61,7 +61,7 @@ export default function RecentListCard({
             headerAction={(
                 <Link
                     href={viewAllHref}
-                    className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700"
+                    className="flex min-h-11 shrink-0 items-center gap-1 px-1 text-sm font-medium text-primary-600 hover:text-primary-700"
                 >
                     View all
                     <ChevronRight className="h-4 w-4" />

@@ -66,7 +66,7 @@ export default function ReelIdeasPage() {
                 role="tab"
                 aria-selected={status === tab.value}
                 onClick={() => setStatus(tab.value)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`min-h-11 rounded-lg px-3 py-1.5 text-sm font-medium sm:min-h-0 transition-colors ${
                   status === tab.value
                     ? 'bg-content1 text-default-900 shadow-sm'
                     : 'text-default-600 hover:text-default-900'

@@ -60,7 +60,7 @@ export default function WhatsAppDeliveryPage() {
       <SectionHeader eyebrow="Every message we send" title="Delivery"
         description="All outgoing WhatsApp messages from this number: campaigns, automations, appointment and billing alerts, and inbox replies. Statuses update as Meta reports delivery and reads." />
       <Problems access={access} />
-      <section className="rounded-2xl border border-gray-200 bg-white p-5">
+      <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
         <h2 className="mb-4 font-semibold text-gray-900">Last 30 days</h2>
         {points.length ? <MiniBars points={points} series={[
           { key: 'sent', label: 'Sent', className: 'bg-gray-300' },

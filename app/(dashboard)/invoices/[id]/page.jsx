@@ -101,7 +101,7 @@ export default function InvoiceDetailPage({ params }) {
 
     if (!canView) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+            <div className="flex flex-col items-center justify-center min-h-[60dvh] gap-4">
                 <AlertCircle className="w-16 h-16 text-warning" />
                 <h2 className="text-xl font-semibold">Access denied</h2>
                 <p className="text-gray-600">You do not have permission to view invoices.</p>
@@ -111,7 +111,7 @@ export default function InvoiceDetailPage({ params }) {
 
     if (isLoading) {
         return (
-            <div className="flex justify-center items-center min-h-[60vh]">
+            <div className="flex justify-center items-center min-h-[60dvh]">
                 <Spinner size="lg" />
             </div>
         );
@@ -119,7 +119,7 @@ export default function InvoiceDetailPage({ params }) {
 
     if (error || !invoice) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+            <div className="flex flex-col items-center justify-center min-h-[60dvh] gap-4">
                 <AlertCircle className="w-16 h-16 text-danger" />
                 <h2 className="text-xl font-semibold">Invoice Not Found</h2>
                 <p className="text-gray-600">

@@ -347,7 +347,7 @@ export default function DoctorConsultationRoom({
 
   if (phase === 'ended') {
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-zinc-950 px-6 text-center text-white">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-zinc-950 px-6 py-8 text-center text-white">
         <h1 className="mb-2 text-xl font-semibold">Consultation ended</h1>
         <p className="mb-8 max-w-sm text-sm text-white/70">
           Mark the encounter complete, then write the e-prescription if needed.
@@ -375,7 +375,7 @@ export default function DoctorConsultationRoom({
 
   if (phase === 'connecting') {
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-zinc-950 px-6 text-center text-white">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-zinc-950 px-6 py-8 text-center text-white">
         <Spinner size="lg" color="warning" className="mb-6" />
         <p className="text-lg font-medium">Connecting to secure room…</p>
       </div>
@@ -384,7 +384,7 @@ export default function DoctorConsultationRoom({
 
   if (phase === 'error') {
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-zinc-950 px-6 text-center text-white">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-zinc-950 px-6 py-8 text-center text-white">
         <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-500/20">
           <AlertCircle className="h-8 w-8 text-red-400" aria-hidden />
         </div>
@@ -411,7 +411,7 @@ export default function DoctorConsultationRoom({
   }
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col bg-zinc-950 text-white">
+    <div className="relative flex h-dvh min-h-[100dvh] flex-col overflow-hidden bg-zinc-950 text-white">
       {phase === 'reconnecting' && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="flex flex-col items-center gap-3 rounded-xl bg-zinc-900 px-6 py-5">
@@ -421,7 +421,7 @@ export default function DoctorConsultationRoom({
         </div>
       )}
 
-      <header className="flex items-center justify-between px-4 py-3">
+      <header className="flex shrink-0 items-center justify-between gap-2 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div>
           <p className="text-sm font-medium">
             {phase === 'waiting'
@@ -437,7 +437,7 @@ export default function DoctorConsultationRoom({
         </span>
       </header>
 
-      <div className="relative flex-1 overflow-hidden">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         {remoteVideo ? (
           <VideoTile track={remoteVideo} className="h-full w-full" />
         ) : (
@@ -452,7 +452,7 @@ export default function DoctorConsultationRoom({
               <Button
                 size="sm"
                 variant="bordered"
-                className="mt-2 rounded-full border-white/30 text-white"
+                className="mt-2 min-h-11 rounded-full border-white/30 text-white"
                 onPress={handleEndCall}
               >
                 Leave waiting room
@@ -462,17 +462,17 @@ export default function DoctorConsultationRoom({
         )}
 
         {!isCameraOff && localVideo && (
-          <div className="absolute bottom-24 right-4 h-36 w-28 overflow-hidden rounded-2xl border border-white/20 shadow-lg sm:h-40 sm:w-32">
+          <div className="absolute bottom-3 right-3 h-32 w-24 sm:bottom-4 sm:right-4 sm:h-36 sm:w-28 overflow-hidden rounded-2xl border border-white/20 shadow-lg">
             <VideoTile track={localVideo} muted mirror className="h-full w-full" />
           </div>
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-4 px-4 py-6">
+      <div className="flex shrink-0 items-center justify-center gap-4 px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <Button
           isIconOnly
           aria-label={isMuted ? 'Unmute' : 'Mute'}
-          className="h-14 w-14 rounded-full bg-white/10"
+          className="h-14 w-14 shrink-0 rounded-full bg-white/10"
           onPress={handleToggleMute}
         >
           {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
@@ -481,7 +481,7 @@ export default function DoctorConsultationRoom({
           <Button
             isIconOnly
             aria-label={isCameraOff ? 'Camera on' : 'Camera off'}
-            className="h-14 w-14 rounded-full bg-white/10"
+            className="h-14 w-14 shrink-0 rounded-full bg-white/10"
             onPress={handleToggleCamera}
           >
             {isCameraOff ? <VideoOff className="h-5 w-5" /> : <Video className="h-5 w-5" />}
@@ -490,7 +490,7 @@ export default function DoctorConsultationRoom({
         <Button
           isIconOnly
           aria-label="End call"
-          className="h-14 w-14 rounded-full bg-red-600"
+          className="h-14 w-14 shrink-0 rounded-full bg-red-600"
           onPress={handleEndCall}
         >
           <PhoneOff className="h-5 w-5" />

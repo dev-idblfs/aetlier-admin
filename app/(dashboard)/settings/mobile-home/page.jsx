@@ -14,7 +14,7 @@ export default function MobileHomeSettingsPage() {
                 { label: 'Mobile Home' },
             ]}
         >
-            <div className="rounded-xl border border-default-200 bg-content1 p-6 shadow-sm">
+            <div className="rounded-xl border border-default-200 bg-content1 p-3 shadow-sm sm:p-6">
                 <p className="mb-4 text-sm text-default-500">
                     Manage banners and offers on the Aetlier mobile home feed (`GET /api/mobile/home`).
                 </p>

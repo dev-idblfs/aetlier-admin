@@ -314,12 +314,12 @@ export default function CustomerSelector({
                                     <div className="flex flex-col gap-1">
                                         <div className="flex items-center gap-2">
                                             <OptionImage src={customer.picture} name={customer.display_name} className="size-6" />
-                                            <span className="font-medium">{customer.display_name}</span>
+                                            <span className="min-w-0 truncate font-medium">{customer.display_name}</span>
                                         </div>
-                                        <div className="flex items-center gap-4 text-xs text-gray-500">
+                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
                                             {customer.email && (
-                                                <div className="flex items-center gap-1">
-                                                    <Mail className="w-3 h-3" />
+                                                <div className="flex min-w-0 items-center gap-1 break-all">
+                                                    <Mail className="w-3 h-3 shrink-0" />
                                                     {customer.email}
                                                 </div>
                                             )}
@@ -354,14 +354,14 @@ export default function CustomerSelector({
                                     }
                                     setIsCreateModalOpen(true);
                                 }}
-                                className="shrink-0"
+                                className="min-h-11 shrink-0 sm:min-h-0"
                             >
                                 {patientMode ? 'New patient' : 'New'}
                             </Button>
                         )}
                     </div>
                 ) : (
-                    <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <div className="p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200">
                         <div className="flex items-start gap-3">
                             <OptionImage src={selectedCustomer?.picture} name={selectedCustomer?.display_name} className="size-10" />
                             <div>
@@ -507,7 +507,7 @@ export default function CustomerSelector({
                                 errorMessage={createFieldErrors.phone}
                             />
 
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <Select
                                     label="Gender"
                                     placeholder="Select gender"
@@ -562,7 +562,7 @@ export default function CustomerSelector({
                                 }
                             />}
 
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <Select
                                     label="State / UT"
                                     placeholder={statesLoading ? 'Loading…' : 'Select state'}
@@ -650,12 +650,13 @@ export default function CustomerSelector({
                         </div>
                     </ModalBody>
                     <ModalFooter>
-                        <Button type="button" variant="light" onPress={() => setIsCreateModalOpen(false)}>
+                        <Button type="button" variant="light" className="min-h-11" onPress={() => setIsCreateModalOpen(false)}>
                             Cancel
                         </Button>
                         <Button
                             type="button"
                             color="primary"
+                            className="min-h-11"
                             onPress={handleCreateCustomer}
                             isLoading={isLoadingCreate}
                             isDisabled={isLoadingCreate}

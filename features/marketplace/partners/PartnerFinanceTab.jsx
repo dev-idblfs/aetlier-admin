@@ -181,7 +181,7 @@ export default function PartnerFinanceTab({ partner, canManage }) {
                             The lab is paid the <strong>partner cost</strong> set on each price-list row; Aetlier keeps the difference.
                         </p>
                     )}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input label="Settlement cycle (days)" type="number" min="1" value={term.settlement_cycle_days}
                             onValueChange={(v) => setTerm((p) => ({ ...p, settlement_cycle_days: v }))} />
                         <Input label="Effective from" type="date" isRequired value={term.effective_from}

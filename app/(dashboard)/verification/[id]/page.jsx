@@ -98,7 +98,7 @@ export default function VerificationReviewPage() {
     >
       <div className="space-y-3">
         {record.doctor_email ? (
-          <p className="text-sm text-gray-500 -mt-1">{record.doctor_email}</p>
+          <p className="text-sm text-gray-500 -mt-1 break-all">{record.doctor_email}</p>
         ) : null}
 
         <RelatedLinks

@@ -81,7 +81,7 @@ export default function VerificationQueuePage() {
     {
       key: 'email',
       label: 'Email',
-      render: (row) => <span className="text-gray-700">{row.doctor_email || '—'}</span>,
+      render: (row) => <span className="text-gray-700 break-all">{row.doctor_email || '—'}</span>,
     },
     {
       key: 'documents',
@@ -111,7 +111,7 @@ export default function VerificationQueuePage() {
         title="Approval workflow"
         compact
       >
-        <ol className="list-decimal list-inside space-y-0.5 text-sm">
+        <ol className="list-decimal list-inside space-y-0.5 text-sm break-words">
           <li>Open a submission and preview each document</li>
           <li>Approve or reject individual documents (permission: verification.verify.any)</li>
           <li>Approve or reject the overall application (permission: verification.approve.any)</li>
@@ -173,7 +173,7 @@ export default function VerificationQueuePage() {
 
       {totalPages > 1 && (
         <div className="flex justify-center">
-          <Pagination total={totalPages} page={page} onChange={setPage} />
+          <Pagination total={totalPages} page={page} onChange={setPage} siblings={0} />
         </div>
       )}
     </ListPageLayout>

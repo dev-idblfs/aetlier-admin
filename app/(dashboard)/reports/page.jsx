@@ -96,7 +96,7 @@ export default function ReportsPage() {
                 { label: 'Reports' },
             ]}
             actions={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button
                         variant="flat"
                         size="sm"
@@ -137,7 +137,7 @@ export default function ReportsPage() {
                                 </SelectItem>
                             ))}
                         </Select>
-                        <div className="text-sm text-gray-500 ml-auto">
+                        <div className="text-sm text-gray-500 sm:ml-auto">
                             {dateParams.date_from} to {dateParams.date_to}
                         </div>
                     </div>
@@ -224,14 +224,14 @@ function OverviewTab({ dashboard, isLoading }) {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((stat, idx) => (
                     <Card key={idx} className="border-none shadow-sm">
-                        <CardBody className="p-4">
+                        <CardBody className="p-3 sm:p-4 min-w-0">
                             <div className="flex items-center justify-between mb-3">
                                 <span className={`p-2 rounded-lg ${stat.bgColor}`}>
                                     <span className={stat.color}>{stat.icon}</span>
                                 </span>
                             </div>
                             <p className="text-sm text-gray-500">{stat.label}</p>
-                            <p className={`text-xl font-bold ${stat.color}`}>{stat.value}</p>
+                            <p className={`text-lg sm:text-xl font-bold break-words ${stat.color}`}>{stat.value}</p>
                         </CardBody>
                     </Card>
                 ))}
@@ -311,9 +311,9 @@ function RevenueTab({ data, isLoading }) {
                         />
                         <Divider />
                         {data?.by_service?.map((service, idx) => (
-                            <div key={idx} className="flex justify-between items-center">
+                            <div key={idx} className="flex justify-between items-center gap-3">
                                 <span className="text-gray-600">{service.service_name || 'Uncategorized'}</span>
-                                <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                                     <span className="text-sm text-gray-500">{service.invoice_count} invoices</span>
                                     <span className="font-medium">{formatCurrency(service.total)}</span>
                                 </div>
@@ -331,7 +331,7 @@ function RevenueTab({ data, isLoading }) {
                     <CardBody className="pt-0">
                         <div className="space-y-3">
                             {data.by_month.map((month, idx) => (
-                                <div key={idx} className="flex justify-between items-center">
+                                <div key={idx} className="flex justify-between items-center gap-3">
                                     <span className="text-gray-600">{month.month}</span>
                                     <span className="font-medium">{formatCurrency(month.total)}</span>
                                 </div>
@@ -369,9 +369,9 @@ function ExpensesTab({ data, isLoading }) {
                             const percentage = totalExpenses > 0 ? (cat.total / totalExpenses * 100) : 0;
                             return (
                                 <div key={idx} className="space-y-1">
-                                    <div className="flex justify-between items-center">
+                                    <div className="flex justify-between items-center gap-3">
                                         <span className="text-gray-600">{cat.category_name || 'Uncategorized'}</span>
-                                        <div className="flex items-center gap-4">
+                                        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                                             <span className="text-sm text-gray-500">{percentage.toFixed(1)}%</span>
                                             <span className="font-medium">{formatCurrency(cat.total)}</span>
                                         </div>
@@ -392,7 +392,7 @@ function ExpensesTab({ data, isLoading }) {
                     <CardBody className="pt-0">
                         <div className="space-y-3">
                             {data.by_payment_method.map((method, idx) => (
-                                <div key={idx} className="flex justify-between items-center">
+                                <div key={idx} className="flex justify-between items-center gap-3">
                                     <span className="text-gray-600">{method.payment_method || 'Unknown'}</span>
                                     <span className="font-medium">{formatCurrency(method.total)}</span>
                                 </div>
@@ -422,7 +422,7 @@ function ProfitLossTab({ data, isLoading }) {
                     <div className="space-y-4">
                         {/* Revenue */}
                         <div className="p-4 bg-green-50 rounded-lg">
-                            <div className="flex justify-between items-center">
+                            <div className="flex justify-between items-center gap-3">
                                 <div className="flex items-center gap-2">
                                     <ArrowUpRight className="w-5 h-5 text-green-600" />
                                     <span className="text-green-700 font-medium">Total Revenue</span>
@@ -435,7 +435,7 @@ function ProfitLossTab({ data, isLoading }) {
 
                         {/* Expenses */}
                         <div className="p-4 bg-red-50 rounded-lg">
-                            <div className="flex justify-between items-center">
+                            <div className="flex justify-between items-center gap-3">
                                 <div className="flex items-center gap-2">
                                     <ArrowDownRight className="w-5 h-5 text-red-600" />
                                     <span className="text-red-700 font-medium">Total Expenses</span>
@@ -450,14 +450,14 @@ function ProfitLossTab({ data, isLoading }) {
 
                         {/* Net Profit */}
                         <div className={`p-4 rounded-lg ${isProfit ? 'bg-blue-50' : 'bg-red-50'}`}>
-                            <div className="flex justify-between items-center">
+                            <div className="flex justify-between items-center gap-3">
                                 <div className="flex items-center gap-2">
                                     <DollarSign className={`w-5 h-5 ${isProfit ? 'text-blue-600' : 'text-red-600'}`} />
                                     <span className={`font-medium ${isProfit ? 'text-blue-700' : 'text-red-700'}`}>
                                         {isProfit ? 'Net Profit' : 'Net Loss'}
                                     </span>
                                 </div>
-                                <span className={`text-2xl font-bold ${isProfit ? 'text-blue-600' : 'text-red-600'}`}>
+                                <span className={`text-xl sm:text-2xl font-bold ${isProfit ? 'text-blue-600' : 'text-red-600'}`}>
                                     {formatCurrency(Math.abs(netProfit))}
                                 </span>
                             </div>
@@ -491,13 +491,13 @@ function TaxSummaryTab({ data, isLoading }) {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="p-4 bg-blue-50 rounded-lg">
                                 <p className="text-sm text-blue-600">Tax Collected (Output GST)</p>
-                                <p className="text-2xl font-bold text-blue-700">
+                                <p className="text-xl sm:text-2xl font-bold text-blue-700">
                                     {formatCurrency(data?.tax_collected || 0)}
                                 </p>
                             </div>
                             <div className="p-4 bg-green-50 rounded-lg">
                                 <p className="text-sm text-green-600">Tax Paid (Input GST)</p>
-                                <p className="text-2xl font-bold text-green-700">
+                                <p className="text-xl sm:text-2xl font-bold text-green-700">
                                     {formatCurrency(data?.tax_paid || 0)}
                                 </p>
                             </div>
@@ -506,7 +506,7 @@ function TaxSummaryTab({ data, isLoading }) {
                         <Divider />
 
                         <div className="p-4 bg-amber-50 rounded-lg">
-                            <div className="flex justify-between items-center">
+                            <div className="flex justify-between items-center gap-3">
                                 <span className="text-amber-700 font-medium">Net Tax Liability</span>
                                 <span className="text-xl font-bold text-amber-600">
                                     {formatCurrency((data?.tax_collected || 0) - (data?.tax_paid || 0))}
@@ -525,7 +525,7 @@ function TaxSummaryTab({ data, isLoading }) {
                     <CardBody className="pt-0">
                         <div className="space-y-3">
                             {data.by_tax_rate.map((rate, idx) => (
-                                <div key={idx} className="flex justify-between items-center">
+                                <div key={idx} className="flex justify-between items-center gap-3">
                                     <span className="text-gray-600">GST @ {rate.rate}%</span>
                                     <span className="font-medium">{formatCurrency(rate.amount)}</span>
                                 </div>
@@ -541,7 +541,7 @@ function TaxSummaryTab({ data, isLoading }) {
 // Stat Row
 function StatRow({ label, value, color = 'text-gray-900', large = false }) {
     return (
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center gap-3">
             <span className="text-gray-500">{label}</span>
             <span className={`font-${large ? 'bold' : 'medium'} ${large ? 'text-xl' : ''} ${color}`}>
                 {value}

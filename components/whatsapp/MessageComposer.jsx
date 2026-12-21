@@ -39,7 +39,7 @@ function VariableChips({ variables, onInsert }) {
     <div className="flex flex-wrap gap-1" aria-label="Insert a personalised value">
       {variables.map((v) => (
         <button key={v.key} type="button" onClick={() => onInsert(v.example)} title={v.label}
-          className="rounded-full border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-600 hover:border-emerald-400 hover:text-emerald-700">
+          className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs sm:px-2 sm:py-0.5 text-gray-600 hover:border-emerald-400 hover:text-emerald-700">
           {v.example}
         </button>
       ))}
@@ -112,7 +112,7 @@ export default function MessageComposer({ value, onChange, templates = [], disab
               <input ref={fileRef} type="file" className="hidden" aria-label={`Upload header ${MEDIA[header.format]}`}
                 accept={{ IMAGE: 'image/jpeg,image/png', VIDEO: 'video/mp4', DOCUMENT: 'application/pdf' }[header.format]}
                 onChange={(e) => upload(e.target.files?.[0])} />
-              <Button size="sm" variant="flat" startContent={<Upload className="h-4 w-4" />} isLoading={uploading}
+              <Button size="sm" variant="flat" className="min-h-11 sm:min-h-8" startContent={<Upload className="h-4 w-4" />} isLoading={uploading}
                 onPress={() => fileRef.current?.click()} isDisabled={disabled}>Upload file</Button>
               {message.header_media?.key && <span className="text-xs text-gray-600">{message.header_media.filename || 'Uploaded'}</span>}
             </div>

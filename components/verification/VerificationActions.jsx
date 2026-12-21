@@ -64,7 +64,7 @@ export default function VerificationActions({ verification, onUpdated }) {
           minRows={2}
           labelPlacement="outside"
         />
-        <div className="flex gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row [&>button]:min-h-11 sm:[&>button]:min-h-0">
           <Button size="sm" variant="flat" onPress={() => { setRejecting(false); setRejectionReason(''); }}>
             Cancel
           </Button>
@@ -83,7 +83,7 @@ export default function VerificationActions({ verification, onUpdated }) {
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-col gap-2 sm:flex-row [&>button]:min-h-11 sm:[&>button]:min-h-0">
       <Button
         color="success"
         size="sm"

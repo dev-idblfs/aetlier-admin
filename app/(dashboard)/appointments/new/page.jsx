@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { Save } from '@/lib/icons';
-import { Button, SelectItem, Spinner, Chip } from '@/lib/heroui';
+import { Button, SelectItem, Chip } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -44,7 +44,7 @@ import {
 } from '@/utils/permissions';
 import { withUserPermissions } from '@/utils/navAccess';
 import AccessDenied from '@/components/AccessDenied';
-import { cn } from '@/utils/cn';
+import SlotPicker from '@/features/appointments/components/SlotPicker';
 import { doctorOptions, serviceOptions } from '@/utils/pickerOptions';
 import { normalizeApiList } from '@/utils/normalizeApiList';
 
@@ -316,7 +316,7 @@ export default function NewAppointmentPage() {
                 </p>
               )}
               {linkedPatient ? (
-                <div className="flex items-start justify-between gap-2 rounded-xl border border-primary-200 bg-primary-50/40 px-3 py-2">
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-primary-200 bg-primary-50/40 px-3 py-2">
                   <div className="min-w-0">
                     <Chip size="sm" color="primary" variant="flat" className="mb-1">
                       Linked account
@@ -326,7 +326,7 @@ export default function NewAppointmentPage() {
                       {[linkedPatient.email, linkedPatient.phone].filter(Boolean).join(' · ')}
                     </p>
                   </div>
-                  <Button size="sm" variant="light" type="button" onPress={handleClearPatient}>
+                  <Button size="sm" variant="light" type="button" className="min-h-11 shrink-0" onPress={handleClearPatient}>
                     Clear
                   </Button>
                 </div>
@@ -404,43 +404,15 @@ export default function NewAppointmentPage() {
                 </FormSelect>
               ) : null}
               <FormInput name="preferred_date" type="date" label="Date" isRequired />
-              <div className="space-y-1.5">
-                <p className="text-sm font-medium text-gray-700">Time slot</p>
-                {!serviceId || !preferredDate ? (
-                  <p className="text-xs text-gray-500">Pick doctor, service, and date for slots.</p>
-                ) : loadingSlots ? (
-                  <Spinner size="sm" />
-                ) : availableSlots.length === 0 ? (
-                  <p className="text-xs text-danger">No open slots for this date.</p>
-                ) : (
-                  <div className="flex flex-wrap gap-1.5">
-                    {availableSlots.map((slot) => {
-                      const t = toTimeInput(slot.start_time);
-                      const selected = preferredTime === t;
-                      return (
-                        <button
-                          key={t}
-                          type="button"
-                          onClick={() =>
-                            setValue('preferred_time', t, {
-                              shouldValidate: true,
-                              shouldDirty: true,
-                            })
-                          }
-                          className={cn(
-                            'px-2.5 py-1.5 text-xs rounded-lg border font-medium',
-                            selected
-                              ? 'border-primary-500 bg-primary-50 text-primary-800'
-                              : 'border-gray-200 hover:border-gray-300 text-gray-700',
-                          )}
-                        >
-                          {t}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <SlotPicker
+                slots={availableSlots.map((slot) => ({ time: toTimeInput(slot.start_time) }))}
+                value={preferredTime}
+                isLoading={loadingSlots}
+                emptyHint={!serviceId || !preferredDate ? 'Pick doctor, service, and date for slots.' : undefined}
+                onChange={(t) =>
+                  setValue('preferred_time', t, { shouldValidate: true, shouldDirty: true })
+                }
+              />
             </FormRow>
             <div className="mt-3">
               <FormTextarea name="special_notes" label="Notes" minRows={2} />

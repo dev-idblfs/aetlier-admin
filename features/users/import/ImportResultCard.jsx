@@ -31,7 +31,7 @@ export default function ImportResultCard({ title, description, report, footer })
                 return (
                     <div className="flex flex-col gap-1 items-start">
                         <Chip size="sm" variant="flat" color={style.color}>{style.label}</Chip>
-                        {row.reason && <span className="text-xs text-gray-500">{row.reason}</span>}
+                        {row.reason && <span className="text-xs text-gray-500 break-words">{row.reason}</span>}
                     </div>
                 );
             },
