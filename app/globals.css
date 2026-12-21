@@ -48,3 +48,34 @@ body {
   background-color: var(--background);
   color: var(--foreground);
 }
+
+/* ---------- Mobile-first foundation ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  /* keep focused fields clear of sticky bars / the on-screen keyboard */
+  scroll-padding-bottom: 7rem;
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+/* iOS Safari zooms the page when a focused field is < 16px. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+.safe-area-pb {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Fixed-bottom bars float above the iOS keyboard (set by useKeyboardInset). */
+.kb-aware-bottom {
+  bottom: var(--kb-inset, 0px);
+}

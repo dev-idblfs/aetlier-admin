@@ -5,7 +5,7 @@
 
 export default function DashboardLoading() {
     return (
-        <div className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8 animate-pulse">
+        <div className="min-h-dvh bg-gray-50 p-4 md:p-6 lg:p-8 animate-pulse">
             {/* Page Header Skeleton */}
             <div className="mb-6">
                 <div className="h-8 w-48 bg-gray-200 rounded mb-2"></div>

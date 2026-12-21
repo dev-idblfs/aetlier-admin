@@ -86,7 +86,7 @@ function AuthCallbackContent() {
   }, [searchParams, dispatch, router]);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+    <div className="min-h-dvh bg-gray-50 flex items-center justify-center">
       <div className="text-center space-y-4">
         <Spinner size="lg" color="primary" />
         <h2 className="text-xl font-semibold text-gray-900">
@@ -101,7 +101,7 @@ export default function AuthCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="min-h-dvh bg-gray-50 flex items-center justify-center">
           <Spinner size="lg" color="primary" />
         </div>
       }

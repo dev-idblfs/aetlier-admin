@@ -319,6 +319,8 @@ export function ModalContent({ children }) {
         isSheet
           ? 'max-w-none rounded-t-2xl rounded-b-none px-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6'
           : size !== 'full' && cn(MODAL_DIALOG_WIDTH[size] || 'max-w-md', 'p-4 sm:p-6'),
+        // Never taller than the *visible* viewport (keyboard-aware); body scrolls inside.
+        size !== 'full' && 'flex max-h-[calc(var(--vvh,100dvh)-1rem)] flex-col overflow-hidden',
         classNames?.base,
       )}
     >
@@ -344,7 +346,7 @@ export function ModalHeader({ children, className }) {
 
 export function ModalBody({ className, ...props }) {
   const { classNames } = useContext(ModalSlotsContext);
-  return <HeroModal.Body className={cn(classNames?.body, className)} {...props} />;
+  return <HeroModal.Body className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain', classNames?.body, className)} {...props} />;
 }
 
 export function ModalFooter({ className, ...props }) {

@@ -12,6 +12,15 @@ export const metadata = {
     description: 'Admin panel for Aetlier',
 };
 
+export const viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+    // Android Chrome: resize the layout viewport when the keyboard opens so fixed
+    // bars and modals stay above it. iOS ignores this; useKeyboardInset covers it.
+    interactiveWidget: 'resizes-content',
+};
+
 export default function RootLayout({ children }) {
     return (
         <html lang="en" className="light" data-theme="light">

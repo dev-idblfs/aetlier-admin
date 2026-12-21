@@ -15,7 +15,7 @@ const getFrontendUrl = () =>
 
 export default function UnauthorizedPage() {
     return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <div className="min-h-dvh bg-gray-50 flex items-center justify-center px-4">
             <div className="text-center space-y-5 max-w-md">
                 <div className="w-16 h-16 mx-auto rounded-full bg-red-100 flex items-center justify-center">
                     <ShieldAlert className="w-8 h-8 text-red-600" />

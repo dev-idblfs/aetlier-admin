@@ -20,6 +20,7 @@ import { useGetNavigationPermissionPresetsQuery, api } from '@/redux/services/ap
 import { canAccessAdminPortal } from '@/utils/permissions';
 import { setDynamicRouteRules } from '@/utils/routeAccess';
 import config from '@/config';
+import useKeyboardInset from '@/hooks/useKeyboardInset';
 
 // Context for sidebar state + page title + breadcrumbs
 export const SidebarContext = createContext({
@@ -57,6 +58,7 @@ export default function AdminLayout({ children }) {
     }, [navPresets]);
 
     const [isMobileOpen, setIsMobileOpen] = useState(false);
+    useKeyboardInset();
     const [isCollapsed, setIsCollapsed] = useState(false);
 
     // iPad landscape / small laptops (1024–1279px): start with the 80px icon rail so
@@ -122,7 +124,7 @@ export default function AdminLayout({ children }) {
 
     if (isLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+            <div className="min-h-dvh flex items-center justify-center bg-gray-50">
                 <div className="text-center">
                     <Spinner size="lg" color="primary" />
                     <p className="mt-4 text-gray-600">Loading...</p>
@@ -138,12 +140,12 @@ export default function AdminLayout({ children }) {
     return (
         <SidebarContext.Provider value={{ isMobileOpen, setIsMobileOpen, isCollapsed, setIsCollapsed, pageTitle, setPageTitle, breadcrumbs, setBreadcrumbs, headerActions, setHeaderActions, mobileActions, setMobileActions }}>
             <NavigationGuardProvider>
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-dvh bg-gray-50">
                 <Sidebar />
 
                 {/* Main content - responsive margin */}
                 <div className={`
-                    min-h-screen flex flex-col transition-all duration-300
+                    min-h-dvh flex flex-col transition-all duration-300
                     ${isCollapsed ? 'lg:ml-[80px]' : 'lg:ml-[280px]'}
                 `}>
                     <Header />
