@@ -35,9 +35,9 @@ export default function RelatedLinks({
           {list.map((item, index) => (
             <li
               key={item.href || `${item.label}-${index}`}
-              className="flex items-baseline justify-between gap-2 min-w-0"
+              className="flex items-center justify-between gap-2 min-w-0 max-sm:min-h-11"
             >
-              <EntityLink href={item.href} className="text-sm truncate">
+              <EntityLink href={item.href} className="text-sm truncate max-sm:py-2">
                 {item.label}
               </EntityLink>
               {item.meta ? (
