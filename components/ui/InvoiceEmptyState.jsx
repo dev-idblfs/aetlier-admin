@@ -3,6 +3,7 @@
  */
 'use client';
 
+import { isValidElement } from 'react';
 import Link from 'next/link';
 import { Button } from '@/lib/heroui';
 import EmptyState from './EmptyState';
@@ -15,7 +16,9 @@ export default function InvoiceEmptyState({
   className = '',
   minHeight = 'min-h-[60vh]',
 }) {
-  if (!actions.length) {
+  // EmptyState only accepts an icon name or component type; a rendered element
+  // (e.g. <Spinner />) would crash it (React #130), so use the custom layout.
+  if (!actions.length && !isValidElement(icon)) {
     return (
       <EmptyState
         icon={icon || 'file'}
