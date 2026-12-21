@@ -139,7 +139,9 @@ export function Button({
       variant={v3variant}
       isPending={pending}
       href={href}
-      className={cn(fullWidth && 'w-full', classNames?.base, className)}
+      // Touch target: every button is at least 44px tall on phones (incl. size="sm");
+      // icon-only buttons are 44px wide too. Desktop keeps the compact size.
+      className={cn('max-sm:min-h-11', rest.isIconOnly && 'max-sm:min-w-11', fullWidth && 'w-full', classNames?.base, className)}
       {...rest}
     >
       {(renderProps) => (
