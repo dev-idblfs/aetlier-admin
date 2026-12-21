@@ -1,12 +1,14 @@
 'use client';
 
 import { formatDate } from '@/utils/dateFormatters';
+import { formatCoins } from '@/utils/invoice/coinCalculations';
+import { toCoinNumber } from '@/utils/wallet';
 import { InvoiceSection, EntityLink } from '@/components/ui';
 
 /**
  * Compact customer + dates overview for invoice detail view.
  */
-export default function InvoiceDetailOverview({ invoice, isOverdue = false }) {
+export default function InvoiceDetailOverview({ invoice, isOverdue = false, coinBalance }) {
   if (!invoice) return null;
 
   const address =
@@ -82,6 +84,12 @@ export default function InvoiceDetailOverview({ invoice, isOverdue = false }) {
           <div>
             <p className="text-xs text-gray-500 uppercase tracking-wide">Email attempts</p>
             <p className="font-medium">{invoice.email_attempt_count}</p>
+          </div>
+        )}
+        {coinBalance !== undefined && (
+          <div>
+            <p className="text-xs text-gray-500 uppercase tracking-wide">Coin balance</p>
+            <p className="font-medium text-warning-700">{formatCoins(toCoinNumber(coinBalance))}</p>
           </div>
         )}
         {address && (

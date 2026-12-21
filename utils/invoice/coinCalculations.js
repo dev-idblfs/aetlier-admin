@@ -3,7 +3,8 @@
  */
 
 /**
- * Calculate maximum redeemable coins based on 50% policy
+ * Calculate maximum redeemable coins: bounded only by the wallet balance and
+ * the invoice amount after discount (no percentage cap).
  * @param {number} walletBalance - Available coins in wallet
  * @param {number} subtotal - Invoice subtotal
  * @param {number} discount - Discount amount
@@ -15,8 +16,7 @@ export const calculateMaxRedeemable = (
   discount = 0
 ) => {
   const afterDiscount = Math.max(0, subtotal - discount);
-  const fiftyPercent = Math.floor(afterDiscount * 0.5);
-  return Math.min(walletBalance, fiftyPercent);
+  return Math.max(0, Math.min(walletBalance, Math.floor(afterDiscount)));
 };
 
 /**
@@ -41,7 +41,7 @@ export const validateCoinRedemption = (coins, maxAllowed, walletBalance) => {
   if (coins > maxAllowed) {
     return {
       valid: false,
-      error: `Maximum ${maxAllowed} coins allowed (50% policy)`,
+      error: `Maximum ${maxAllowed} coins allowed for this invoice`,
     };
   }
 

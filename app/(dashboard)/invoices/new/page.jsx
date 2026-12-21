@@ -4,9 +4,10 @@ import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 // Force dynamic rendering - no SSR/static optimization needed for admin
 export const dynamic = 'force-dynamic';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Save } from '@/lib/icons';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,6 +20,7 @@ import {
     useGetDoctorsQuery,
     useGetInvoiceSettingsQuery,
     useCreateInvoiceFromAppointmentMutation,
+    useGetUserWalletQuery,
 } from '@/redux/services/api';
 import {
     useInvoiceCustomerSearch,
@@ -34,10 +36,14 @@ import {
     CalculationSummary,
     InvoiceDetailsFields,
     InvoiceNotesFields,
+    CoinsRedemption,
 } from '@/components/invoice';
 import { InvoiceSection } from '@/components/ui';
+import { calculateInvoiceTotal } from '@/utils/invoice/calculations';
 import { getDefaultDueDate } from '@/utils/invoice/paymentTerms';
 import { formatLocalDateYmd } from '@/utils/dateFormatters';
+import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { toCoinNumber } from '@/utils/wallet';
 
 export default function NewInvoicePage() {
     const router = useRouter();
@@ -62,6 +68,8 @@ export default function NewInvoicePage() {
     } = useInvoiceCustomerSearch();
 
     const services = servicesData || [];
+    const authUser = useSelector((state) => state.auth.user);
+    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
 
     const methods = useForm({
         resolver: zodResolver(invoiceSchema),
@@ -109,6 +117,19 @@ export default function NewInvoicePage() {
     const coinsRedeemed = watch('coins_redeemed');
     const invoiceDate = watch('invoice_date');
 
+    // Customer's coin wallet for redemption. Customer id is the linked user id on invoices.
+    const walletUserId = selectedCustomer?.id;
+    const { data: walletData, isLoading: isLoadingWallet } = useGetUserWalletQuery(walletUserId, {
+        skip: !walletUserId || !canViewWallet,
+    });
+
+    const calculations = useMemo(() => calculateInvoiceTotal({
+        lineItems: lineItems || [],
+        discountType: discountType || 'PERCENTAGE',
+        discountValue: discountValue || 0,
+        coinsRedeemed: coinsRedeemed || 0,
+    }), [lineItems, discountType, discountValue, coinsRedeemed]);
+
     // Update settings defaults
     useEffect(() => {
         if (!settings || methods.formState.isDirty) return;
@@ -151,6 +172,8 @@ export default function NewInvoicePage() {
 
     const onCustomerSelect = (customer) => {
         setSelectedCustomer(customer);
+        // Coins were redeemed against the previous customer's wallet.
+        setValue('coins_redeemed', 0);
         if (customer) {
             setValue('customer_id', customer.id ? String(customer.id) : '');
             setValue('customer_name', customer.display_name || customer.name || '');
@@ -302,6 +325,17 @@ export default function NewInvoicePage() {
 
                     <aside className="min-w-0">
                         <div className="xl:sticky xl:top-20 space-y-3">
+                            {selectedCustomer?.id && canViewWallet && (
+                                <CoinsRedemption
+                                    value={coinsRedeemed}
+                                    onChange={(val) => setValue('coins_redeemed', val, { shouldDirty: true })}
+                                    walletBalance={toCoinNumber(walletData?.balance)}
+                                    subtotal={calculations.subtotal}
+                                    discount={calculations.discount}
+                                    isLoadingWallet={isLoadingWallet}
+                                    compact
+                                />
+                            )}
                             <CalculationSummary
                                 lineItems={lineItems}
                                 discountType={discountType}

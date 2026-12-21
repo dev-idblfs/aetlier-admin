@@ -12,7 +12,7 @@ This directory contains reusable components and utilities for the invoice manage
 - **CustomerSelector** - Autocomplete search with create modal
 - **LineItemsTable** - Add/edit/remove line items with service dropdown
 - **CalculationSummary** - Subtotal, tax, discount, coins, and total
-- **CoinsRedemption** - Enhanced coin redemption with 50% policy
+- **CoinsRedemption** - Enhanced coin redemption (capped by wallet balance and invoice total)
 
 ### Utilities (`/utils/invoice/`)
 
@@ -175,7 +175,7 @@ import { CoinsRedemption } from "@/components/invoice";
 **Features:**
 
 - Displays wallet balance
-- Calculates max redeemable (50% policy)
+- Calculates max redeemable (min of wallet balance and after-discount total)
 - "Apply Max" button for quick redemption
 - Real-time validation
 - Visual policy explanation
@@ -227,10 +227,10 @@ const maxCoins = calculateMaxRedeemable(
   2000, // subtotal
   200 // discount
 );
-// Returns: 450 (50% of 1800)
+// Returns: 500 (min of wallet 500 and 1800)
 
 const validation = validateCoinRedemption(600, 450, 500);
-// Returns: { valid: false, error: 'Maximum 450 coins allowed (50% policy)' }
+// Returns: { valid: false, error: 'Maximum 450 coins allowed for this invoice' }
 ```
 
 ### Validation Schemas

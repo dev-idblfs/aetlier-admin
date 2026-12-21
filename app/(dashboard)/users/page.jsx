@@ -16,6 +16,7 @@ import {
     Key,
     Download,
     Upload,
+    Coins,
 } from '@/lib/icons';
 import {
     Button,
@@ -52,6 +53,8 @@ import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 import useListExport from '@/hooks/useListExport';
 import { USER_EXPORT_COLUMNS } from '@/constants/exportColumns';
+import { WalletSummaryModal } from '@/components/wallet/WalletSummary';
+import { toCoinNumber } from '@/utils/wallet';
 
 export default function UsersPage() {
     const router = useRouter();
@@ -59,11 +62,13 @@ export default function UsersPage() {
     const [roleFilter, setRoleFilter] = useState('');
     const [selectedUser, setSelectedUser] = useState(null);
     const [rolesUser, setRolesUser] = useState(null);
+    const [walletUser, setWalletUser] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
     // Modals
     const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange, onClose: onDeleteClose } = useDisclosure();
+    const { isOpen: isWalletOpen, onOpen: onWalletOpen, onOpenChange: onWalletOpenChange } = useDisclosure();
 
     const authUser = useSelector((s) => s.auth.user);
     const canDelete = hasPermission(authUser, PERMISSIONS.USER_DELETE);
@@ -71,6 +76,7 @@ export default function UsersPage() {
     const canUpdate = hasPermission(authUser, PERMISSIONS.USER_UPDATE_ANY);
     const canView = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
     const canManageRoles = hasPermission(authUser, PERMISSIONS.USER_MANAGE_ROLES);
+    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
     const canSeeAccess = hasAnyPermission(authUser, [
         PERMISSIONS.USER_MANAGE_ROLES,
         PERMISSIONS.PERMISSION_READ,
@@ -188,6 +194,11 @@ export default function UsersPage() {
         onDeleteOpen();
     };
 
+    const handleViewWallet = (user) => {
+        setWalletUser(user);
+        onWalletOpen();
+    };
+
     const handleDeleteConfirm = async () => {
         if (!selectedUser) return;
         try {
@@ -248,6 +259,20 @@ export default function UsersPage() {
                 );
             },
         },
+        canViewWallet && {
+            key: 'coins',
+            label: 'Coins',
+            render: (row) => {
+                if (!row) return null;
+                if (row.coin_balance == null) return <span className="text-gray-400 text-sm">—</span>;
+                return (
+                    <span className="inline-flex items-center gap-1 text-sm font-medium text-warning-700">
+                        <Coins className="w-3.5 h-3.5" />
+                        {toCoinNumber(row.coin_balance).toLocaleString('en-IN')}
+                    </span>
+                );
+            },
+        },
         {
             key: 'status',
             label: 'Status',
@@ -265,7 +290,7 @@ export default function UsersPage() {
                 return <span className="text-gray-600">{formatDate(row.created_at)}</span>;
             },
         },
-    ];
+    ].filter(Boolean);
 
     return (
         <ListPageLayout
@@ -383,6 +408,9 @@ export default function UsersPage() {
                 }}
                 actions={[
                     { key: 'view', label: 'View details', icon: <Eye className="w-4 h-4" />, onClick: handleViewDetails },
+                    ...(canViewWallet
+                        ? [{ key: 'wallet', label: 'Coin wallet', icon: <Coins className="w-4 h-4" />, onClick: handleViewWallet }]
+                        : []),
                     ...(canManageRoles
                         ? [{ key: 'role', label: 'Change roles', icon: <Shield className="w-4 h-4" />, onClick: setRolesUser }]
                         : []),
@@ -427,6 +455,15 @@ export default function UsersPage() {
             )}
 
             <QuickRolesModal user={rolesUser} onClose={() => setRolesUser(null)} />
+
+            {canViewWallet && (
+                <WalletSummaryModal
+                    isOpen={isWalletOpen}
+                    onOpenChange={onWalletOpenChange}
+                    userId={walletUser?.id}
+                    customerName={walletUser?.name}
+                />
+            )}
 
             {/* Delete Confirmation Modal */}
             <ConfirmModal

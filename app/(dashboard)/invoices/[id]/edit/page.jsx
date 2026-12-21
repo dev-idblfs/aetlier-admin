@@ -31,7 +31,10 @@ import {
     InvoiceDoctorSelect,
 } from '@/components/invoice';
 import { InvoiceSection, InvoiceAlert, InvoiceEmptyState, RelatedLinks } from '@/components/ui';
+import { useSelector } from 'react-redux';
 import { calculateInvoiceTotal } from '@/utils/invoice/calculations';
+import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { toCoinNumber } from '@/utils/wallet';
 import { formatCurrency } from '@/utils/dateFormatters';
 import { getDefaultDueDate } from '@/utils/invoice/paymentTerms';
 import { formatLocalDateYmd } from '@/utils/dateFormatters';
@@ -62,6 +65,8 @@ export default function EditInvoicePage({ params }) {
     } = useInvoiceCustomerSearch();
 
     const [selectedCustomer, setSelectedCustomer] = useState(null);
+    const authUser = useSelector((state) => state.auth.user);
+    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
     const invoiceFormSyncedId = useRef(null);
     const customerLocked =
         Number(invoice?.amount_paid ?? 0) > 0 ||
@@ -70,7 +75,7 @@ export default function EditInvoicePage({ params }) {
     // Fetch wallet data if invoice has a user
     const { data: walletData, isLoading: isLoadingWallet } = useGetUserWalletQuery(
         invoice?.user_id,
-        { skip: !invoice?.user_id }
+        { skip: !invoice?.user_id || !canViewWallet }
     );
 
     const methods = useForm({
@@ -448,11 +453,11 @@ export default function EditInvoicePage({ params }) {
 
                     <aside className="min-w-0">
                         <div className="xl:sticky xl:top-20 space-y-3">
-                            {invoice?.user_id && (
+                            {invoice?.user_id && canViewWallet && (
                                 <CoinsRedemption
                                     value={coinsRedeemed}
                                     onChange={(value) => setValue('coins_redeemed', value)}
-                                    walletBalance={walletData?.balance ?? walletData?.coin_balance ?? 0}
+                                    walletBalance={toCoinNumber(walletData?.balance)}
                                     subtotal={calculations.subtotal}
                                     discount={calculations.discount}
                                     isLoadingWallet={isLoadingWallet}

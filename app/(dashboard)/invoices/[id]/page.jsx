@@ -43,6 +43,7 @@ import {
     useMarkInvoiceSentMutation,
     useLazyGetInvoicePdfUrlQuery,
     useRecordInvoicePaymentMutation,
+    useGetUserWalletQuery,
 } from '@/redux/services/api';
 import { formatDate } from '@/utils/dateFormatters';
 import { resolveInvoiceBalance } from '@/utils/invoice/calculations';
@@ -64,6 +65,7 @@ export default function InvoiceDetailPage({ params }) {
     const canSend = hasPermission(user, PERMISSIONS.INVOICE_SEND);
     const canRecordPayment = hasPermission(user, PERMISSIONS.INVOICE_PAYMENT_RECORD);
     const canCancel = hasPermission(user, PERMISSIONS.INVOICE_DELETE);
+    const canViewWallet = hasPermission(user, PERMISSIONS.COIN_WALLET_READ_ANY);
 
     const [cancelInvoice, { isLoading: isCancelling }] = useCancelInvoiceMutation();
     const [sendInvoice, { isLoading: isSending }] = useSendInvoiceMutation();
@@ -91,6 +93,11 @@ export default function InvoiceDetailPage({ params }) {
         unwrappedParams.id,
         { skip: !canView || !unwrappedParams?.id }
     );
+
+    // Customer's coin balance, shown for context on the invoice.
+    const { data: walletData } = useGetUserWalletQuery(invoice?.user_id, {
+        skip: !invoice?.user_id || !canViewWallet,
+    });
 
     if (!canView) {
         return (
@@ -330,7 +337,11 @@ export default function InvoiceDetailPage({ params }) {
                 />
             ) : null}
 
-            <InvoiceDetailOverview invoice={invoice} isOverdue={isOverdue} />
+            <InvoiceDetailOverview
+                invoice={invoice}
+                isOverdue={isOverdue}
+                coinBalance={invoice.user_id && canViewWallet && walletData ? walletData.balance : undefined}
+            />
 
             <InvoiceSection title="Line items" compact>
                 <LineItemsTable

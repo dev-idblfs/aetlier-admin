@@ -61,18 +61,21 @@ const totalCorrect =
   calculations.total === 2060;
 console.log(`  ${totalCorrect ? "✅ PASS" : "❌ FAIL"}\n`);
 
-// Test 5: Coin redemption max calculation (50% policy)
-console.log("Test 5: Coin Redemption (50% Policy)");
+// Test 5: Coin redemption max calculation (no percentage cap)
+console.log("Test 5: Coin Redemption (min of wallet and invoice total)");
 const maxCoins = calculateMaxRedeemable(500, 2000, 200); // wallet=500, subtotal=2000, discount=200
 const afterDiscount = 2000 - 200; // 1800
-const fiftyPercent = Math.floor(afterDiscount * 0.5); // 900
-const expected = Math.min(500, fiftyPercent); // min(500, 900) = 500
+const expected = Math.min(500, afterDiscount); // min(500, 1800) = 500
 console.log(`  Wallet: 500, Subtotal: 2000, Discount: 200`);
 console.log(`  After discount: ${afterDiscount}`);
-console.log(`  50% of after discount: ${fiftyPercent}`);
-console.log(`  Max redeemable (min of wallet and 50%): ${expected}`);
+console.log(`  Max redeemable (min of wallet and after-discount total): ${expected}`);
 console.log(`  Actual: ${maxCoins}`);
 console.log(`  ${maxCoins === expected ? "✅ PASS" : "❌ FAIL"}\n`);
+
+// Test 5b: Wallet larger than invoice - capped by invoice total, not 50%
+const maxCoinsLargeWallet = calculateMaxRedeemable(5000, 2000, 200); // min(5000, 1800) = 1800
+console.log(`  Wallet: 5000, After discount: 1800 -> max: ${maxCoinsLargeWallet} (expected: 1800)`);
+console.log(`  ${maxCoinsLargeWallet === 1800 ? "✅ PASS" : "❌ FAIL"}\n`);
 
 // Test 6: Coin redemption validation
 console.log("Test 6: Coin Redemption Validation");
@@ -108,6 +111,6 @@ console.log("✅ All utility function tests completed!");
 console.log("\n📝 Summary:");
 console.log("  - Calculation utilities: Working correctly");
 console.log("  - Coin redemption logic: Working correctly");
-console.log("  - 50% policy: Enforced correctly");
+console.log("  - No percentage cap: bounded by wallet and invoice total");
 console.log("  - Edge cases: Handled correctly");
 console.log("\n✅ Ready to proceed with page refactoring!");

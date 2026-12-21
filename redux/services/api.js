@@ -1406,6 +1406,13 @@ export const api = createApi({
       providesTags: (result, error, userId) => [{ type: "Wallet", id: userId }],
     }),
 
+    // GET /referral/wallet/:user_id/transactions - Paginated coin ledger (admin only)
+    getUserWalletTransactions: builder.query({
+      query: ({ userId, page = 1, limit = 10 }) =>
+        `/referral/wallet/${userId}/transactions?page=${page}&limit=${limit}`,
+      providesTags: (result, error, { userId }) => [{ type: "Wallet", id: userId }],
+    }),
+
     // =========================================================================
     // FINANCIAL REPORTS ENDPOINTS
     // =========================================================================
@@ -1810,6 +1817,7 @@ export const {
   useGetIndiaCitiesQuery,
   // Wallet
   useGetUserWalletQuery,
+  useGetUserWalletTransactionsQuery,
   // Financial Reports
   useGetFinancialDashboardQuery,
   useGetRevenueReportQuery,

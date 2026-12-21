@@ -222,6 +222,9 @@ export const PERMISSIONS = {
   INVOICE_SEND: "invoice.send.any",
   INVOICE_PAYMENT_RECORD: "invoice.payment.record",
 
+  // Coin wallets (backend: coin_wallet.read.any; no manual-adjust UI)
+  COIN_WALLET_READ_ANY: "coin_wallet.read.any",
+
   // Expenses (backend: expense.view.any)
   EXPENSE_VIEW_ANY: "expense.view.any",
   EXPENSE_READ_ANY: "expense.view.any",

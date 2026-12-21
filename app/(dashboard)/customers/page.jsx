@@ -21,6 +21,7 @@ import {
     User,
     Mail,
     Phone,
+    Coins,
 } from '@/lib/icons';
 import {
     Button,
@@ -50,6 +51,8 @@ import { useSelector } from 'react-redux';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
+import { WalletSummaryModal } from '@/components/wallet/WalletSummary';
+import { toCoinNumber } from '@/utils/wallet';
 
 const customerTypeOptions = [
     { value: 'all', label: 'All Types' },
@@ -65,10 +68,12 @@ export default function CustomersPage() {
     const [typeFilter, setTypeFilter] = useState('');
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [formMode, setFormMode] = useState('create'); // 'create' or 'edit'
+    const [walletCustomer, setWalletCustomer] = useState(null);
 
     const { isOpen: isFormOpen, onOpen: onFormOpen, onOpenChange: onFormOpenChange, onClose: onFormClose } = useDisclosure();
     const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange, onClose: onDeleteClose } = useDisclosure();
     const { isOpen: isDetailOpen, onOpen: onDetailOpen, onOpenChange: onDetailOpenChange } = useDisclosure();
+    const { isOpen: isWalletOpen, onOpen: onWalletOpen, onOpenChange: onWalletOpenChange } = useDisclosure();
 
     const [formData, setFormData] = useState({
         customer_type: 'individual',
@@ -95,6 +100,7 @@ export default function CustomersPage() {
     const canCreate = hasPermission(authUser, PERMISSIONS.CUSTOMER_CREATE);
     const canUpdate = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
     const canDelete = hasPermission(authUser, PERMISSIONS.CUSTOMER_DELETE);
+    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
 
     const { data, isLoading, isError, error, refetch } = useGetCustomersQuery({
         page,
@@ -191,6 +197,11 @@ export default function CustomersPage() {
     const handleDeleteClick = (customer) => {
         setSelectedCustomer(customer);
         onDeleteOpen();
+    };
+
+    const handleViewWallet = (customer) => {
+        setWalletCustomer(customer);
+        onWalletOpen();
     };
 
     const handleFormSubmit = async () => {
@@ -304,7 +315,17 @@ export default function CustomersPage() {
                 </Chip>
             ),
         },
-    ];
+        canViewWallet && {
+            key: 'coins',
+            label: 'Coins',
+            render: (row) => (
+                <span className="inline-flex items-center gap-1 text-sm font-medium text-warning-700">
+                    <Coins className="w-3.5 h-3.5" />
+                    {toCoinNumber(row.coin_balance).toLocaleString('en-IN')}
+                </span>
+            ),
+        },
+    ].filter(Boolean);
 
     return (
         <ListPageLayout
@@ -394,6 +415,7 @@ export default function CustomersPage() {
                 }}
                 actions={[
                     { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: handleViewCustomer },
+                    canViewWallet && { label: 'Coin wallet', icon: <Coins className="w-4 h-4" />, onClick: handleViewWallet },
                     canUpdate && { label: 'Edit', icon: <Edit className="w-4 h-4" />, onClick: handleEditCustomer },
                     canDelete && { label: 'Delete', icon: <Trash2 className="w-4 h-4" />, onClick: handleDeleteClick, danger: true },
                 ].filter(Boolean)}
@@ -626,6 +648,15 @@ export default function CustomersPage() {
                     </div>
                 )}
             </DetailModal>
+
+            {canViewWallet && (
+                <WalletSummaryModal
+                    isOpen={isWalletOpen}
+                    onOpenChange={onWalletOpenChange}
+                    userId={walletCustomer?.user_id}
+                    customerName={walletCustomer?.display_name}
+                />
+            )}
 
             {/* Delete Confirmation Modal */}
             <ConfirmModal

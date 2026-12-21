@@ -1,6 +1,6 @@
 /**
  * Coins Redemption Component
- * Handles coin redemption with wallet integration and 50% policy
+ * Handles coin redemption with wallet integration (capped by wallet balance and invoice total)
  */
 'use client';
 
@@ -24,7 +24,7 @@ export default function CoinsRedemption({
     const [localValue, setLocalValue] = useState(value);
     const [error, setError] = useState('');
 
-    // Calculate max redeemable based on 50% policy
+    // Max redeemable: min(wallet balance, after-discount total)
     const maxRedeemable = calculateMaxRedeemable(walletBalance, subtotal, discount);
     const afterDiscount = Math.max(0, subtotal - discount);
 
@@ -55,7 +55,7 @@ export default function CoinsRedemption({
         setLocalValue(maxRedeemable);
         setError('');
         onChange(maxRedeemable);
-        toast.success(`Applied ${maxRedeemable} coins (50% max policy)`);
+        toast.success(`Applied ${maxRedeemable} coins`);
     };
 
     const handleClear = () => {
@@ -89,7 +89,7 @@ export default function CoinsRedemption({
                             </p>
                         </div>
                         <div>
-                            <p className="text-xs text-gray-600">Max Redeemable (50%)</p>
+                            <p className="text-xs text-gray-600">Max Redeemable</p>
                             <p className="text-lg font-bold text-success-700">
                                 {maxRedeemable.toLocaleString()}
                             </p>
@@ -101,9 +101,9 @@ export default function CoinsRedemption({
                 <div className="flex items-start gap-2 p-3 bg-warning-100 rounded-lg border border-warning-300">
                     <Info className="w-4 h-4 text-warning-700 mt-0.5 shrink-0" />
                     <div className="text-xs text-warning-800">
-                        <p className="font-medium">50% Redemption Policy</p>
+                        <p className="font-medium">Coin Redemption</p>
                         <p className="mt-1">
-                            Maximum {maxRedeemable} coins can be redeemed (50% of ₹{afterDiscount.toFixed(2)})
+                            Up to {maxRedeemable} coins can be redeemed against ₹{afterDiscount.toFixed(2)}
                         </p>
                     </div>
                 </div>
@@ -155,7 +155,7 @@ export default function CoinsRedemption({
                             isDisabled={disabled || maxRedeemable === 0}
                             className="flex-1"
                         >
-                            Apply Max (50%)
+                            Apply Max
                         </Button>
                     </div>
                 </div>
