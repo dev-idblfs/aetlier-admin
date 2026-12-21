@@ -6,6 +6,13 @@ import { PERMISSIONS } from '@/utils/permissions';
 
 export const ADMIN_ROUTE_RULES = [
   { prefix: '/whatsapp', any: [PERMISSIONS.WHATSAPP_READ] },
+  { prefix: '/whatsapp/inbox', any: [PERMISSIONS.WHATSAPP_CONVERSATION_READ] },
+  { prefix: '/whatsapp/campaigns', any: [PERMISSIONS.WHATSAPP_READ] },
+  { prefix: '/whatsapp/audiences', any: [PERMISSIONS.WHATSAPP_AUDIENCE_READ] },
+  { prefix: '/whatsapp/automations', any: [PERMISSIONS.WHATSAPP_READ] },
+  { prefix: '/whatsapp/templates', any: [PERMISSIONS.WHATSAPP_TEMPLATE_READ] },
+  { prefix: '/whatsapp/delivery', any: [PERMISSIONS.WHATSAPP_MESSAGE_READ] },
+  { prefix: '/whatsapp/connection', any: [PERMISSIONS.INTEGRATIONS_WHATSAPP_READ] },
   { prefix: '/invoices', any: [PERMISSIONS.INVOICE_VIEW_ANY] },
   { prefix: '/expenses', any: [PERMISSIONS.EXPENSE_VIEW_ANY] },
   { prefix: '/customers', any: [PERMISSIONS.CUSTOMER_VIEW_ANY] },
@@ -19,7 +26,13 @@ export const ADMIN_ROUTE_RULES = [
   { prefix: '/permissions', any: [PERMISSIONS.PERMISSION_READ] },
   { prefix: '/settings/payments', any: [PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY] },
   { prefix: '/settings/features', any: [PERMISSIONS.SETTINGS_READ] },
-  { prefix: '/settings', any: [PERMISSIONS.SETTINGS_READ] },
+  { prefix: '/settings/navigation', any: [PERMISSIONS.NAVIGATION_VIEW, PERMISSIONS.ROLE_UPDATE] },
+  { prefix: '/settings/mobile-home', any: [PERMISSIONS.MOBILE_PROMOTION_READ, PERMISSIONS.SETTINGS_READ] },
+  { prefix: '/settings/trends', any: [PERMISSIONS.SETTINGS_READ] },
+  { prefix: '/settings', any: [PERMISSIONS.SETTINGS_READ, PERMISSIONS.ROLE_READ] },
+  { prefix: '/trends', any: [PERMISSIONS.SETTINGS_READ] },
+  { prefix: '/reel-ideas', any: [PERMISSIONS.SETTINGS_READ] },
+  { prefix: '/vouchers', any: [PERMISSIONS.VOUCHER_READ_ANY] },
   { prefix: '/leads', any: [PERMISSIONS.LEAD_READ_ANY] },
   { prefix: '/audit', any: [PERMISSIONS.AUDIT_READ_ANY] },
   // Marketplace (more specific /settings/* rules must precede the generic /settings rule)

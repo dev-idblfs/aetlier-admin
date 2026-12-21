@@ -44,7 +44,7 @@ function Metric({ label, value, icon: Icon, tone = 'neutral', href, isLoading, l
     return href ? <Link href={href} className="block h-full">{content}</Link> : content;
 }
 
-export default function FinanceOverview({ canOpenInvoices }) {
+export default function FinanceOverview({ canOpenInvoices, canOpenExpenses = false }) {
     const [period, setPeriod] = useState('this_month');
     const range = useMemo(() => reportPeriodRange(period), [period]);
     const { data, isLoading, isFetching, isError } = useGetFinancialDashboardQuery(range);
@@ -76,13 +76,13 @@ export default function FinanceOverview({ canOpenInvoices }) {
             ) : (
                 <div className="space-y-3">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <Metric large label="Revenue" value={formatCurrency(data?.total_revenue)} icon={TrendingUp} tone="success" isLoading={loading} />
-                        <Metric large label="Expenses" value={formatCurrency(data?.total_expenses)} icon={TrendingDown} tone="danger" isLoading={loading} />
+                        <Metric large label="Revenue" value={formatCurrency(data?.total_revenue)} icon={TrendingUp} tone="success" href={invoicesHref('PAID')} isLoading={loading} />
+                        <Metric large label="Expenses" value={formatCurrency(data?.total_expenses)} icon={TrendingDown} tone="danger" href={canOpenExpenses ? '/expenses' : undefined} isLoading={loading} />
                         <Metric large label="Net profit" value={formatCurrency(data?.net_profit)} icon={Wallet} tone={profit >= 0 ? 'success' : 'danger'} isLoading={loading} />
                     </div>
                     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                         <Metric label="Paid invoices" value={data?.paid_invoices ?? 0} icon={CheckCircle} tone="success" href={invoicesHref('PAID')} isLoading={loading} />
-                        <Metric label="Pending invoices" value={data?.pending_invoices ?? 0} icon={Clock} tone="warning" isLoading={loading} />
+                        <Metric label="Pending invoices" value={data?.pending_invoices ?? 0} icon={Clock} tone="warning" href={invoicesHref('SENT')} isLoading={loading} />
                         <Metric label="Overdue invoices" value={data?.overdue_invoices ?? 0} icon={AlertCircle} tone="danger" href={invoicesHref('OVERDUE')} isLoading={loading} />
                         <Metric label="Outstanding" value={formatCurrency(data?.total_outstanding)} icon={CreditCard} tone="primary" isLoading={loading} />
                     </div>

@@ -6,7 +6,8 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import {
     Plus,
     Edit,
@@ -42,14 +43,16 @@ import {
 } from '@/redux/services/api';
 import { formatCurrency } from '@/utils/dateFormatters';
 import { useSelector } from 'react-redux';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 
 export default function ServiceList() {
     const router = useRouter();
-    const [search, setSearch] = useState('');
-    const [categoryFilter, setCategoryFilter] = useState('');
+    const searchParams = useSearchParams();
+    // Deep links: /services?q=<text>&category=<category slug>
+    const [search, setSearch] = useState(() => searchParams.get('q') || '');
+    const [categoryFilter, setCategoryFilter] = useState(() => searchParams.get('category') || '');
     const [statusFilter, setStatusFilter] = useState('');
     const [selectedService, setSelectedService] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
@@ -73,6 +76,8 @@ export default function ServiceList() {
     const canDelete = hasPermission(authUser, PERMISSIONS.SERVICE_DELETE);
     const canCreate = hasPermission(authUser, PERMISSIONS.SERVICE_CREATE);
     const canUpdate = hasPermission(authUser, PERMISSIONS.SERVICE_UPDATE);
+    const canViewCategories = hasPermission(authUser, PERMISSIONS.CATEGORY_READ_ANY);
+    const canViewAppointments = canReadAppointments(authUser);
 
     const categoryOptions = [
         { value: '', label: 'All Categories' },
@@ -142,7 +147,19 @@ export default function ServiceList() {
                 <div className="flex items-center gap-3">
                     <ServiceThumbnail src={row.image_url} alt={row.name} size="sm" />
                     <div>
-                        <p className="font-medium text-gray-900">{row.name}</p>
+                        {canUpdate ? (
+                            <Link href={`/services/${row.id}/edit`} className="font-medium text-primary-600 hover:underline underline-offset-2">
+                                {row.name}
+                            </Link>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); handleViewDetails(row); }}
+                                className="min-h-11 text-left font-medium text-primary-600 hover:underline underline-offset-2 sm:min-h-0"
+                            >
+                                {row.name}
+                            </button>
+                        )}
                         <p className="text-sm text-gray-500 line-clamp-1">{row.description}</p>
                     </div>
                 </div>
@@ -228,6 +245,7 @@ export default function ServiceList() {
                             <span className="hidden sm:inline">Export</span>
                         </Button>
                     ) : null}
+                    {canViewCategories ? (
                     <LinkButton
                         href="/services/categories"
                         variant="flat"
@@ -237,6 +255,7 @@ export default function ServiceList() {
                     >
                         Categories
                     </LinkButton>
+                    ) : null}
                     {canCreate ? (
                         <Button
                             color="primary"
@@ -331,9 +350,12 @@ export default function ServiceList() {
                 emptyState={{
                     icon: 'file',
                     title: 'No services found',
-                    description: search || categoryFilter ? 'Try adjusting your filters' : 'Add your first service to get started',
-                    actionLabel: 'Add Service',
-                    onAction: handleAdd,
+                    description: search || categoryFilter || statusFilter ? 'Try adjusting your filters' : 'Add your first service to get started',
+                    ...(search || categoryFilter || statusFilter
+                        ? { action: true, actionLabel: 'Clear filters', onAction: () => { setSearch(''); setCategoryFilter(''); setStatusFilter(''); } }
+                        : canCreate
+                            ? { action: true, actionLabel: 'Add Service', onAction: handleAdd }
+                            : {}),
                 }}
                 actions={[
                     {
@@ -396,17 +418,30 @@ export default function ServiceList() {
                 onOpenChange={onDetailOpenChange}
                 title="Service Details"
                 actions={
-                    <Button
-                        color="primary"
-                        startContent={<Edit className="w-4 h-4" />}
-                        onPress={() => {
-                            onDetailOpenChange(false);
-                            handleEdit(selectedService);
-                        }}
-                        className="w-full sm:w-auto"
-                    >
-                        Edit
-                    </Button>
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                        {canViewAppointments && selectedService?.id ? (
+                            <Button
+                                variant="flat"
+                                className="min-h-11 w-full sm:w-auto"
+                                onPress={() => router.push(`/appointments?service_id=${selectedService.id}`)}
+                            >
+                                View appointments
+                            </Button>
+                        ) : null}
+                        {canUpdate ? (
+                            <Button
+                                color="primary"
+                                startContent={<Edit className="w-4 h-4" />}
+                                onPress={() => {
+                                    onDetailOpenChange(false);
+                                    handleEdit(selectedService);
+                                }}
+                                className="min-h-11 w-full sm:w-auto"
+                            >
+                                Edit
+                            </Button>
+                        ) : null}
+                    </div>
                 }
             >
                 {selectedService && (

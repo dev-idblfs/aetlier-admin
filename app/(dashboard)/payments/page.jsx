@@ -8,30 +8,34 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { Chip, Pagination } from '@/lib/heroui';
 import { RefreshCw } from '@/lib/icons';
-import { Alert, ListPageLayout, ResponsiveTable, StatusBadge } from '@/components/ui';
+import { Alert, LinkButton, ListPageLayout, ResponsiveTable, StatusBadge } from '@/components/ui';
 import { useGetPaymentsQuery, useLazyGetPaymentQuery } from '@/redux/services/marketplaceApi';
 import { api } from '@/redux/services/api';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import RowLink from '@/features/marketplace/components/RowLink';
 import { PAYMENT_STATUSES } from '@/features/marketplace/constants';
 import { apiError, formatInstant, humanize, money } from '@/features/marketplace/format';
 
 const PAGE_SIZE = 25;
 const PAYABLE_LINKS = {
-    commerce_order: (id) => `/lab-orders/${id}`,
-    invoice: (id) => `/invoices/${id}`,
+    commerce_order: { href: (id) => `/lab-orders/${id}`, perm: PERMISSIONS.ORDER_READ_ANY },
+    invoice: { href: (id) => `/invoices/${id}`, perm: PERMISSIONS.INVOICE_READ_ANY },
 };
 
 export default function PaymentsPage() {
     const dispatch = useDispatch();
+    const user = useSelector((state) => state.auth.user);
+    const canView = hasPermission(user, PERMISSIONS.PAYMENT_READ_ANY);
+    const canOpenSettings = hasPermission(user, PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY);
     const [status, setStatus] = useState('');
     const [page, setPage] = useState(1);
     const { data, isLoading, error } = useGetPaymentsQuery({
         status_filter: status, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE,
-    });
+    }, { skip: !canView });
     const [syncPayment] = useLazyGetPaymentQuery();
     const payments = data?.items || [];
     const total = data?.total || 0;
@@ -42,9 +46,10 @@ export default function PaymentsPage() {
             key: 'payable',
             label: 'For',
             render: (r) => {
-                const href = PAYABLE_LINKS[r.payable_type]?.(r.payable_id);
+                const route = PAYABLE_LINKS[r.payable_type];
+                const href = route && hasPermission(user, route.perm) ? route.href(r.payable_id) : null;
                 const label = r.payable_type === 'commerce_order' ? 'Lab order' : humanize(r.payable_type);
-                return href ? <Link className="text-primary-600 hover:underline" href={href}>{label}</Link> : label;
+                return href ? <RowLink href={href}>{label}</RowLink> : label;
             },
         },
         { key: 'provider', label: 'Provider', render: (r) => `${humanize(r.provider)}${r.method ? ` · ${humanize(r.method)}` : ''}` },
@@ -76,6 +81,9 @@ export default function PaymentsPage() {
         <ListPageLayout
             title="Payments"
             breadcrumbs={[{ label: 'Payments' }]}
+            actions={canOpenSettings ? (
+                <LinkButton href="/settings/payments" variant="flat" size="sm">Payment settings</LinkButton>
+            ) : null}
             toolbar={(
                 <div className="flex flex-wrap gap-2">
                     {['', ...PAYMENT_STATUSES].map((s) => (
@@ -87,13 +95,17 @@ export default function PaymentsPage() {
                 </div>
             )}
         >
+            {!canView && <Alert variant="warning" message="You do not have permission to view payments." />}
             {error && <Alert variant="danger" title="Failed to load payments" message={apiError(error)} />}
             <div className="text-sm text-gray-500">{total} payment{total === 1 ? '' : 's'}</div>
             <ResponsiveTable
                 columns={columns}
                 data={payments}
                 isLoading={isLoading}
-                emptyState={{ icon: 'inbox', title: 'No payments', description: 'Gateway and offline payments appear here.' }}
+                emptyState={{
+                    icon: 'inbox', title: 'No payments', description: 'Gateway and offline payments appear here.',
+                    ...(status ? { onAction: () => { setStatus(''); setPage(1); }, actionLabel: 'Clear filter' } : {}),
+                }}
                 actions={[{
                     label: 'Sync with provider',
                     icon: <RefreshCw className="w-4 h-4" />,

@@ -42,6 +42,7 @@ import {
     useSetRolePermissionsMutation,
     useUpdateRoleMutation,
 } from '@/redux/services/api';
+import Link from 'next/link';
 import { hasPermission, isSuperAdmin, PERMISSIONS } from '@/utils/permissions';
 
 const EMPTY_DETAILS = {
@@ -216,6 +217,12 @@ export default function RoleEditor({ roleId = null, startFromRoleId = null }) {
                 {isSuperRole ? <Chip size="sm" color="danger" variant="flat">Full access</Chip> : null}
                 {role?.grants_admin_portal ? <Chip size="sm" color="primary" variant="flat">Admin portal</Chip> : null}
                 {!isNew ? <span className="text-sm text-gray-500">{role.user_count} member{role.user_count === 1 ? '' : 's'}</span> : null}
+                {!isNew && hasPermission(authUser, PERMISSIONS.PERMISSION_READ) ? (
+                    <Link href="/permissions" className="text-sm font-medium text-primary-600 hover:underline">Permission catalogue</Link>
+                ) : null}
+                {!isNew && hasPermission(authUser, PERMISSIONS.AUDIT_READ_ANY) ? (
+                    <Link href={`/audit?entity_type=roles&entity_id=${roleId}`} className="text-sm font-medium text-primary-600 hover:underline">Audit history</Link>
+                ) : null}
             </div>
 
             {isSuperRole && !meIsSuper ? (

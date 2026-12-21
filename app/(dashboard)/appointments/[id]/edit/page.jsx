@@ -22,6 +22,7 @@ import AccessDenied from '@/components/AccessDenied';
 import {
     hasAnyPermission,
     PERMISSIONS,
+    canReadAppointments,
 } from '@/utils/permissions';
 import { withUserPermissions } from '@/utils/navAccess';
 import { APPOINTMENT_STATUSES } from '@/features/appointments/constants';
@@ -88,6 +89,11 @@ export default function EditAppointmentPage() {
         PERMISSIONS.PRESCRIPTION_CREATE_OWN,
         PERMISSIONS.PRESCRIPTION_READ_ANY,
     ]);
+    const canLinkUsers = hasAnyPermission(authUser, [PERMISSIONS.USER_READ_ANY]);
+    const canLinkDoctors = hasAnyPermission(authUser, [PERMISSIONS.DOCTOR_READ_ANY]);
+    const canLinkServices = hasAnyPermission(authUser, [PERMISSIONS.SERVICE_READ_ANY]);
+    const canLinkInvoices = hasAnyPermission(authUser, [PERMISSIONS.INVOICE_VIEW_ANY]);
+    const canLinkAppointments = canReadAppointments(authUser);
     const canAccessPage = canEdit || canChangeStatus || canPrescribe;
 
     const { data: appointment, isLoading: isLoadingAppointment, isError, error } = useGetAppointmentQuery(appointmentId, {
@@ -192,20 +198,20 @@ export default function EditAppointmentPage() {
     const relatedItems = [
         {
             label: patientName,
-            href: patientUserId ? `/users/${patientUserId}/edit` : null,
+            href: patientUserId && canLinkUsers ? `/users/${patientUserId}/edit` : null,
             meta: 'Patient',
         },
         {
             label: doctorName,
-            href: doctorUserId ? `/doctors/${doctorUserId}/edit` : null,
+            href: doctorUserId && canLinkDoctors ? `/doctors/${doctorUserId}/edit` : null,
             meta: 'Doctor',
         },
         {
             label: serviceName,
-            href: serviceId ? `/services/${serviceId}/edit` : null,
+            href: serviceId && canLinkServices ? `/services/${serviceId}/edit` : null,
             meta: 'Service',
         },
-        ...(appointment.invoice_id
+        ...(appointment.invoice_id && canLinkInvoices
             ? [
                   {
                       label: appointment.invoice_number || 'Invoice',
@@ -214,11 +220,13 @@ export default function EditAppointmentPage() {
                   },
               ]
             : []),
-        {
-            label: 'View appointment',
-            href: `/appointments/${appointmentId}`,
-            meta: 'Detail',
-        },
+        ...(canLinkAppointments
+            ? [{
+                  label: 'View appointment',
+                  href: `/appointments/${appointmentId}`,
+                  meta: 'Detail',
+              }]
+            : []),
     ];
 
     return (

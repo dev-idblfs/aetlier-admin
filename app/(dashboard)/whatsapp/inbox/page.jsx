@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, Input, Select, SelectItem, Switch, Textarea } from '@/lib/heroui';
 import { ArrowLeft, Send } from '@/lib/icons';
@@ -253,6 +254,8 @@ function ContactPanel({ conversation, access }) {
   const contact = conversation.contact;
   const me = access.user?.id;
   const edit = access.conversationReply;
+  const canOpenUser = hasPermission(access.user, PERMISSIONS.USER_READ_ANY);
+  const canOpenLead = hasPermission(access.user, PERMISSIONS.LEAD_READ_ANY);
 
   return (
     <div className="space-y-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -261,8 +264,9 @@ function ContactPanel({ conversation, access }) {
         <p className="text-sm text-gray-500">{conversation.phone}</p>
         {contact && (
           <div className="mt-2 flex flex-wrap gap-2 text-sm">
-            {contact.lead && <Link className="text-emerald-700 hover:underline" href={`/leads/${contact.lead.id}`}>Lead · {label(contact.lead.status)}</Link>}
-            <Link className="text-emerald-700 hover:underline" href={`/users/${contact.id}`}>Profile</Link>
+            {contact.lead && canOpenLead && <Link className="text-emerald-700 hover:underline" href={`/leads/${contact.lead.id}`}>Lead · {label(contact.lead.status)}</Link>}
+            {canOpenUser && <Link className="inline-flex min-h-11 items-center text-emerald-700 hover:underline" href={`/users/${contact.id}`}>Profile</Link>}
+            {access.messageRead && <Link className="inline-flex min-h-11 items-center text-emerald-700 hover:underline" href="/whatsapp/delivery">Delivery log</Link>}
           </div>
         )}
         {!contact && <p className="mt-1 text-xs text-gray-500">Not linked to an account (no single account has this number).</p>}

@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, Input, Select, SelectItem } from '@/lib/heroui';
 import { ConfirmModal, DataTable, FormModal } from '@/components/ui';
 import { Plus } from '@/lib/icons';
@@ -18,17 +19,22 @@ const AUDIENCE_SORTS = [{ key: 'updated', label: 'Recently updated' }, { key: 'c
 
 export default function WhatsAppAudiencesPage() {
   const access = useWhatsAppAccess();
+  const router = useRouter();
+  const deepLinkedId = useSearchParams().get('audience');
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [kind, setKind] = useState('');
   const [sort, setSort] = useState('updated');
   const [editing, setEditing] = useState(null); // {} for new
-  const [viewing, setViewing] = useState(null);
+  const [viewing, setViewing] = useState(undefined);
   const [archiving, setArchiving] = useState(null);
   const q = useDebounce(search, 350);
   const audiences = useGetWhatsAppWorkspaceQuery({ resource: 'audiences', page, page_size: 25, sort, ...(kind ? { kind } : {}), ...(q ? { q } : {}) },
     { skip: !access.audienceRead, pollingInterval: 60000 });
   const [run, { isLoading }] = useWorkspaceAction();
+  // ?audience=<id> deep-links straight to an audience's members (used from campaign pages).
+  const deepMatch = deepLinkedId ? (audiences.data?.items || []).find((a) => a.id === deepLinkedId) : null;
+  const shownAudience = viewing === undefined ? deepMatch : viewing;
   if (!access.audienceRead) return <NoAccess what="audiences" />;
 
   return (
@@ -47,7 +53,7 @@ export default function WhatsAppAudiencesPage() {
       </div>
       <DataTable data={audiences.data?.items || []} isLoading={audiences.isFetching} error={audiences.error} onRetry={audiences.refetch}
         page={page} totalPages={Math.max(1, Math.ceil((audiences.data?.total || 0) / 25))} onPageChange={setPage}
-        emptyMessage="No audiences yet" onRowClick={(row) => setViewing(row)}
+        emptyMessage={search || kind ? 'No audiences match — clear the search or type filter.' : 'No audiences yet'} onRowClick={(row) => setViewing(row)}
         columns={[
           { key: 'name', label: 'Audience', priority: 'primary', render: (row) => <div><p className="font-medium">{row.name}</p>{row.description && <p className="text-xs text-gray-500">{row.description}</p>}</div> },
           { key: 'kind', label: 'Type', render: (row) => KIND_LABELS[row.kind] || row.kind },
@@ -55,6 +61,7 @@ export default function WhatsAppAudiencesPage() {
           { key: 'refreshed_at', label: 'Counted', hideBelow: 'xl', render: (row) => dateTime(row.refreshed_at) },
         ]}
         actions={(row) => [
+          ...(access.campaignEdit ? [{ key: 'campaign', label: 'Use in a campaign', onClick: () => router.push('/whatsapp/campaigns?new=1') }] : []),
           { key: 'view', label: row.kind === 'static' ? 'Members and import' : 'Who matches', onClick: () => setViewing(row) },
           ...(access.audienceManage ? [
             { key: 'edit', label: 'Edit', onClick: () => setEditing(row) },
@@ -66,8 +73,8 @@ export default function WhatsAppAudiencesPage() {
         {editing && <AudienceEditor key={editing.id || 'new'} audience={editing.id ? editing : null} onClose={() => setEditing(null)}
           onSaved={(saved) => { setEditing(null); if (saved.kind === 'static' && !editing.id) setViewing(saved); }} />}
       </FormModal>
-      <FormModal isOpen={Boolean(viewing)} onOpenChange={(open) => !open && setViewing(null)} title={viewing?.name} size="5xl" showFooter={false}>
-        {viewing && <AudienceMembers audience={viewing} canManage={access.audienceManage} />}
+      <FormModal isOpen={Boolean(shownAudience)} onOpenChange={(open) => !open && setViewing(null)} title={shownAudience?.name} size="5xl" showFooter={false}>
+        {shownAudience && <AudienceMembers audience={shownAudience} canManage={access.audienceManage} />}
       </FormModal>
       <ConfirmModal isOpen={Boolean(archiving)} onClose={() => setArchiving(null)} type="danger" title="Archive audience?"
         message="Scheduled campaigns that use it keep their recipients; it disappears from pickers." confirmLabel="Archive" isLoading={isLoading}

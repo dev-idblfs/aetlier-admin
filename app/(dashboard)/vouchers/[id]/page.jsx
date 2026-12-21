@@ -16,11 +16,14 @@ import {
     Alert,
     FormModal,
     ListPageLayout,
+    RelatedLinks,
+    EntityLink,
     ResponsiveTable,
     SectionCard,
     StatusBadge,
 } from '@/components/ui';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { auditHistoryHref } from '@/components/audit/entityRoutes';
 import {
     useGetVoucherDeliveriesQuery,
     useGetVoucherQuery,
@@ -113,11 +116,14 @@ export default function VoucherDetailPage() {
     const { id } = useParams();
     const user = useSelector((state) => state.auth.user);
     const canManage = hasPermission(user, PERMISSIONS.VOUCHER_MANAGE_ANY);
+    const canView = hasPermission(user, PERMISSIONS.VOUCHER_READ_ANY);
+    const canOpenUser = hasPermission(user, PERMISSIONS.USER_READ_ANY);
     const [tab, setTab] = useState('claims');
 
-    const { data: voucher, isLoading, error } = useGetVoucherQuery(id);
-    const { data: redemptions = [], isLoading: loadingClaims } = useGetVoucherRedemptionsQuery({ id, limit: 200 });
+    const { data: voucher, isLoading, error } = useGetVoucherQuery(id, { skip: !canView });
+    const { data: redemptions = [], isLoading: loadingClaims } = useGetVoucherRedemptionsQuery({ id, limit: 200 }, { skip: !canView });
     const { data: deliveries = [], isLoading: loadingEmails } = useGetVoucherDeliveriesQuery(id, {
+        skip: !canView,
         pollingInterval: tab === 'emails' ? 15000 : 0,
     });
 
@@ -175,10 +181,20 @@ export default function VoucherDetailPage() {
             breadcrumbs={[{ label: 'Vouchers', href: '/vouchers' }, { label: voucher?.title || '…' }]}
             actions={actions}
         >
+            {!canView && <Alert variant="warning" message="You do not have permission to view vouchers." />}
             {error && <Alert variant="danger" title="Failed to load voucher" message={apiError(error)} />}
             {isLoading && <div className="flex justify-center py-12"><Spinner /></div>}
             {voucher && (
                 <div className="space-y-6">
+                    <RelatedLinks
+                        title="Related records"
+                        items={[
+                            ...(canOpenUser && voucher.recipient_user_id
+                                ? [{ label: voucher.recipient_name || voucher.recipient_email || 'Recipient', meta: 'Recipient', href: `/users/${voucher.recipient_user_id}` }] : []),
+                            ...(auditHistoryHref(user, 'vouchers', id)
+                                ? [{ label: 'Audit history', href: auditHistoryHref(user, 'vouchers', id) }] : []),
+                        ]}
+                    />
                     <SectionCard
                         title="Shareable claim link"
                         description="Anyone who opens it can claim the coins into their wallet after signing in."
@@ -237,7 +253,9 @@ export default function VoucherDetailPage() {
                                             label: 'User',
                                             render: (r) => (
                                                 <div>
-                                                    <p className="font-medium">{r.user_name || '—'}</p>
+                                                    {canOpenUser && r.user_id
+                                                        ? <EntityLink href={`/users/${r.user_id}`}>{r.user_name || 'User'}</EntityLink>
+                                                        : <p className="font-medium">{r.user_name || '—'}</p>}
                                                     <p className="text-xs text-gray-500">{r.user_email}</p>
                                                 </div>
                                             ),

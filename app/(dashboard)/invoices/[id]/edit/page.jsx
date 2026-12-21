@@ -33,7 +33,8 @@ import {
 import { InvoiceSection, InvoiceAlert, InvoiceEmptyState, RelatedLinks } from '@/components/ui';
 import { useSelector } from 'react-redux';
 import { calculateInvoiceTotal } from '@/utils/invoice/calculations';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import AccessDenied from '@/components/AccessDenied';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { toCoinNumber } from '@/utils/wallet';
 import { formatCurrency } from '@/utils/dateFormatters';
 import { getDefaultDueDate } from '@/utils/invoice/paymentTerms';
@@ -50,8 +51,13 @@ export default function EditInvoicePage({ params }) {
     const unwrappedParams = use(params);
     const router = useRouter();
 
+    const authUser = useSelector((state) => state.auth.user);
+    const canEditInvoice = hasPermission(authUser, PERMISSIONS.INVOICE_UPDATE);
+    const canViewCustomerEdit = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
+    const canViewAppointment = canReadAppointments(authUser);
+
     // API Hooks
-    const { data: invoice, isLoading, error } = useGetInvoiceQuery(unwrappedParams.id);
+    const { data: invoice, isLoading, error } = useGetInvoiceQuery(unwrappedParams.id, { skip: !canEditInvoice });
     const [updateInvoice, { isLoading: isUpdating }] = useUpdateInvoiceMutation();
     const { data: servicesData } = useGetServicesQuery();
     const { data: settings } = useGetInvoiceSettingsQuery();
@@ -65,7 +71,6 @@ export default function EditInvoicePage({ params }) {
     } = useInvoiceCustomerSearch();
 
     const [selectedCustomer, setSelectedCustomer] = useState(null);
-    const authUser = useSelector((state) => state.auth.user);
     const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
     const invoiceFormSyncedId = useRef(null);
     const customerLocked =
@@ -273,6 +278,10 @@ export default function EditInvoicePage({ params }) {
 
     const handleUpdateInvoice = handleSubmit(onSubmit, onInvalid);
 
+    if (!canEditInvoice) {
+        return <AccessDenied title="Access denied" message="You need invoice update permission to edit invoices." />;
+    }
+
     if (isLoading) {
         return (
             <InvoiceEmptyState
@@ -358,19 +367,19 @@ export default function EditInvoicePage({ params }) {
                             href: `/invoices/${invoice.id}`,
                             meta: 'Detail',
                         },
-                        ...(invoice.customer_id || invoice.user_id
+                        ...(invoice.customer_id && canViewCustomerEdit
                             ? [
                                 {
                                     label:
                                         invoice.customer_name ||
                                         selectedCustomer?.name ||
                                         'Customer',
-                                    href: `/customers/${invoice.customer_id || invoice.user_id}/edit`,
+                                    href: `/customers/${invoice.customer_id}/edit`,
                                     meta: 'Customer',
                                 },
                             ]
                             : []),
-                        ...(invoice.appointment_id
+                        ...(invoice.appointment_id && canViewAppointment
                             ? [
                                 {
                                     label: 'Appointment',

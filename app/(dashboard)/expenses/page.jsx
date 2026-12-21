@@ -26,7 +26,8 @@ import {
     Chip,
     Pagination,
 } from '@/lib/heroui';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { Alert, ListPageLayout, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, LinkButton, BulkActionBar, StatusBadge } from '@/components/ui';
 import {
@@ -50,10 +51,12 @@ const paymentStatusOptions = [
 export default function ExpensesPage() {
     const router = useRouter();
     const [page, setPage] = useState(1);
-    const [search, setSearch] = useState('');
+    const searchParams = useSearchParams();
+    // Deep links: /expenses?search=&category_id=&payment_status=
+    const [search, setSearch] = useState(() => searchParams.get('search') || '');
     const debouncedSearch = useDebounce(search, 350);
-    const [categoryFilter, setCategoryFilter] = useState('');
-    const [statusFilter, setStatusFilter] = useState('');
+    const [categoryFilter, setCategoryFilter] = useState(() => searchParams.get('category_id') || '');
+    const [statusFilter, setStatusFilter] = useState(() => searchParams.get('payment_status') || '');
     const [selectedExpense, setSelectedExpense] = useState(null);
 
     const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange, onClose: onDeleteClose } = useDisclosure();
@@ -124,7 +127,9 @@ export default function ExpensesPage() {
             label: 'Expense',
             render: (row) => (
                 <div>
-                    <p className="font-medium text-gray-900">{row.description}</p>
+                    <Link href={`/expenses/${row.id}`} className="font-medium text-primary-600 hover:underline underline-offset-2">
+                        {row.description}
+                    </Link>
                     <p className="text-sm text-gray-500">{row.vendor || 'No vendor'}</p>
                 </div>
             ),
@@ -269,19 +274,20 @@ export default function ExpensesPage() {
                 selectable={canDelete}
                 selectedIds={selectedIds}
                 onSelectionChange={onSelectionChange}
+                onRowClick={(row) => router.push(`/expenses/${row.id}`)}
                 emptyState={{
                     icon: 'receipt',
                     title: 'No expenses found',
                     description: search || categoryFilter || statusFilter ? 'Try adjusting your filters' : 'Record your first expense',
-                    action: (
-                        <LinkButton
-                            href="/expenses/new"
-                            color="primary"
-                            startContent={<Plus className="w-4 h-4" />}
-                        >
-                            New Expense
-                        </LinkButton>
-                    ),
+                    ...(search || categoryFilter || statusFilter
+                        ? {
+                            action: true,
+                            actionLabel: 'Clear filters',
+                            onAction: () => { setSearch(''); setCategoryFilter(''); setStatusFilter(''); },
+                        }
+                        : canCreate
+                            ? { action: true, actionLabel: 'New Expense', onAction: () => router.push('/expenses/new') }
+                            : {}),
                 }}
                 actions={[
                     { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: (row) => router.push(`/expenses/${row.id}`) },

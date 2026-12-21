@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye } from '@/lib/icons';
 import { Select, SelectItem, Pagination } from '@/lib/heroui';
 import { ListPageLayout, ResponsiveTable, StatusBadge, EntityLink, FilterBar, Alert } from '@/components/ui';
@@ -23,8 +23,11 @@ export default function VerificationQueuePage() {
   const user = useSelector((s) => s.auth.user);
   const canView = hasPermission(user, PERMISSIONS.VERIFICATION_VERIFY_ANY);
 
-  const [statusFilter, setStatusFilter] = useState('');
-  const [search, setSearch] = useState('');
+  const searchParams = useSearchParams();
+  // Deep links: /verification?status_filter=pending&q=<doctor name|email>
+  const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status_filter') || '');
+  const [search, setSearch] = useState(() => searchParams.get('q') || '');
+  const canViewDoctors = hasPermission(user, PERMISSIONS.DOCTOR_READ_ANY);
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
@@ -70,11 +73,13 @@ export default function VerificationQueuePage() {
       label: 'Doctor',
       render: (row) => (
         <div>
-          <EntityLink
-            href={row.doctor_user_id ? `/doctors/${row.doctor_user_id}/edit` : undefined}
-            label={row.doctor_name || '—'}
-          />
+          <EntityLink href={`/verification/${row.id}`} label={row.doctor_name || '—'} />
           <p className="text-xs text-gray-500">{row.specializations?.join(', ')}</p>
+          {canViewDoctors && row.doctor_user_id ? (
+            <p className="text-xs">
+              <EntityLink href={`/doctors/${row.doctor_user_id}/edit`} label="Doctor profile" />
+            </p>
+          ) : null}
         </div>
       ),
     },
@@ -155,8 +160,12 @@ export default function VerificationQueuePage() {
         columns={columns}
         data={filteredVerifications}
         isLoading={isLoading}
+        onRowClick={(row) => router.push(`/verification/${row.id}`)}
         emptyState={{
           title: 'No verification submissions found',
+          ...(search || statusFilter
+            ? { action: true, actionLabel: 'Clear filters', onAction: () => { setSearch(''); setStatusFilter(''); setPage(1); } }
+            : {}),
           description: search
             ? 'Try adjusting your search or filters.'
             : 'New doctor signups will appear here when they upload documents.',

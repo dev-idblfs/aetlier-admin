@@ -17,6 +17,7 @@ import { Alert, FilterBar, FormModal, ListPageLayout, ResponsiveTable, StatusBad
 import { useDebounce } from '@/hooks/useDebounce';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { useCreatePartnerMutation, useGetPartnersQuery } from '@/redux/services/marketplaceApi';
+import RowLink from '@/features/marketplace/components/RowLink';
 import { PARTNER_STATUSES } from '@/features/marketplace/constants';
 import { apiError, formatInstant, humanize } from '@/features/marketplace/format';
 
@@ -27,6 +28,9 @@ export default function PartnersPage() {
     const router = useRouter();
     const user = useSelector((state) => state.auth.user);
     const canManage = hasPermission(user, PERMISSIONS.PARTNER_MANAGE_ANY);
+    const canView = hasPermission(user, PERMISSIONS.PARTNER_READ_ANY);
+    const canOpenOrders = hasPermission(user, PERMISSIONS.ORDER_READ_ANY);
+    const canOpenSettlements = hasPermission(user, PERMISSIONS.SETTLEMENT_READ_ANY);
 
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('');
@@ -38,7 +42,7 @@ export default function PartnersPage() {
         status_filter: status,
         limit: PAGE_SIZE,
         offset: (page - 1) * PAGE_SIZE,
-    });
+    }, { skip: !canView });
     const partners = data?.items || [];
     const total = data?.total || 0;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -61,13 +65,15 @@ export default function PartnersPage() {
         }
     };
 
+    const clearAll = () => { setSearch(''); setStatus(''); setPage(1); };
+
     const columns = [
         {
             key: 'name',
             label: 'Lab',
             render: (row) => (
                 <div>
-                    <p className="font-medium text-gray-900">{row.display_name}</p>
+                    <RowLink href={`/partners/${row.id}`}>{row.display_name}</RowLink>
                     <p className="text-xs text-gray-500">{row.legal_name}</p>
                 </div>
             ),
@@ -106,7 +112,7 @@ export default function PartnersPage() {
                     onSearchChange={(v) => { setSearch(v); setPage(1); }}
                     searchPlaceholder="Search by name, legal name or GSTIN..."
                     activeFiltersCount={status ? 1 : 0}
-                    onClearAll={() => { setSearch(''); setStatus(''); setPage(1); }}
+                    onClearAll={clearAll}
                 >
                     <div className="flex flex-wrap gap-2 col-span-full">
                         {['', ...PARTNER_STATUSES].map((s) => (
@@ -124,6 +130,7 @@ export default function PartnersPage() {
                 </FilterBar>
             )}
         >
+            {!canView && <Alert variant="warning" message="You do not have permission to view partners." />}
             {error && <Alert variant="danger" title="Failed to load partners" message={apiError(error)} />}
             <div className="text-sm text-gray-500">{total} partner{total === 1 ? '' : 's'}</div>
 
@@ -134,10 +141,17 @@ export default function PartnersPage() {
                 onRowClick={(row) => router.push(`/partners/${row.id}`)}
                 emptyState={{
                     icon: 'inbox',
-                    title: 'No partners yet',
-                    description: 'Add a diagnostic lab to start listing its tests.',
+                    title: search || status ? 'No partners match' : 'No partners yet',
+                    description: search || status ? 'Try clearing the filters.' : 'Add a diagnostic lab to start listing its tests.',
+                    ...(search || status
+                        ? { onAction: clearAll, actionLabel: 'Clear filters' }
+                        : canManage ? { onAction: onOpen, actionLabel: 'Add lab' } : {}),
                 }}
-                actions={[{ label: 'Open', icon: <Eye className="w-4 h-4" />, onClick: (row) => router.push(`/partners/${row.id}`) }]}
+                actions={(row) => [
+                    { label: 'Open', icon: <Eye className="w-4 h-4" />, onClick: () => router.push(`/partners/${row.id}`) },
+                    ...(canOpenOrders ? [{ label: 'View orders', onClick: () => router.push(`/lab-orders?partner_id=${row.id}`) }] : []),
+                    ...(canOpenSettlements ? [{ label: 'View settlements', onClick: () => router.push(`/settlements?partner_id=${row.id}`) }] : []),
+                ]}
             />
 
             {totalPages > 1 && (

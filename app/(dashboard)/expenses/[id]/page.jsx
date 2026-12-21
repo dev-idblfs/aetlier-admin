@@ -35,7 +35,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import { ListPageLayout, ConfirmModal, StatusBadge } from '@/components/ui';
+import { ListPageLayout, ConfirmModal, StatusBadge, RelatedLinks } from '@/components/ui';
 import {
     useGetExpenseQuery,
     useDeleteExpenseMutation,
@@ -153,6 +153,20 @@ export default function ExpenseDetailPage({ params }) {
                 </div>
             }
         >
+            <RelatedLinks
+                title="Related"
+                className="mb-4"
+                items={[
+                    ...(expense.category_id
+                        ? [{ label: expense.category_name || 'Category', href: `/expenses?category_id=${expense.category_id}`, meta: 'Same category' }]
+                        : []),
+                    ...(expense.vendor
+                        ? [{ label: expense.vendor, href: `/expenses?search=${encodeURIComponent(expense.vendor)}`, meta: 'Same vendor' }]
+                        : []),
+                    { label: 'All expenses', href: '/expenses', meta: 'List' },
+                ]}
+            />
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Main Expense Details */}
                 <div className="lg:col-span-2 space-y-6">

@@ -19,6 +19,7 @@ import useListExport from '@/hooks/useListExport';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { ORDER_EXPORT_COLUMNS } from '@/constants/exportColumns';
 import { useGetLabOrdersQuery, useGetPartnersQuery } from '@/redux/services/marketplaceApi';
+import RowLink from '@/features/marketplace/components/RowLink';
 import SimpleSelect from '@/features/marketplace/components/SimpleSelect';
 import { DX_BOOKING_STATUSES, ORDER_PAYMENT_STATES, ORDER_QUEUES, ORDER_STATUSES } from '@/features/marketplace/constants';
 import { apiError, formatInstant, formatSlot, humanize, money, toOptions } from '@/features/marketplace/format';
@@ -35,14 +36,18 @@ export default function LabOrdersPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const user = useSelector((state) => state.auth.user);
-    const canExport = hasPermission(user, PERMISSIONS.ORDER_READ_ANY);
+    const canView = hasPermission(user, PERMISSIONS.ORDER_READ_ANY);
+    const canExport = canView;
+    const canOpenUser = hasPermission(user, PERMISSIONS.USER_READ_ANY);
+    const canOpenPartner = hasPermission(user, PERMISSIONS.PARTNER_READ_ANY);
+    const canOpenSettlements = hasPermission(user, PERMISSIONS.SETTLEMENT_READ_ANY);
 
     const [queue, setQueue] = useState(searchParams.get('queue') || '');
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('');
     const [paymentState, setPaymentState] = useState('');
     const [bookingStatus, setBookingStatus] = useState('');
-    const [partnerId, setPartnerId] = useState('');
+    const [partnerId, setPartnerId] = useState(searchParams.get('partner_id') || '');
     const [sort, setSort] = useState('created_desc');
     const [page, setPage] = useState(1);
     const [selectedIds, setSelectedIds] = useState([]);
@@ -53,8 +58,8 @@ export default function LabOrdersPage() {
     };
     const { data, isLoading, isFetching, error } = useGetLabOrdersQuery({
         ...filters, sort, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE,
-    }, { pollingInterval: 60000 });
-    const { data: partners } = useGetPartnersQuery({ limit: 200 });
+    }, { pollingInterval: 60000, skip: !canView });
+    const { data: partners } = useGetPartnersQuery({ limit: 200 }, { skip: !canView || !canOpenPartner });
 
     const orders = data?.items || [];
     const total = data?.total || 0;
@@ -73,6 +78,10 @@ export default function LabOrdersPage() {
         entityLabel: 'order',
     });
 
+    const partnerIdByName = Object.fromEntries((partners?.items || []).map((p) => [p.display_name, p.id]));
+    const clearAll = () => {
+        setSearch(''); setStatus(''); setPaymentState(''); setBookingStatus(''); setPartnerId(''); setQueue(''); setPage(1);
+    };
     const activeFilters = [status, paymentState, bookingStatus, partnerId].filter(Boolean).length;
 
     const columns = [
@@ -81,7 +90,7 @@ export default function LabOrdersPage() {
             label: 'Order',
             render: (r) => (
                 <div>
-                    <p className="font-medium text-gray-900 font-mono text-sm">{r.order_number}</p>
+                    <RowLink href={`/lab-orders/${r.id}`} mono>{r.order_number}</RowLink>
                     <p className="text-xs text-gray-500">{formatInstant(r.created_at)}</p>
                 </div>
             ),
@@ -91,7 +100,9 @@ export default function LabOrdersPage() {
             label: 'Customer',
             render: (r) => (
                 <div>
-                    <p className="text-sm text-gray-900">{r.billing_name}</p>
+                    {canOpenUser && r.user_id
+                        ? <RowLink href={`/users/${r.user_id}`} className="text-sm">{r.billing_name}</RowLink>
+                        : <p className="text-sm text-gray-900">{r.billing_name}</p>}
                     <p className="text-xs text-gray-500">{r.billing_phone || '—'}</p>
                 </div>
             ),
@@ -102,7 +113,9 @@ export default function LabOrdersPage() {
             render: (r) => (
                 <div className="max-w-[16rem]">
                     <p className="text-sm text-gray-900 truncate">{r.title}</p>
-                    <p className="text-xs text-gray-500">{r.partner_name || '—'}</p>
+                    {canOpenPartner && partnerIdByName[r.partner_name]
+                        ? <RowLink href={`/partners/${partnerIdByName[r.partner_name]}`} className="text-xs">{r.partner_name}</RowLink>
+                        : <p className="text-xs text-gray-500">{r.partner_name || '—'}</p>}
                 </div>
             ),
         },
@@ -132,6 +145,14 @@ export default function LabOrdersPage() {
         },
     ];
 
+    if (!canView) {
+        return (
+            <ListPageLayout title="Lab orders" breadcrumbs={[{ label: 'Lab orders' }]}>
+                <Alert variant="warning" message="You do not have permission to view lab orders." />
+            </ListPageLayout>
+        );
+    }
+
     return (
         <ListPageLayout
             title="Lab orders"
@@ -147,9 +168,7 @@ export default function LabOrdersPage() {
                     onSearchChange={reset(setSearch)}
                     searchPlaceholder="Order number, customer name or phone…"
                     activeFiltersCount={activeFilters}
-                    onClearAll={() => {
-                        setSearch(''); setStatus(''); setPaymentState(''); setBookingStatus(''); setPartnerId(''); setPage(1);
-                    }}
+                    onClearAll={clearAll}
                 >
                     <SimpleSelect label="Order status" value={status} options={toOptions(ORDER_STATUSES)} onChange={reset(setStatus)} />
                     <SimpleSelect label="Payment" value={paymentState} options={toOptions(ORDER_PAYMENT_STATES)} onChange={reset(setPaymentState)} />
@@ -204,8 +223,13 @@ export default function LabOrdersPage() {
                     icon: 'inbox',
                     title: queue ? 'Queue is clear' : 'No orders',
                     description: queue ? 'Nothing needs attention here right now.' : 'Lab-test orders will appear here.',
+                    ...(queue || search || activeFilters ? { onAction: clearAll, actionLabel: 'Clear filters' } : {}),
                 }}
-                actions={[{ label: 'Open', icon: <Eye className="w-4 h-4" />, onClick: (r) => router.push(`/lab-orders/${r.id}`) }]}
+                actions={(r) => [
+                    { label: 'Open', icon: <Eye className="w-4 h-4" />, onClick: () => router.push(`/lab-orders/${r.id}`) },
+                    ...(canOpenUser && r.user_id ? [{ label: 'View customer', onClick: () => router.push(`/users/${r.user_id}`) }] : []),
+                    ...(canOpenSettlements ? [{ label: 'Settlements', onClick: () => router.push('/settlements') }] : []),
+                ]}
             />
 
             {totalPages > 1 && (

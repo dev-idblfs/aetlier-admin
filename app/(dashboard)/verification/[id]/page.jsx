@@ -104,7 +104,7 @@ export default function VerificationReviewPage() {
         <RelatedLinks
           title="Related"
           items={[
-            ...(record.doctor_user_id
+            ...(record.doctor_user_id && hasPermission(user, PERMISSIONS.DOCTOR_READ_ANY)
               ? [
                   {
                     label: record.doctor_name || 'Doctor profile',
@@ -112,6 +112,9 @@ export default function VerificationReviewPage() {
                     meta: 'Doctor',
                   },
                 ]
+              : []),
+            ...(record.doctor_user_id && hasPermission(user, PERMISSIONS.USER_READ_ANY)
+              ? [{ label: 'User account', href: `/users/${record.doctor_user_id}`, meta: 'User' }]
               : []),
             { label: 'Verification queue', href: '/verification', meta: 'List' },
           ]}

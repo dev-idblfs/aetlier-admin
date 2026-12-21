@@ -52,10 +52,15 @@ const CREATE_ACTIONS = [
     { href: '/invoices/new', label: 'New invoice', icon: FileText, permission: PERMISSIONS.INVOICE_CREATE },
     { href: '/expenses/new', label: 'New expense', icon: Receipt, permission: PERMISSIONS.EXPENSE_CREATE },
     { href: '/customers/new', label: 'New customer', icon: Contact, permission: PERMISSIONS.CUSTOMER_CREATE },
+    { href: '/users/new', label: 'New user', icon: Users, permission: PERMISSIONS.USER_CREATE },
+    { href: '/doctors/new', label: 'New doctor', icon: UserCog, permission: PERMISSIONS.DOCTOR_CREATE },
+    { href: '/services/new', label: 'New service', icon: Briefcase, permission: PERMISSIONS.SERVICE_CREATE },
 ];
 
 const PAGE_LINKS = [
-    { href: '/appointments', label: 'Appointments', icon: Calendar, showPending: true },
+    { href: '/appointments', label: 'Appointments', icon: Calendar },
+    { href: '/appointments?status=pending', label: 'Pending appointments', icon: Clock, showPending: true, gateHref: '/appointments' },
+    { href: '/verification?status_filter=pending', label: 'Pending verifications', icon: Shield, gateHref: '/verification' },
     { href: '/invoices', label: 'Invoices', icon: FileText },
     { href: '/expenses', label: 'Expenses', icon: Receipt },
     { href: '/customers', label: 'Customers', icon: Contact },
@@ -71,6 +76,14 @@ const APPOINTMENT_STATUS_TONE = {
     confirmed: 'text-success-600',
     pending: 'text-warning-600',
 };
+
+function StatLink({ href, children }) {
+    return (
+        <Link href={href} className="block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500">
+            {children}
+        </Link>
+    );
+}
 
 function QuickLink({ href, icon: Icon, label, count, accent = false }) {
     return (
@@ -122,7 +135,7 @@ export default function DashboardPage() {
     const doctorCount = Array.isArray(doctors.data) ? doctors.data.length : doctors.data?.doctors?.length || 0;
 
     const createActions = CREATE_ACTIONS.filter((a) => hasPermission(authUser, a.permission) && can(a.href));
-    const pageLinks = PAGE_LINKS.filter((l) => can(l.href));
+    const pageLinks = PAGE_LINKS.filter((l) => can(l.gateHref || l.href));
     const hasQuickActions = createActions.length + pageLinks.length > 0;
     const hasStats = canViewAppointments || canViewUsers || canViewDoctors;
     const hasAnything = hasStats || canViewReports || canViewInvoices || canViewExpenses || hasQuickActions;
@@ -139,20 +152,28 @@ export default function DashboardPage() {
                     <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
                         {canViewAppointments ? (
                             <>
-                                <StatsCard title="Appointments" value={appointments.data?.total || 0} icon={Calendar} iconBg="bg-blue-100" iconColor="text-blue-600" />
-                                <StatsCard title="Pending" value={pendingCount} icon={Clock} iconBg="bg-amber-100" iconColor="text-amber-600" />
+                                <StatLink href="/appointments">
+                                    <StatsCard title="Appointments" value={appointments.data?.total || 0} icon={Calendar} iconBg="bg-blue-100" iconColor="text-blue-600" />
+                                </StatLink>
+                                <StatLink href="/appointments?status=pending">
+                                    <StatsCard title="Pending" value={pendingCount} icon={Clock} iconBg="bg-amber-100" iconColor="text-amber-600" />
+                                </StatLink>
                             </>
                         ) : null}
                         {canViewUsers ? (
-                            <StatsCard title="Users" value={users.data?.total || 0} icon={Users} iconBg="bg-green-100" iconColor="text-green-600" />
+                            <StatLink href="/users">
+                                <StatsCard title="Users" value={users.data?.total || 0} icon={Users} iconBg="bg-green-100" iconColor="text-green-600" />
+                            </StatLink>
                         ) : null}
                         {canViewDoctors ? (
-                            <StatsCard title="Doctors" value={doctorCount} icon={UserCog} iconBg="bg-purple-100" iconColor="text-purple-600" />
+                            <StatLink href="/doctors">
+                                <StatsCard title="Doctors" value={doctorCount} icon={UserCog} iconBg="bg-purple-100" iconColor="text-purple-600" />
+                            </StatLink>
                         ) : null}
                     </div>
                 ) : null}
 
-                {canViewReports ? <FinanceOverview canOpenInvoices={canViewInvoices} /> : null}
+                {canViewReports ? <FinanceOverview canOpenInvoices={canViewInvoices} canOpenExpenses={canViewExpenses} /> : null}
 
                 {canViewAppointments || hasQuickActions ? (
                     <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-3">
@@ -193,9 +214,9 @@ export default function DashboardPage() {
                         {hasQuickActions ? (
                             <SectionCard title="Quick actions" className={canViewAppointments ? undefined : 'lg:col-span-3'}>
                                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-                                    {createActions.map((a) => <QuickLink key={a.href} {...a} accent />)}
+                                    {createActions.map((a) => <QuickLink key={a.href} href={a.href} icon={a.icon} label={a.label} accent />)}
                                     {pageLinks.map((l) => (
-                                        <QuickLink key={l.href} {...l} count={l.showPending ? pendingCount : 0} />
+                                        <QuickLink key={l.href} href={l.href} icon={l.icon} label={l.label} count={l.showPending ? pendingCount : 0} />
                                     ))}
                                 </div>
                             </SectionCard>

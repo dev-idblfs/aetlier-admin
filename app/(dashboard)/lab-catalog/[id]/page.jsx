@@ -5,16 +5,17 @@ export const dynamic = 'force-dynamic';
 import { useParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { Spinner } from '@/lib/heroui';
-import { Alert, ListPageLayout } from '@/components/ui';
+import { Alert, ListPageLayout, RelatedLinks } from '@/components/ui';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { useGetDxCatalogItemQuery } from '@/redux/services/marketplaceApi';
 import CatalogItemEditor from '@/features/marketplace/catalog/CatalogItemEditor';
+import { auditHistoryHref } from '@/components/audit/entityRoutes';
 import { apiError, money } from '@/features/marketplace/format';
 
 export default function CatalogItemPage() {
     const { id } = useParams();
     const user = useSelector((state) => state.auth.user);
-    const { data: item, isLoading, error } = useGetDxCatalogItemQuery(id);
+    const { data: item, isLoading, error } = useGetDxCatalogItemQuery(id, { skip: !hasPermission(user, PERMISSIONS.DX_CATALOG_READ_ANY) });
 
     return (
         <ListPageLayout
@@ -25,6 +26,13 @@ export default function CatalogItemPage() {
             {isLoading && <div className="flex justify-center py-12"><Spinner /></div>}
             {item && (
                 <>
+                    <RelatedLinks
+                        title="Related records"
+                        items={[
+                            ...(hasPermission(user, PERMISSIONS.PARTNER_READ_ANY) ? [{ label: 'Labs that list this item', meta: `${item.offerings?.length || 0}`, href: '/partners' }] : []),
+                            ...(auditHistoryHref(user, 'dx_catalog_item', id) ? [{ label: 'Audit history', href: auditHistoryHref(user, 'dx_catalog_item', id) }] : []),
+                        ]}
+                    />
                     {item.offerings?.length > 0 && (
                         <div className="rounded-xl border border-gray-100 p-4 text-sm">
                             <p className="font-medium text-gray-900 mb-2">Listed by {item.offerings.length} lab{item.offerings.length === 1 ? '' : 's'}</p>

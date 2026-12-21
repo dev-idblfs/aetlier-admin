@@ -2,6 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
+import { useSelector } from 'react-redux';
+import AccessDenied from '@/components/AccessDenied';
+import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 
 import { useCreateServiceMutation } from '@/redux/services/api';
 import ServiceForm from '@/features/services/components/ServiceForm';
@@ -9,6 +12,7 @@ import { applyServerErrors, parseApiValidationErrors, getApiErrorMessage } from 
 
 export default function NewServicePage() {
     const router = useRouter();
+    const authUser = useSelector((st) => st.auth.user);
     const [createService, { isLoading }] = useCreateServiceMutation();
 
     const onSubmit = async (data, methods) => {
@@ -29,6 +33,10 @@ export default function NewServicePage() {
             }
         }
     };
+
+    if (!hasPermission(authUser, PERMISSIONS.SERVICE_CREATE)) {
+        return <AccessDenied title="Access denied" message="You need service create permission to add services." />;
+    }
 
     return (
         <ServiceForm

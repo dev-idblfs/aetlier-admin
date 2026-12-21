@@ -36,9 +36,9 @@ import {
     Pagination,
     Avatar,
 } from '@/lib/heroui';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import { Alert, ListPageLayout, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, FormModal, DetailModal, BulkActionBar } from '@/components/ui';
+import { Alert, EntityLink, ListPageLayout, SearchInput, ResponsiveTable, MobileCard, ConfirmModal, FormModal, DetailModal, BulkActionBar } from '@/components/ui';
 import {
     useGetCustomersQuery,
     useCreateCustomerMutation,
@@ -48,7 +48,7 @@ import {
 } from '@/redux/services/api';
 import { customerListModalSchema } from '@/lib/validation';
 import { useSelector } from 'react-redux';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 import { WalletSummaryModal } from '@/components/wallet/WalletSummary';
@@ -63,7 +63,9 @@ const customerTypeOptions = [
 export default function CustomersPage() {
     const router = useRouter();
     const [page, setPage] = useState(1);
-    const [search, setSearch] = useState('');
+    const searchParams = useSearchParams();
+    // Deep link: /customers?search=<name|email|phone>
+    const [search, setSearch] = useState(() => searchParams.get('search') || '');
     const debouncedSearch = useDebounce(search, 350);
     const [typeFilter, setTypeFilter] = useState('');
     const [selectedCustomer, setSelectedCustomer] = useState(null);
@@ -101,6 +103,9 @@ export default function CustomersPage() {
     const canUpdate = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
     const canDelete = hasPermission(authUser, PERMISSIONS.CUSTOMER_DELETE);
     const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
+    const canViewInvoices = hasPermission(authUser, PERMISSIONS.INVOICE_VIEW_ANY);
+    const canViewUsers = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
+    const canViewAppointments = canReadAppointments(authUser);
 
     const { data, isLoading, isError, error, refetch } = useGetCustomersQuery({
         page,
@@ -286,7 +291,13 @@ export default function CustomersPage() {
                         icon={row.customer_type === 'business' ? <Building className="w-4 h-4" /> : <User className="w-4 h-4" />}
                     />
                     <div>
-                        <p className="font-medium text-gray-900">{row.display_name}</p>
+                        <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); handleViewCustomer(row); }}
+                            className="min-h-11 text-left font-medium text-primary-600 hover:underline underline-offset-2 sm:min-h-0"
+                        >
+                            {row.display_name}
+                        </button>
                         {row.company_name && <p className="text-sm text-gray-500">{row.company_name}</p>}
                     </div>
                 </div>
@@ -407,11 +418,11 @@ export default function CustomersPage() {
                     icon: 'users',
                     title: 'No customers found',
                     description: search || typeFilter ? 'Try adjusting your filters' : 'Add your first customer',
-                    action: canCreate ? (
-                        <Button color="primary" startContent={<Plus className="w-4 h-4" />} onPress={handleAddCustomer}>
-                            New Customer
-                        </Button>
-                    ) : null,
+                    ...(search || typeFilter
+                        ? { action: true, actionLabel: 'Clear filters', onAction: () => { setSearch(''); setTypeFilter(''); } }
+                        : canCreate
+                            ? { action: true, actionLabel: 'New Customer', onAction: handleAddCustomer }
+                            : {}),
                 }}
                 actions={[
                     { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: handleViewCustomer },
@@ -647,6 +658,23 @@ export default function CustomersPage() {
 
                         <DetailRow label="Billing Address" value={selectedCustomer.billing_address} />
                         <DetailRow label="Notes" value={selectedCustomer.notes} />
+
+                        {(canViewInvoices || canViewAppointments || (canViewUsers && selectedCustomer.user_id)) && (
+                            <div className="rounded-lg bg-gray-50 p-3">
+                                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Related</p>
+                                <div className="flex flex-col gap-1">
+                                    {canViewInvoices && (
+                                        <EntityLink href={`/invoices?customer_id=${selectedCustomer.id}`} className="text-sm">Invoices</EntityLink>
+                                    )}
+                                    {canViewAppointments && (selectedCustomer.email || selectedCustomer.phone) && (
+                                        <EntityLink href={`/appointments?q=${encodeURIComponent(selectedCustomer.email || selectedCustomer.phone)}`} className="text-sm">Appointments</EntityLink>
+                                    )}
+                                    {canViewUsers && selectedCustomer.user_id && (
+                                        <EntityLink href={`/users/${selectedCustomer.user_id}`} className="text-sm">User account</EntityLink>
+                                    )}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
             </DetailModal>

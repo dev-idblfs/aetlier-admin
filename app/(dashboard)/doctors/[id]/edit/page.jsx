@@ -20,7 +20,8 @@ import AuditTimeline from '@/components/audit/AuditTimeline';
 import VerificationReviewSteps from '@/components/verification/VerificationReviewSteps';
 import { VERIFICATION_STATUS } from '@/constants/verification';
 import { useSelector } from 'react-redux';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import AccessDenied from '@/components/AccessDenied';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 
 function AppointmentsContext({ doctorUserId }) {
     const user = useSelector((s) => s.auth.user);
@@ -161,7 +162,12 @@ export default function EditDoctorPage() {
     const params = useParams();
     const doctorId = params.id;
 
-    const { data: doctor, isLoading: isLoadingDoctor } = useGetDoctorQuery(doctorId);
+    const authUser = useSelector((st) => st.auth.user);
+    const canEditDoctor = hasPermission(authUser, PERMISSIONS.DOCTOR_UPDATE);
+    const canLinkUsers = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
+    const canLinkAppointments = canReadAppointments(authUser);
+    const canLinkVerification = hasPermission(authUser, PERMISSIONS.VERIFICATION_VERIFY_ANY);
+    const { data: doctor, isLoading: isLoadingDoctor } = useGetDoctorQuery(doctorId, { skip: !canEditDoctor });
     const [updateDoctor, { isLoading: isUpdating }] = useUpdateDoctorMutation();
 
     const onSubmit = async (data) => {
@@ -186,6 +192,10 @@ export default function EditDoctorPage() {
         );
     }
 
+    if (!canEditDoctor) {
+        return <AccessDenied title="Access denied" message="You need doctor update permission to edit doctors." />;
+    }
+
     if (!doctor) {
         return (
             <div className="flex flex-col items-center justify-center py-24">
@@ -200,21 +210,25 @@ export default function EditDoctorPage() {
         ? `${doctor.first_name} ${doctor.last_name || ''}`.trim()
         : 'Edit';
     const relatedItems = [
-        {
-            label: displayName !== 'Edit' ? displayName : 'User account',
-            href: doctorUserId ? `/users/${doctorUserId}/edit` : null,
-            meta: 'User',
-        },
-        {
-            label: 'Appointments',
-            href: doctorUserId ? `/appointments?doctor_id=${doctorUserId}` : null,
-            meta: 'List',
-        },
-        {
-            label: 'Verification queue',
-            href: `/verification?q=${encodeURIComponent(doctor.email || displayName)}`,
-            meta: 'Verify',
-        },
+        ...(canLinkUsers && doctorUserId
+            ? [{
+                  label: displayName !== 'Edit' ? displayName : 'User account',
+                  href: `/users/${doctorUserId}`,
+                  meta: 'User',
+              }]
+            : []),
+        ...(canLinkAppointments && doctorUserId
+            ? [{ label: 'Appointments', href: `/appointments?doctor_id=${doctorUserId}`, meta: 'List' }]
+            : []),
+        ...(canLinkVerification
+            ? [{
+                  label: doctor.verification_id ? 'Verification record' : 'Verification queue',
+                  href: doctor.verification_id
+                      ? `/verification/${doctor.verification_id}`
+                      : `/verification?q=${encodeURIComponent(doctor.email || displayName)}`,
+                  meta: 'Verify',
+              }]
+            : []),
     ];
 
     return (

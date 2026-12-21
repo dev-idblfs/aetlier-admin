@@ -8,6 +8,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -26,6 +27,7 @@ import {
     useGetSettlementEntriesQuery,
     useMarkSettlementBatchPaidMutation,
 } from '@/redux/services/marketplaceApi';
+import RowLink from '@/features/marketplace/components/RowLink';
 import SimpleSelect from '@/features/marketplace/components/SimpleSelect';
 import { SETTLEMENT_BATCH_STATUSES } from '@/features/marketplace/constants';
 import { apiError, formatInstant, humanize, money, toOptions } from '@/features/marketplace/format';
@@ -33,8 +35,8 @@ import { apiError, formatInstant, humanize, money, toOptions } from '@/features/
 const PAGE_SIZE = 50;
 const todayYmd = () => new Date().toISOString().slice(0, 10);
 
-function Ledger({ partnerOptions, partnerName, canManage }) {
-    const [partnerId, setPartnerId] = useState('');
+function Ledger({ initialPartnerId = '', partnerOptions, partnerName, canManage, canOpenPartner, canOpenOrder }) {
+    const [partnerId, setPartnerId] = useState(initialPartnerId);
     const [unbatched, setUnbatched] = useState(true);
     const [page, setPage] = useState(1);
     const { data, isLoading, error } = useGetSettlementEntriesQuery({
@@ -51,9 +53,19 @@ function Ledger({ partnerOptions, partnerName, canManage }) {
 
     const columns = [
         { key: 'date', label: 'Date', render: (r) => formatInstant(r.created_at) },
-        { key: 'partner', label: 'Lab', render: (r) => partnerName(r.partner_id) },
+        {
+            key: 'partner',
+            label: 'Lab',
+            render: (r) => (canOpenPartner
+                ? <RowLink href={`/partners/${r.partner_id}`}>{partnerName(r.partner_id)}</RowLink>
+                : partnerName(r.partner_id)),
+        },
         { key: 'type', label: 'Type', render: (r) => humanize(r.entry_type) },
-        { key: 'order', label: 'Order', render: (r) => (r.order_number ? <span className="font-mono text-xs">{r.order_number}</span> : '—') },
+        { key: 'order', label: 'Order', render: (r) => (r.order_number
+                ? (canOpenOrder && r.order_id
+                    ? <RowLink href={`/lab-orders/${r.order_id}`} mono>{r.order_number}</RowLink>
+                    : <span className="font-mono text-xs">{r.order_number}</span>)
+                : '—') },
         { key: 'gross', label: 'Gross', render: (r) => money(r.gross_amount) },
         { key: 'commission', label: 'Commission', render: (r) => money(r.commission_amount) },
         {
@@ -131,8 +143,8 @@ function Ledger({ partnerOptions, partnerName, canManage }) {
     );
 }
 
-function Batches({ partnerOptions, canManage }) {
-    const [partnerId, setPartnerId] = useState('');
+function Batches({ initialPartnerId = '', partnerOptions, canManage, canOpenPartner }) {
+    const [partnerId, setPartnerId] = useState(initialPartnerId);
     const [status, setStatus] = useState('');
     const { data: batches = [], isLoading, error } = useGetSettlementBatchesQuery({ partner_id: partnerId, status_filter: status });
     const [createBatch, { isLoading: creating }] = useCreateSettlementBatchMutation();
@@ -156,7 +168,13 @@ function Batches({ partnerOptions, canManage }) {
     };
 
     const columns = [
-        { key: 'partner', label: 'Lab', render: (r) => r.partner_name || '—' },
+        {
+            key: 'partner',
+            label: 'Lab',
+            render: (r) => (canOpenPartner && r.partner_id
+                ? <RowLink href={`/partners/${r.partner_id}`}>{r.partner_name || 'Lab'}</RowLink>
+                : r.partner_name || '—'),
+        },
         { key: 'period', label: 'Period', render: (r) => `${r.period_start} → ${r.period_end}` },
         { key: 'entries', label: 'Entries', render: (r) => r.entry_count },
         { key: 'total', label: 'Payable', render: (r) => <span className="font-medium">{money(r.total_amount)}</span> },
@@ -266,20 +284,33 @@ function Batches({ partnerOptions, canManage }) {
 export default function SettlementsPage() {
     const user = useSelector((state) => state.auth.user);
     const canManage = hasPermission(user, PERMISSIONS.SETTLEMENT_MANAGE_ANY);
+    const canView = hasPermission(user, PERMISSIONS.SETTLEMENT_READ_ANY);
+    const canOpenPartner = hasPermission(user, PERMISSIONS.PARTNER_READ_ANY);
+    const canOpenOrder = hasPermission(user, PERMISSIONS.ORDER_READ_ANY);
+    const initialPartnerId = useSearchParams().get('partner_id') || '';
     const [tab, setTab] = useState('ledger');
-    const { data: partners } = useGetPartnersQuery({ limit: 200 });
+    const { data: partners } = useGetPartnersQuery({ limit: 200 }, { skip: !canView || !canOpenPartner });
     const partnerList = partners?.items || [];
     const partnerOptions = partnerList.map((p) => ({ value: p.id, label: p.display_name }));
     const partnerName = (id) => partnerList.find((p) => p.id === id)?.display_name || '—';
+
+    if (!canView) {
+        return (
+            <ListPageLayout title="Settlements" breadcrumbs={[{ label: 'Settlements' }]}>
+                <Alert variant="warning" message="You do not have permission to view settlements." />
+            </ListPageLayout>
+        );
+    }
 
     return (
         <ListPageLayout title="Settlements" breadcrumbs={[{ label: 'Settlements' }]}>
             <Tabs aria-label="Settlement views" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))} variant="underlined">
                 <Tab key="ledger" title="Ledger">
-                    <div className="pt-4"><Ledger partnerOptions={partnerOptions} partnerName={partnerName} canManage={canManage} /></div>
+                    <div className="pt-4"><Ledger initialPartnerId={initialPartnerId} partnerOptions={partnerOptions} partnerName={partnerName} canManage={canManage}
+                        canOpenPartner={canOpenPartner} canOpenOrder={canOpenOrder} /></div>
                 </Tab>
                 <Tab key="batches" title="Payout batches">
-                    <div className="pt-4"><Batches partnerOptions={partnerOptions} canManage={canManage} /></div>
+                    <div className="pt-4"><Batches initialPartnerId={initialPartnerId} partnerOptions={partnerOptions} canManage={canManage} canOpenPartner={canOpenPartner} /></div>
                 </Tab>
             </Tabs>
         </ListPageLayout>

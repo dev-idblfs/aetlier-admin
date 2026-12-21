@@ -258,7 +258,11 @@ export default function CategoryManager({ type, title = 'Manage Categories' }) {
                         <p className="text-sm text-gray-500 line-clamp-2">{category.description}</p>
                     )}
                     <p className="text-xs text-gray-400 mt-0.5">
-                        <EntityLink href="/services">View services</EntityLink>
+                        {type === 'EXPENSE' ? (
+                            <EntityLink href={`/expenses?category_id=${category.id}`}>View expenses</EntityLink>
+                        ) : (
+                            <EntityLink href={`/services?category=${encodeURIComponent(category.slug || category.name)}`}>View services</EntityLink>
+                        )}
                     </p>
                 </div>
             </div>

@@ -39,7 +39,7 @@ import {
     useUpdateLeadMutation,
 } from '@/redux/services/api';
 import { useSelector } from 'react-redux';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 
 const LEAD_STATUSES = ['NEW', 'CONTACTED', 'QUALIFIED', 'CONVERTED', 'LOST'];
 
@@ -58,6 +58,9 @@ export default function LeadDetailPage() {
     const user = useSelector((s) => s.auth.user);
     const canView = hasPermission(user, PERMISSIONS.LEAD_READ_ANY);
     const canWrite = hasPermission(user, PERMISSIONS.LEAD_WRITE);
+    const canViewUsers = hasPermission(user, PERMISSIONS.USER_READ_ANY);
+    const canViewAppointments = canReadAppointments(user);
+    const canCreateAppointment = hasPermission(user, PERMISSIONS.APPOINTMENT_CREATE);
 
     const { data: lead, isLoading, error } = useGetLeadQuery(id, { skip: !id || !canView });
 
@@ -103,11 +106,14 @@ export default function LeadDetailPage() {
     const fullName = lead.user?.full_name || lead.user?.name || '—';
     const userEmail = lead.user?.email;
     const userId = lead.user_id || lead.user?.id;
-    const userHref = userId
-        ? `/users/${userId}/edit`
-        : userEmail
-          ? `/users?search=${encodeURIComponent(userEmail)}`
-          : null;
+    const userHref = !canViewUsers
+        ? null
+        : userId
+          ? `/users/${userId}`
+          : userEmail
+            ? `/users?q=${encodeURIComponent(userEmail)}`
+            : null;
+    const contact = userEmail || lead.user?.phone;
 
     return (
         <ListPageLayout
@@ -124,6 +130,12 @@ export default function LeadDetailPage() {
                 items={[
                     ...(userHref
                         ? [{ label: fullName, href: userHref, meta: 'User' }]
+                        : []),
+                    ...(canViewAppointments && contact
+                        ? [{ label: 'Appointments', href: `/appointments?q=${encodeURIComponent(contact)}`, meta: 'List' }]
+                        : []),
+                    ...(canCreateAppointment
+                        ? [{ label: 'New appointment', href: '/appointments/new', meta: 'Create' }]
                         : []),
                     { label: 'All leads', href: '/leads', meta: 'List' },
                 ]}

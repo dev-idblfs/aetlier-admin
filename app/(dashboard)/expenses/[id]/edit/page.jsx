@@ -29,6 +29,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { expenseSchema } from '@/lib/validation';
 import { Form } from '@/components/ui/Form';
 import { FormInput, FormTextarea, FormSelect, FormSwitchRow, FormRow, FormDivider } from '@/components/ui/FormFields';
+import { useSelector } from 'react-redux';
+import AccessDenied from '@/components/AccessDenied';
+import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { FormPageLayout, FormSectionCard, FormActions, FormCompactCard, RelatedLinks } from '@/components/ui';
 import { formatLocalDateYmd } from '@/utils/dateFormatters';
 import {
@@ -52,7 +55,9 @@ export default function EditExpensePage({ params }) {
     const router = useRouter();
     const fileInputRef = useRef(null);
 
-    const { data: expense, isLoading, error } = useGetExpenseQuery(unwrappedParams.id);
+    const authUser = useSelector((st) => st.auth.user);
+    const canEditExpense = hasPermission(authUser, PERMISSIONS.EXPENSE_UPDATE);
+    const { data: expense, isLoading, error } = useGetExpenseQuery(unwrappedParams.id, { skip: !canEditExpense });
     const [updateExpense, { isLoading: isUpdating }] = useUpdateExpenseMutation();
     const [uploadReceipt, { isLoading: isUploading }] = useUploadExpenseReceiptMutation();
     const { data: categories } = useGetExpenseCategoriesQuery();
@@ -178,6 +183,10 @@ export default function EditExpensePage({ params }) {
             toast.error(error?.data?.detail || 'Failed to update expense');
         }
     };
+
+    if (!canEditExpense) {
+        return <AccessDenied title="Access denied" message="You need expense update permission to edit expenses." />;
+    }
 
     if (isLoading) {
         return (

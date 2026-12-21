@@ -18,6 +18,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { useGetVouchersQuery, useRevokeVoucherMutation } from '@/redux/services/vouchersApi';
 import { apiError, formatInstant, humanize } from '@/features/marketplace/format';
+import RowLink from '@/features/marketplace/components/RowLink';
 import VoucherCreateModal from '@/features/vouchers/VoucherCreateModal';
 import SendVoucherEmailModal from '@/features/vouchers/SendVoucherEmailModal';
 import { copyText, EFFECTIVE_STATUSES, formatCoins, USAGE_LABELS, usageSummary } from '@/features/vouchers/voucherUtils';
@@ -29,6 +30,8 @@ export default function VouchersPage() {
     const router = useRouter();
     const user = useSelector((state) => state.auth.user);
     const canManage = hasPermission(user, PERMISSIONS.VOUCHER_MANAGE_ANY);
+    const canView = hasPermission(user, PERMISSIONS.VOUCHER_READ_ANY);
+    const canOpenUser = hasPermission(user, PERMISSIONS.USER_READ_ANY);
 
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('');
@@ -40,7 +43,7 @@ export default function VouchersPage() {
         status,
         limit: PAGE_SIZE,
         offset: (page - 1) * PAGE_SIZE,
-    });
+    }, { skip: !canView });
     const vouchers = data?.items || [];
     const total = data?.total || 0;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -60,13 +63,15 @@ export default function VouchersPage() {
         }
     };
 
+    const clearAll = () => { setSearch(''); setStatus(''); setPage(1); };
+
     const columns = [
         {
             key: 'title',
             label: 'Voucher',
             render: (row) => (
                 <div>
-                    <p className="font-medium text-gray-900">{row.title}</p>
+                    <RowLink href={`/vouchers/${row.id}`}>{row.title}</RowLink>
                     <p className="text-xs text-gray-500 font-mono">{row.display_code}</p>
                 </div>
             ),
@@ -90,7 +95,9 @@ export default function VouchersPage() {
             key: 'recipient',
             label: 'For',
             render: (row) => (row.is_personal
-                ? <span className="text-sm">{row.recipient_name || row.recipient_email || row.recipient_phone}</span>
+                ? (canOpenUser && row.recipient_user_id
+                    ? <RowLink href={`/users/${row.recipient_user_id}`} className="text-sm">{row.recipient_name || row.recipient_email || row.recipient_phone}</RowLink>
+                    : <span className="text-sm">{row.recipient_name || row.recipient_email || row.recipient_phone}</span>)
                 : <span className="text-xs text-gray-400">Anyone with the link</span>),
         },
         { key: 'effective_status', label: 'Status', render: (row) => <StatusBadge status={row.effective_status} /> },
@@ -136,7 +143,7 @@ export default function VouchersPage() {
                     onSearchChange={(v) => { setSearch(v); setPage(1); }}
                     searchPlaceholder="Search by title, code, recipient or campaign..."
                     activeFiltersCount={status ? 1 : 0}
-                    onClearAll={() => { setSearch(''); setStatus(''); setPage(1); }}
+                    onClearAll={clearAll}
                 >
                     <div className="flex flex-wrap gap-2 col-span-full">
                         {['', ...EFFECTIVE_STATUSES].map((s) => (
@@ -154,6 +161,7 @@ export default function VouchersPage() {
                 </FilterBar>
             )}
         >
+            {!canView && <Alert variant="warning" message="You do not have permission to view vouchers." />}
             {error && <Alert variant="danger" title="Failed to load vouchers" message={apiError(error)} />}
             <div className="text-sm text-gray-500">{total} voucher{total === 1 ? '' : 's'} · 1 coin = ₹1</div>
 
@@ -164,8 +172,11 @@ export default function VouchersPage() {
                 onRowClick={(row) => router.push(`/vouchers/${row.id}`)}
                 emptyState={{
                     icon: 'inbox',
-                    title: 'No vouchers yet',
-                    description: 'Create a voucher to reward someone with coins via a shareable link.',
+                    title: search || status ? 'No vouchers match' : 'No vouchers yet',
+                    description: search || status ? 'Try clearing the filters.' : 'Create a voucher to reward someone with coins via a shareable link.',
+                    ...(search || status
+                        ? { onAction: clearAll, actionLabel: 'Clear filters' }
+                        : canManage ? { onAction: create.onOpen, actionLabel: 'New voucher' } : {}),
                 }}
                 actions={actions}
             />

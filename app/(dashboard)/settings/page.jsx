@@ -49,9 +49,35 @@ import {
     useUpdateUserPreferencesMutation,
 } from '@/redux/services/api';
 
+const can = (user, perms) => perms.some((perm) => hasPermission(user, perm));
+
+/** Every settings sub-page / related admin area, shown only when the user may open it. */
+const HUB_LINKS = [
+    { href: '/settings/navigation', title: 'Navigation menu', description: 'Reorder and rename sidebar items and the roles that see them',
+        perms: [PERMISSIONS.NAVIGATION_VIEW, PERMISSIONS.ROLE_UPDATE] },
+    { href: '/settings/mobile-home', title: 'Mobile home', description: 'Mobile app banners and promotions',
+        perms: [PERMISSIONS.MOBILE_PROMOTION_READ, PERMISSIONS.SETTINGS_READ] },
+    { href: '/settings/features', title: 'Feature switches', description: 'Turn verticals, online payments and pay-at-collection on or off per app',
+        perms: [PERMISSIONS.SETTINGS_READ] },
+    { href: '/settings/payments', title: 'Payment gateway', description: 'Active provider and credentials (keys are never shown back)',
+        perms: [PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY] },
+    { href: '/settings/trends', title: 'Trends settings', description: 'Trend sources and topic configuration',
+        perms: [PERMISSIONS.SETTINGS_READ] },
+    { href: '/whatsapp', title: 'WhatsApp automation', description: 'Follow-ups, review requests, campaigns and conversations',
+        perms: [PERMISSIONS.WHATSAPP_READ] },
+    { href: '/whatsapp/connection', title: 'WhatsApp connection', description: 'Business number, tokens and platform on/off switch',
+        perms: [PERMISSIONS.INTEGRATIONS_WHATSAPP_READ] },
+    { href: '/roles', title: 'Roles', description: 'Staff roles and their permissions', perms: [PERMISSIONS.ROLE_READ] },
+    { href: '/permissions', title: 'Permissions', description: 'Permission catalogue and assignments', perms: [PERMISSIONS.PERMISSION_READ] },
+    { href: '/audit', title: 'Audit log', description: 'Who changed what, across every record', perms: [PERMISSIONS.AUDIT_READ_ANY] },
+    { href: '/payments', title: 'Payments', description: 'Gateway and offline payment attempts', perms: [PERMISSIONS.PAYMENT_READ_ANY] },
+    { href: '/settlements', title: 'Settlements', description: 'Partner ledger and payout batches', perms: [PERMISSIONS.SETTLEMENT_READ_ANY] },
+];
+
 export default function SettingsPage() {
     const { user } = useSelector((state) => state.auth);
     const [activeTab, setActiveTab] = useState('general');
+    const visibleHubLinks = HUB_LINKS.filter((item) => can(user, item.perms));
 
     // API hooks
     const { data: invoiceSettings, isLoading: isLoadingInvoice, refetch: refetchInvoice } = useGetInvoiceSettingsQuery();
@@ -337,43 +363,25 @@ export default function SettingsPage() {
                                         </div>
                                     </SettingsCard>
 
-                                    <SettingsCard title="Quick Links">
-                                        {hasPermission(user, PERMISSIONS.WHATSAPP_READ) && (
-                                            <Link href="/whatsapp" className="block p-4 mb-3 rounded-lg border border-gray-200 hover:bg-primary-50">
-                                                <p className="font-medium">WhatsApp automation</p>
-                                                <p className="text-sm text-gray-500">Follow-ups, review requests, campaigns, and conversations</p>
-                                            </Link>
-                                        )}
-                                        <Link
-                                            href="/settings/mobile-home"
-                                            className="flex items-center justify-between p-4 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2 rounded-lg bg-primary-100">
-                                                    <LayoutDashboard className="w-5 h-5 text-primary-600" />
-                                                </div>
-                                                <div>
-                                                    <p className="font-medium text-gray-900">Mobile Home</p>
-                                                    <p className="text-sm text-gray-500">Manage mobile app banners and promotions</p>
-                                                </div>
+                                    <SettingsCard title="Settings & related areas">
+                                        {visibleHubLinks.length === 0 ? (
+                                            <p className="text-sm text-gray-500">No other settings areas are available for your role.</p>
+                                        ) : (
+                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                                                {visibleHubLinks.map((item) => (
+                                                    <Link
+                                                        key={item.href}
+                                                        href={item.href}
+                                                        className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary-300 hover:bg-primary-50"
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <p className="font-medium text-gray-900">{item.title}</p>
+                                                            <p className="text-sm text-gray-500">{item.description}</p>
+                                                        </div>
+                                                        <ChevronRight className="h-5 w-5 shrink-0 text-gray-400" />
+                                                    </Link>
+                                                ))}
                                             </div>
-                                            <ChevronRight className="w-5 h-5 text-gray-400" />
-                                        </Link>
-                                        <Link
-                                            href="/settings/features"
-                                            className="block p-4 mt-3 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
-                                        >
-                                            <p className="font-medium text-gray-900">Feature switches</p>
-                                            <p className="text-sm text-gray-500">Turn verticals (lab tests), online payments and pay-at-collection on or off per app</p>
-                                        </Link>
-                                        {hasPermission(user, PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY) && (
-                                            <Link
-                                                href="/settings/payments"
-                                                className="block p-4 mt-3 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
-                                            >
-                                                <p className="font-medium text-gray-900">Payment gateway</p>
-                                                <p className="text-sm text-gray-500">Active provider and credentials (keys are never shown back)</p>
-                                            </Link>
                                         )}
                                     </SettingsCard>
                                 </motion.div>

@@ -3,6 +3,9 @@
 import { useRouter, useParams } from 'next/navigation';
 import { Button, Spinner } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
+import { useSelector } from 'react-redux';
+import AccessDenied from '@/components/AccessDenied';
+import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 
 import { useGetServiceQuery, useUpdateServiceMutation } from '@/redux/services/api';
 import ServiceForm from '@/features/services/components/ServiceForm';
@@ -13,7 +16,9 @@ export default function EditServicePage() {
     const params = useParams();
     const serviceId = params.id;
 
-    const { data: service, isLoading: isLoadingService } = useGetServiceQuery(serviceId);
+    const authUser = useSelector((st) => st.auth.user);
+    const canEditService = hasPermission(authUser, PERMISSIONS.SERVICE_UPDATE);
+    const { data: service, isLoading: isLoadingService } = useGetServiceQuery(serviceId, { skip: !canEditService });
     const [updateService, { isLoading: isUpdating }] = useUpdateServiceMutation();
 
     const onSubmit = async (data, methods) => {
@@ -37,6 +42,10 @@ export default function EditServicePage() {
             }
         }
     };
+
+    if (!canEditService) {
+        return <AccessDenied title="Access denied" message="You need service update permission to edit services." />;
+    }
 
     if (isLoadingService) {
         return (

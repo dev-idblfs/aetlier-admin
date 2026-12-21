@@ -19,8 +19,14 @@ import {
 } from '@/redux/services/api';
 import { hasPermission, isSuperAdmin, PERMISSIONS } from '@/utils/permissions';
 
+function MemberLink({ href, children }) {
+    const cls = 'min-w-0 flex-1';
+    return href ? <Link href={href} className={`${cls} hover:underline`}>{children}</Link> : <div className={cls}>{children}</div>;
+}
+
 export default function RoleMembers({ role }) {
     const authUser = useSelector((s) => s.auth.user);
+    const canOpenUser = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
     const { me, refreshIf } = useRefreshOwnAccess();
     const canManage = hasPermission(authUser, PERMISSIONS.USER_MANAGE_ROLES)
         && (!role.is_super_admin || isSuperAdmin(authUser));
@@ -88,10 +94,10 @@ export default function RoleMembers({ role }) {
                     {members.map((member) => (
                         <li key={member.id} className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2">
                             <OptionImage src={member.picture} name={member.name || member.email} className="size-9 shrink-0" />
-                            <Link href={`/users/${member.id}`} className="min-w-0 flex-1 hover:underline">
+                            <MemberLink href={canOpenUser ? `/users/${member.id}` : null}>
                                 <p className="truncate text-sm font-medium text-gray-900">{member.name || member.email}</p>
                                 <p className="truncate text-xs text-gray-500">{member.email}</p>
-                            </Link>
+                            </MemberLink>
                             {canManage && users.length ? (
                                 <Button
                                     isIconOnly

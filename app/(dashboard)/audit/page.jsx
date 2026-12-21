@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Button,
   Input,
@@ -18,37 +19,38 @@ import { ListPageLayout, Card, DataTable, EntityLink } from '@/components/ui';
 import AuditTimeline from '@/components/audit/AuditTimeline';
 import { useGetAuditLogsQuery } from '@/redux/services/api';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { AUDIT_ENTITY_TYPES, auditEntityHref } from '@/components/audit/entityRoutes';
 
-// Map entity types to routes for EntityLink
-const ENTITY_ROUTES = {
-  appointments: (id) => `/appointments/${id}`,
-  users: (id) => `/users/${id}/edit`,
-  invoices: (id) => `/invoices/${id}`,
-  doctor_profiles: (id) => `/doctors/${id}/edit`,
-};
-
-const ENTITY_TYPES = [
-  { value: 'all', label: 'All entities' },
-  { value: 'appointments', label: 'Appointments' },
-  { value: 'prescriptions', label: 'Prescriptions' },
-  { value: 'users', label: 'Users' },
-  { value: 'doctor_profiles', label: 'Doctors' },
-  { value: 'invoices', label: 'Invoices' },
-  { value: 'consultation_sessions', label: 'Consultation sessions' },
-];
+const EMPTY_FILTERS = { entity_type: '', entity_id: '', actor_user_id: '', action: '', date_from: '', date_to: '' };
 
 export default function AuditExplorerPage() {
   const { user } = useSelector((state) => state.auth);
   const canView = hasPermission(user, PERMISSIONS.AUDIT_READ_ANY);
 
   const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState({
-    entity_type: '',
-    entity_id: '',
-    action: '',
-    date_from: '',
-    date_to: '',
-  });
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // Filters live in the URL so views are deep-linkable (?entity_type=&entity_id=&user_id=).
+  const filters = {
+    entity_type: searchParams.get('entity_type') || '',
+    entity_id: searchParams.get('entity_id') || '',
+    actor_user_id: searchParams.get('user_id') || '',
+    action: searchParams.get('action') || '',
+    date_from: searchParams.get('date_from') || '',
+    date_to: searchParams.get('date_to') || '',
+  };
+  const setFilters = (updater) => {
+    const next = typeof updater === 'function' ? updater(filters) : updater;
+    const qs = new URLSearchParams();
+    Object.entries(next).forEach(([k, v]) => {
+      if (v) qs.set(k === 'actor_user_id' ? 'user_id' : k, v);
+    });
+    setPage(1);
+    const str = qs.toString();
+    router.replace(str ? `${pathname}?${str}` : pathname, { scroll: false });
+  };
+  const hasFilters = Object.values(filters).some(Boolean);
   const [selectedEntry, setSelectedEntry] = useState(null);
 
   const { data, isLoading, isFetching, refetch } = useGetAuditLogsQuery(
@@ -57,6 +59,7 @@ export default function AuditExplorerPage() {
       page_size: 20,
       entity_type: filters.entity_type || undefined,
       entity_id: filters.entity_id || undefined,
+      actor_user_id: filters.actor_user_id || undefined,
       action: filters.action || undefined,
       date_from: filters.date_from || undefined,
       date_to: filters.date_to || undefined,
@@ -83,15 +86,15 @@ export default function AuditExplorerPage() {
       label: 'Entity',
       priority: 'primary',
       render: (row) => {
-        const routeFn = ENTITY_ROUTES[row.entity_type];
+        const href = auditEntityHref(user, row.entity_type, row.entity_id);
         return (
           <div>
             <p className="text-sm font-medium capitalize text-gray-900">
               {row.entity_type?.replace(/_/g, ' ')}
             </p>
-            {routeFn ? (
+            {href ? (
               <EntityLink
-                href={routeFn(row.entity_id)}
+                href={href}
                 mono
                 className="text-xs truncate max-w-[140px] inline-block"
               >
@@ -121,9 +124,16 @@ export default function AuditExplorerPage() {
       label: 'Actor',
       priority: 'tertiary',
       render: (row) => (
-        <span className="text-sm text-gray-700">
-          {row.actor_name || row.actor_type || 'System'}
-        </span>
+        row.actor_user_id ? (
+          <EntityLink
+            href={`/audit?user_id=${encodeURIComponent(row.actor_user_id)}`}
+            className="text-sm"
+          >
+            {row.actor_name || 'User'}
+          </EntityLink>
+        ) : (
+          <span className="text-sm text-gray-700">{row.actor_name || row.actor_type || 'System'}</span>
+        )
       ),
     },
   ];
@@ -154,7 +164,7 @@ export default function AuditExplorerPage() {
       }
     >
       <Card padding="md">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <Select
             label="Entity type"
             size="sm"
@@ -164,7 +174,7 @@ export default function AuditExplorerPage() {
               setFilters((f) => ({ ...f, entity_type: value === 'all' ? '' : value }));
             }}
           >
-            {ENTITY_TYPES.map((opt) => (
+            {AUDIT_ENTITY_TYPES.map((opt) => (
               <SelectItem key={opt.value} value={opt.value} textValue={opt.label}>
                 {opt.label}
               </SelectItem>
@@ -176,6 +186,13 @@ export default function AuditExplorerPage() {
             size="sm"
             value={filters.entity_id}
             onChange={(e) => setFilters((f) => ({ ...f, entity_id: e.target.value }))}
+          />
+          <Input
+            label="Actor user ID"
+            labelPlacement="outside"
+            size="sm"
+            value={filters.actor_user_id}
+            onChange={(e) => setFilters((f) => ({ ...f, actor_user_id: e.target.value }))}
           />
           <Input
             label="Action"
@@ -207,15 +224,8 @@ export default function AuditExplorerPage() {
             size="sm"
             className="min-h-11 w-full sm:min-h-8 sm:w-auto"
             startContent={<X className="w-4 h-4" />}
-            onPress={() =>
-              setFilters({
-                entity_type: '',
-                entity_id: '',
-                action: '',
-                date_from: '',
-                date_to: '',
-              })
-            }
+            isDisabled={!hasFilters}
+            onPress={() => setFilters(EMPTY_FILTERS)}
           >
             Clear filters
           </Button>
@@ -234,7 +244,7 @@ export default function AuditExplorerPage() {
             page={page}
             totalPages={totalPages}
             onPageChange={setPage}
-            emptyMessage="No audit entries found"
+            emptyMessage={hasFilters ? 'No audit entries match these filters — clear filters to see everything.' : 'No audit entries found'}
             onRowClick={setSelectedEntry}
           />
         )}
@@ -248,6 +258,14 @@ export default function AuditExplorerPage() {
               Close
             </Button>
           </div>
+          {(() => {
+            const href = auditEntityHref(user, selectedEntry.entity_type, selectedEntry.entity_id);
+            return href ? (
+              <p className="mb-3 text-sm">
+                <EntityLink href={href}>Open {selectedEntry.entity_type?.replace(/_/g, ' ')} record</EntityLink>
+              </p>
+            ) : null;
+          })()}
           <AuditTimeline
             entityType={selectedEntry.entity_type}
             entityId={selectedEntry.entity_id}

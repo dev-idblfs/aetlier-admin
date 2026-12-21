@@ -11,8 +11,9 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect, useMemo } from 'react';
 import { doctorDisplayName } from '@/utils/pickerOptions';
 import { useDebounce } from '@/hooks/useDebounce';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
+    Calendar,
     Plus,
     Search,
     Edit,
@@ -24,7 +25,7 @@ import {
     ShieldCheck,
 } from '@/lib/icons';
 import { useSelector } from 'react-redux';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { getDoctorDisplayStatus } from '@/utils/doctorStatus';
 import {
     Button,
@@ -66,9 +67,12 @@ export default function DoctorsPage() {
     const canUpdate = hasPermission(authUser, PERMISSIONS.DOCTOR_UPDATE);
     const canDelete = hasPermission(authUser, PERMISSIONS.DOCTOR_DELETE);
     const canReviewVerification = hasPermission(authUser, PERMISSIONS.VERIFICATION_VERIFY_ANY);
-    const [search, setSearch] = useState('');
+    const canViewAppointments = canReadAppointments(authUser);
+    const searchParams = useSearchParams();
+    // Deep links: /doctors?q=<text>&verification_status=pending
+    const [search, setSearch] = useState(() => searchParams.get('q') || '');
     const debouncedSearch = useDebounce(search, 350);
-    const [verificationFilter, setVerificationFilter] = useState('');
+    const [verificationFilter, setVerificationFilter] = useState(() => searchParams.get('verification_status') || '');
     const [activeFilter, setActiveFilter] = useState('');
     const [publishedFilter, setPublishedFilter] = useState('');
     const [specializationFilter, setSpecializationFilter] = useState('');
@@ -142,7 +146,13 @@ export default function DoctorsPage() {
                         size="sm"
                     />
                     <div>
-                        <p className="font-medium text-gray-900">{row?.first_name} {row?.last_name}</p>
+                        <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); handleViewDetails(row); }}
+                            className="min-h-11 text-left font-medium text-primary-600 hover:underline underline-offset-2 sm:min-h-0"
+                        >
+                            {row?.first_name} {row?.last_name}
+                        </button>
                         <p className="text-sm text-gray-500">{row?.specializations?.join(', ')}</p>
                     </div>
                 </div>
@@ -163,7 +173,13 @@ export default function DoctorsPage() {
             label: 'Verification',
             render: (row) =>
                 row?.verification_status ? (
-                    <StatusBadge status={row.verification_status} />
+                    canReviewVerification && row.verification_id ? (
+                        <EntityLink href={`/verification/${row.verification_id}`} className="no-underline">
+                            <StatusBadge status={row.verification_status} />
+                        </EntityLink>
+                    ) : (
+                        <StatusBadge status={row.verification_status} />
+                    )
                 ) : (
                     <span className="text-xs text-gray-400">—</span>
                 ),
@@ -364,9 +380,24 @@ export default function DoctorsPage() {
                 emptyState={{
                     icon: 'file',
                     title: 'No doctors found',
-                    description: search ? 'Try adjusting your search' : 'Add your first doctor to get started',
-                    actionLabel: 'Add Doctor',
-                    onAction: handleAdd,
+                    description: search || verificationFilter || activeFilter || publishedFilter || specializationFilter
+                        ? 'Try adjusting your search or filters'
+                        : 'Add your first doctor to get started',
+                    ...(search || verificationFilter || activeFilter || publishedFilter || specializationFilter
+                        ? {
+                            action: true,
+                            actionLabel: 'Clear filters',
+                            onAction: () => {
+                                setSearch('');
+                                setVerificationFilter('');
+                                setActiveFilter('');
+                                setPublishedFilter('');
+                                setSpecializationFilter('');
+                            },
+                        }
+                        : canCreate
+                            ? { action: true, actionLabel: 'Add Doctor', onAction: handleAdd }
+                            : {}),
                 }}
                 actions={[
                     {
@@ -374,6 +405,13 @@ export default function DoctorsPage() {
                         icon: <Eye className="w-4 h-4" />,
                         onClick: handleViewDetails,
                     },
+                    ...(canViewAppointments
+                        ? [{
+                            label: 'View appointments',
+                            icon: <Calendar className="w-4 h-4" />,
+                            onClick: (row) => router.push(`/appointments?doctor_id=${row.user_id || row.id}`),
+                        }]
+                        : []),
                     ...(canReviewVerification
                         ? [{
                             label: 'Review verification',
@@ -517,7 +555,18 @@ export default function DoctorsPage() {
                                 value={`₹${selectedDoctor.consultation_fee}`}
                             />
                         )}
-                        {selectedDoctor.verification_id && (
+                        {canViewAppointments && (selectedDoctor.user_id || selectedDoctor.id) && (
+                            <DetailRow
+                                label="Appointments"
+                                value={
+                                    <EntityLink
+                                        href={`/appointments?doctor_id=${selectedDoctor.user_id || selectedDoctor.id}`}
+                                        label="View this doctor's appointments"
+                                    />
+                                }
+                            />
+                        )}
+                        {canReviewVerification && selectedDoctor.verification_id && (
                             <DetailRow
                                 label="Verification"
                                 value={

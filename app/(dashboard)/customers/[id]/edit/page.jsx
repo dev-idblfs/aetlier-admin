@@ -6,6 +6,9 @@ import { useRouter, useParams } from 'next/navigation';
 import { Save } from '@/lib/icons';
 import { Button, SelectItem, Spinner } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
+import { useSelector } from 'react-redux';
+import AccessDenied from '@/components/AccessDenied';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { calculateAge } from '@/lib/age';
@@ -42,7 +45,13 @@ export default function EditCustomerPage() {
     const params = useParams();
     const customerId = params.id;
 
-    const { data: customer, isLoading: isLoadingCustomer } = useGetCustomerQuery(customerId);
+    const authUser = useSelector((st) => st.auth.user);
+    const canEditCustomer = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
+    const canViewInvoices = hasPermission(authUser, PERMISSIONS.INVOICE_VIEW_ANY);
+    const canCreateInvoice = hasPermission(authUser, PERMISSIONS.INVOICE_CREATE);
+    const canViewUsers = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
+    const canViewAppointments = canReadAppointments(authUser);
+    const { data: customer, isLoading: isLoadingCustomer } = useGetCustomerQuery(customerId, { skip: !canEditCustomer });
     const [updateCustomer, { isLoading: isUpdating }] = useUpdateCustomerMutation();
 
     const methods = useForm({
@@ -175,6 +184,10 @@ export default function EditCustomerPage() {
         );
     }
 
+    if (!canEditCustomer) {
+        return <AccessDenied title="Access denied" message="You need customer update permission to edit customers." />;
+    }
+
     if (!customer) {
         return (
             <div className="flex flex-col items-center justify-center py-24">
@@ -188,17 +201,20 @@ export default function EditCustomerPage() {
         `${customer.first_name || ''} ${customer.last_name || ''}`.trim() ||
         customer.email ||
         'Edit';
+    const contact = customer.email || customer.phone;
     const relatedItems = [
-        {
-            label: 'Invoices',
-            href: `/invoices?customer_id=${customerId}`,
-            meta: 'List',
-        },
-        {
-            label: 'New invoice',
-            href: '/invoices/new',
-            meta: 'Create',
-        },
+        ...(canViewInvoices
+            ? [{ label: 'Invoices', href: `/invoices?customer_id=${customerId}`, meta: 'List' }]
+            : []),
+        ...(canCreateInvoice
+            ? [{ label: 'New invoice', href: '/invoices/new', meta: 'Create' }]
+            : []),
+        ...(canViewAppointments && contact
+            ? [{ label: 'Appointments', href: `/appointments?q=${encodeURIComponent(contact)}`, meta: 'List' }]
+            : []),
+        ...(canViewUsers && customer.user_id
+            ? [{ label: 'User account', href: `/users/${customer.user_id}`, meta: 'User' }]
+            : []),
     ];
 
     return (

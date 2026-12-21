@@ -102,6 +102,13 @@ export default function WhatsAppCampaignDetailPage() {
       <SectionHeader eyebrow="Campaign results" title={campaign?.name || 'Campaign'}
         description={campaign ? <span className="inline-flex flex-wrap items-center gap-2"><StatusChip value={campaign.status} />{campaign.scheduled_at && <span>Send time {dateTime(campaign.scheduled_at)}</span>}</span> : null}
         actions={access.messageRead && <Button variant="flat" startContent={<Download className="h-4 w-4" />} isLoading={exporting} onPress={exportCsv}>Export {stage ? stageLabel.toLowerCase() : 'recipients'}</Button>} />
+      {detail.data && (
+        <nav aria-label="Related" className="flex flex-wrap gap-x-4 text-sm">
+          {detail.data.audience_id && access.audienceRead && <Link className="inline-flex min-h-11 items-center font-medium text-emerald-700 hover:underline" href={`/whatsapp/audiences?audience=${detail.data.audience_id}`}>Audience</Link>}
+          {detail.data.message?.template_name && access.templateRead && <Link className="inline-flex min-h-11 items-center font-medium text-emerald-700 hover:underline" href="/whatsapp/templates">Template: {detail.data.message.template_name}</Link>}
+          {access.messageRead && <Link className="inline-flex min-h-11 items-center font-medium text-emerald-700 hover:underline" href="/whatsapp/delivery">Delivery log</Link>}
+        </nav>
+      )}
       {scheduledCount && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Scheduled for {scheduledCount} recipients{campaign?.scheduled_at ? `, starting ${dateTime(campaign.scheduled_at)}` : ''}.</p>}
       <Timing campaign={detail.data} pending={data?.pending || 0} canSend={access.campaignSend} onSchedule={() => setScheduling(true)} />
       <FormModal isOpen={scheduling} onOpenChange={setScheduling} title="Send or schedule" showFooter={false}>

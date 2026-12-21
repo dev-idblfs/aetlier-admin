@@ -20,7 +20,7 @@ import {
   User,
   Calendar,
 } from '@/lib/icons'
-import { FormPageLayout, ConfirmModal } from '@/components/ui'
+import { FormPageLayout, ConfirmModal, RelatedLinks } from '@/components/ui'
 import AccessDenied from '@/components/AccessDenied'
 import AppointmentDetailBody from '@/features/appointments/components/AppointmentDetailBody'
 import ConsultationJoinButton from '@/components/consultation/ConsultationJoinButton'
@@ -40,6 +40,7 @@ import { withUserPermissions } from '@/utils/navAccess'
 import {
   getPatientName,
   getServiceName,
+  getDoctorName,
 } from '@/features/appointments/utils'
 import { isOnlineConsultation } from '@/utils/consultationJoinWindow'
 
@@ -73,6 +74,10 @@ export default function AppointmentDetailPage() {
     PERMISSIONS.APPOINTMENT_CHANGE_STATUS,
     PERMISSIONS.INVOICE_CREATE,
   ])
+  const canLinkUsers = hasAnyPermission(authUser, [PERMISSIONS.USER_READ_ANY])
+  const canLinkDoctors = hasAnyPermission(authUser, [PERMISSIONS.DOCTOR_READ_ANY])
+  const canLinkServices = hasAnyPermission(authUser, [PERMISSIONS.SERVICE_READ_ANY])
+  const canViewInvoice = hasAnyPermission(authUser, [PERMISSIONS.INVOICE_VIEW_ANY])
   const canPrescribe = hasAnyPermission(authUser, [
     PERMISSIONS.PRESCRIPTION_CREATE_OWN,
     PERMISSIONS.PRESCRIPTION_READ_ANY,
@@ -122,6 +127,22 @@ export default function AppointmentDetailPage() {
   const serviceName = getServiceName(appointment)
   const patientId = appointment.user_id || appointment.user?.id
   const isOnline = isOnlineConsultation(appointment)
+  const doctorId = appointment.doctor_user_id || appointment.doctor_id || appointment.doctor?.user_id || appointment.doctor?.id
+  const serviceId = appointment.service_id || appointment.service?.id
+  const relatedItems = [
+    patientId && canLinkUsers
+      ? { label: patientName, href: `/users/${patientId}`, meta: 'Patient' }
+      : null,
+    doctorId && canLinkDoctors
+      ? { label: getDoctorName(appointment) || 'Doctor', href: `/doctors/${doctorId}/edit`, meta: 'Doctor' }
+      : null,
+    serviceId && canLinkServices
+      ? { label: serviceName || 'Service', href: `/services/${serviceId}/edit`, meta: 'Service' }
+      : null,
+    appointment.invoice_id && canViewInvoice
+      ? { label: appointment.invoice_number || 'Invoice', href: `/invoices/${appointment.invoice_id}`, meta: 'Invoice' }
+      : null,
+  ].filter(Boolean)
 
   const handleConfirm = async () => {
     try {
@@ -187,12 +208,12 @@ export default function AppointmentDetailPage() {
           {isOnline ? (
             <ConsultationJoinButton appointment={appointment} size="md" />
           ) : null}
-          {patientId ? (
+          {patientId && canLinkUsers ? (
             <Button
               size="sm"
               variant="flat"
               startContent={<User className="h-4 w-4" />}
-              onPress={() => router.push(`/users/${patientId}/edit`)}
+              onPress={() => router.push(`/users/${patientId}`)}
             >
               View patient
             </Button>
@@ -273,7 +294,7 @@ export default function AppointmentDetailPage() {
               Invoice
             </Button>
           ) : null}
-          {appointment.invoice_id ? (
+          {appointment.invoice_id && canViewInvoice ? (
             <Button
               size="sm"
               variant="flat"
@@ -308,6 +329,7 @@ export default function AppointmentDetailPage() {
 
         <HeroCard>
           <CardBody className="space-y-3 p-4">
+            <RelatedLinks title="Related" items={relatedItems} />
             <h3 className="text-sm font-semibold text-gray-800">More</h3>
             {canPrescribe ? (
               <Button

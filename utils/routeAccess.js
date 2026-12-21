@@ -73,3 +73,23 @@ export function getPresetPermissionsForLabel(label, presets) {
   if (!presets?.by_label || !label) return [];
   return presets.by_label[label] || [];
 }
+
+/**
+ * First route (in sidebar order) the user may open, for landing users who
+ * lack dashboard access. `items` is the (already filtered) nav tree.
+ */
+export function findFirstAccessibleHref(items, user) {
+  for (const item of items || []) {
+    if (item.href && item.href !== '/' && resolveAdminRouteAccess(item.href, user).allowed) {
+      return item.href;
+    }
+    const nested = findFirstAccessibleHref(item.children, user);
+    if (nested) return nested;
+  }
+  return null;
+}
+
+/** True when the user may see the dashboard home widgets (backend: dashboard.view.any). */
+export function canViewDashboardHome(user) {
+  return isSuperAdmin(user) || hasAnyPermission(user, ['dashboard.view.any']);
+}

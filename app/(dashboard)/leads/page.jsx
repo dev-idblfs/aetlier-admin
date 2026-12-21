@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
     Trash2,
     Eye,
@@ -77,10 +77,13 @@ export default function LeadsPage() {
     const canView = hasPermission(user, PERMISSIONS.LEAD_READ_ANY);
     const canWrite = hasPermission(user, PERMISSIONS.LEAD_WRITE);
     const canDelete = hasPermission(user, PERMISSIONS.LEAD_DELETE);
+    const canViewUsers = hasPermission(user, PERMISSIONS.USER_READ_ANY);
 
-    const [search, setSearch] = useState('');
+    const searchParams = useSearchParams();
+    // Deep links: /leads?status=NEW&search=<text>
+    const [search, setSearch] = useState(() => searchParams.get('search') || '');
     const debouncedSearch = useDebounce(search, 350);
-    const [statusFilter, setStatusFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status') || '');
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedLead, setSelectedLead] = useState(null);
     const pageSize = 20;
@@ -178,13 +181,21 @@ export default function LeadsPage() {
             render: (row) => {
                 const name = row.user?.full_name || row.user?.name || '—';
                 const userEmail = row.user?.email;
-                const userSearchHref = userEmail ? `/users?search=${encodeURIComponent(userEmail)}` : null;
+                const userId = row.user_id || row.user?.id;
+                const userHref = !canViewUsers
+                    ? null
+                    : userId
+                        ? `/users/${userId}`
+                        : userEmail
+                            ? `/users?q=${encodeURIComponent(userEmail)}`
+                            : null;
                 return (
                     <div className="min-w-0 break-words">
-                        {userSearchHref ? (
-                            <EntityLink href={userSearchHref} className="font-medium">{name}</EntityLink>
-                        ) : (
-                            <p className="font-medium text-gray-900">{name}</p>
+                        <EntityLink href={`/leads/${row.id}`} className="font-medium">{name}</EntityLink>
+                        {userHref && (
+                            <p className="text-xs">
+                                <EntityLink href={userHref}>View user</EntityLink>
+                            </p>
                         )}
                         {row.user?.email && (
                             <p className="text-xs text-gray-500 flex items-center gap-1 break-all">
@@ -357,12 +368,16 @@ export default function LeadsPage() {
                 selectable={canDelete || canView}
                 selectedIds={selectedIds}
                 onSelectionChange={onSelectionChange}
+                onRowClick={(lead) => router.push(`/leads/${lead.id}`)}
                 emptyState={{
                     icon: 'file',
                     title: 'No leads found',
                     description: search || statusFilter
                         ? 'Try adjusting your search or filter'
                         : 'Leads captured from the website will appear here',
+                    ...(search || statusFilter
+                        ? { action: true, actionLabel: 'Clear filters', onAction: () => { setSearch(''); setStatusFilter(''); } }
+                        : {}),
                 }}
                 actions={[
                     {

@@ -6,7 +6,8 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import {
     Shield,
     Eye,
@@ -58,8 +59,10 @@ import { toCoinNumber } from '@/utils/wallet';
 
 export default function UsersPage() {
     const router = useRouter();
-    const [search, setSearch] = useState('');
-    const [roleFilter, setRoleFilter] = useState('');
+    const searchParams = useSearchParams();
+    // Deep links: /users?q=<name|email>&role_id=<id>
+    const [search, setSearch] = useState(() => searchParams.get('q') || searchParams.get('search') || '');
+    const [roleFilter, setRoleFilter] = useState(() => searchParams.get('role_id') || '');
     const [selectedUser, setSelectedUser] = useState(null);
     const [rolesUser, setRolesUser] = useState(null);
     const [walletUser, setWalletUser] = useState(null);
@@ -225,7 +228,13 @@ export default function UsersPage() {
                             size="sm"
                         />
                         <div className="min-w-0">
-                            <p className="font-medium text-gray-900">{row.name || 'Unknown'}</p>
+                            {canView ? (
+                                <Link href={`/users/${row.id}`} className="font-medium text-primary-600 hover:underline underline-offset-2">
+                                    {row.name || 'Unknown'}
+                                </Link>
+                            ) : (
+                                <p className="font-medium text-gray-900">{row.name || 'Unknown'}</p>
+                            )}
                             <p className="text-sm text-gray-500">{row.email}</p>
                         </div>
                     </div>
@@ -401,10 +410,16 @@ export default function UsersPage() {
                 selectable={canDelete || canView}
                 selectedIds={selectedIds}
                 onSelectionChange={onSelectionChange}
+                onRowClick={canView ? (row) => router.push(`/users/${row.id}`) : undefined}
                 emptyState={{
                     icon: 'search',
                     title: 'No users found',
                     description: search || roleFilter ? 'Try adjusting your filters' : 'No users in the system yet',
+                    ...(search || roleFilter
+                        ? { action: true, actionLabel: 'Clear filters', onAction: () => { setSearch(''); setRoleFilter(''); } }
+                        : canCreate
+                            ? { action: true, actionLabel: 'Add user', onAction: () => router.push('/users/new') }
+                            : {}),
                 }}
                 actions={[
                     { key: 'view', label: 'View details', icon: <Eye className="w-4 h-4" />, onClick: handleViewDetails },

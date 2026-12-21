@@ -85,6 +85,7 @@ function InvoicesList() {
     const canCreate = hasPermission(authUser, PERMISSIONS.INVOICE_CREATE);
     const canUpdate = hasPermission(authUser, PERMISSIONS.INVOICE_UPDATE);
     const canSend = hasPermission(authUser, PERMISSIONS.INVOICE_SEND);
+    const canViewCustomerEdit = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
 
     const { data, isLoading, refetch } = useGetInvoicesQuery({
         page,
@@ -170,7 +171,7 @@ function InvoicesList() {
             label: 'Invoice',
             render: (row) => (
                 <div>
-                    <p className="font-medium text-gray-900">{row.invoice_number}</p>
+                    <EntityLink href={`/invoices/${row.id}`}>{row.invoice_number}</EntityLink>
                     <p className="text-sm text-gray-500">{formatDate(row.invoice_date)}</p>
                 </div>
             ),
@@ -180,10 +181,9 @@ function InvoicesList() {
             label: 'Customer',
             render: (row) => (
                 <div>
-                    {row.customer_id || row.user_id ? (
+                    {row.customer_id && canViewCustomerEdit ? (
                         <EntityLink
-                            type="customer"
-                            id={row.customer_id || row.user_id}
+                            href={`/customers/${row.customer_id}/edit`}
                             label={row.customer_name || 'N/A'}
                         />
                     ) : (
@@ -306,20 +306,24 @@ function InvoicesList() {
                 selectable={canDelete}
                 selectedIds={selectedIds}
                 onSelectionChange={onSelectionChange}
+                onRowClick={(row) => router.push(`/invoices/${row.id}`)}
                 emptyState={{
                     icon: 'file',
                     title: 'No invoices found',
                     description: search || statusFilter ? 'Try adjusting your filters' : 'Create your first invoice',
-                    action: (
-                        <LinkButton
-                            href="/invoices/new"
-                            color="primary"
-                            startContent={<Plus className="w-4 h-4" />}
-                            className="min-h-11"
-                        >
-                            New Invoice
-                        </LinkButton>
-                    ),
+                    ...(search || statusFilter || customerId
+                        ? {
+                            action: true,
+                            actionLabel: 'Clear filters',
+                            onAction: () => {
+                                setSearch('');
+                                setStatusFilter('');
+                                if (customerId) router.replace('/invoices');
+                            },
+                        }
+                        : canCreate
+                            ? { action: true, actionLabel: 'New Invoice', onAction: () => router.push('/invoices/new') }
+                            : {}),
                 }}
                 actions={[
                     { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: (row) => router.push(`/invoices/${row.id}`) },

@@ -16,6 +16,7 @@ import { Edit, Eye, Plus } from '@/lib/icons';
 import { Alert, FilterBar, FormModal, ListPageLayout, ResponsiveTable, StatusBadge } from '@/components/ui';
 import { useDebounce } from '@/hooks/useDebounce';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import RowLink from '@/features/marketplace/components/RowLink';
 import { useGetDxCatalogItemsQuery, useGetDxTagsQuery, useSaveDxTagMutation } from '@/redux/services/marketplaceApi';
 import SimpleSelect from '@/features/marketplace/components/SimpleSelect';
 import { DX_TAG_TYPES } from '@/features/marketplace/constants';
@@ -24,7 +25,7 @@ import { apiError, formatInstant, humanize, toOptions } from '@/features/marketp
 const PAGE_SIZE = 25;
 const EMPTY_TAG = { tag_type: 'condition', name: '', slug: '', description: '', seo_title: '', seo_description: '', sort_order: '0', is_active: true };
 
-function CatalogItemsList({ canManage }) {
+function CatalogItemsList({ canManage, canView }) {
     const router = useRouter();
     const [search, setSearch] = useState('');
     const [type, setType] = useState('');
@@ -34,7 +35,7 @@ function CatalogItemsList({ canManage }) {
 
     const { data, isLoading, error } = useGetDxCatalogItemsQuery({
         q: debouncedSearch, type, published, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE,
-    });
+    }, { skip: !canView });
     const items = data?.items || [];
     const total = data?.total || 0;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -45,7 +46,7 @@ function CatalogItemsList({ canManage }) {
             label: 'Name',
             render: (r) => (
                 <div>
-                    <p className="font-medium text-gray-900">{r.name}</p>
+                    <RowLink href={`/lab-catalog/${r.id}`}>{r.name}</RowLink>
                     <p className="text-xs text-gray-500">/{r.item_type === 'package' ? 'health-packages' : 'lab-tests'}/{r.slug}</p>
                 </div>
             ),
@@ -93,6 +94,9 @@ function CatalogItemsList({ canManage }) {
                     icon: 'inbox',
                     title: 'No catalog items',
                     description: canManage ? 'Create the first master test.' : 'Nothing matches these filters.',
+                    ...(search || type || published
+                        ? { onAction: () => { setSearch(''); setType(''); setPublished(''); setPage(1); }, actionLabel: 'Clear filters' }
+                        : canManage ? { onAction: () => router.push('/lab-catalog/new'), actionLabel: 'New test / package' } : {}),
                 }}
                 actions={[{ label: 'Open', icon: <Eye className="w-4 h-4" />, onClick: (r) => router.push(`/lab-catalog/${r.id}`) }]}
             />
@@ -105,8 +109,8 @@ function CatalogItemsList({ canManage }) {
     );
 }
 
-function TagsList({ canManage }) {
-    const { data: tags = [], isLoading } = useGetDxTagsQuery();
+function TagsList({ canManage, canView }) {
+    const { data: tags = [], isLoading } = useGetDxTagsQuery(undefined, { skip: !canView });
     const [saveTag, { isLoading: saving }] = useSaveDxTagMutation();
     const modal = useDisclosure();
     const [tag, setTag] = useState(EMPTY_TAG);
@@ -200,6 +204,7 @@ export default function LabCatalogPage() {
     const router = useRouter();
     const user = useSelector((state) => state.auth.user);
     const canManage = hasPermission(user, PERMISSIONS.DX_CATALOG_MANAGE_ANY);
+    const canView = hasPermission(user, PERMISSIONS.DX_CATALOG_READ_ANY);
     const [tab, setTab] = useState('items');
 
     return (
@@ -213,12 +218,13 @@ export default function LabCatalogPage() {
                 </Button>
             ) : null}
         >
+            {!canView && <Alert variant="warning" message="You do not have permission to view the lab catalog." />}
             <Tabs aria-label="Catalog sections" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))} variant="underlined" classNames={{ tab: 'min-h-11' }}>
                 <Tab key="items" title="Tests & packages">
-                    <div className="pt-4"><CatalogItemsList canManage={canManage} /></div>
+                    <div className="pt-4"><CatalogItemsList canManage={canManage} canView={canView} /></div>
                 </Tab>
                 <Tab key="tags" title="Tags">
-                    <div className="pt-4"><TagsList canManage={canManage} /></div>
+                    <div className="pt-4"><TagsList canManage={canManage} canView={canView} /></div>
                 </Tab>
             </Tabs>
         </ListPageLayout>

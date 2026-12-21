@@ -1,7 +1,10 @@
 'use client';
 
 import { CheckCircle2, XCircle, AlertCircle, Activity } from '@/lib/icons';
+import { useSelector } from 'react-redux';
 import { Spinner } from '@/lib/heroui';
+import EntityLink from '@/components/ui/EntityLink';
+import { auditHistoryHref } from '@/components/audit/entityRoutes';
 import { useGetEntityAuditLogsQuery } from '@/redux/services/api';
 
 const ACTION_LABELS = {
@@ -63,6 +66,7 @@ export default function AuditTimeline({
   title = 'Audit history',
   compact = false,
 }) {
+  const user = useSelector((state) => state.auth.user);
   const resolvedType = entityType || (verificationId ? 'doctor_verifications' : null);
   const resolvedId = entityId || verificationId;
 
@@ -116,6 +120,11 @@ export default function AuditTimeline({
           </li>
         ))}
       </ul>
+      {auditHistoryHref(user, resolvedType, resolvedId) && (
+        <p className="mt-3 text-xs">
+          <EntityLink href={auditHistoryHref(user, resolvedType, resolvedId)}>Open in audit explorer</EntityLink>
+        </p>
+      )}
     </div>
   );
 }

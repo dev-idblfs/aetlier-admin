@@ -37,7 +37,7 @@ import {
     Chip,
 } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { ListPageLayout, DataTable, StatusBadge, FilterBar, FormModal, ConfirmModal, ExportModal, BulkActionBar, Alert, EntityLink } from '@/components/ui';
 import {
@@ -92,17 +92,19 @@ export default function AppointmentsPage() {
     const authUser = withUserPermissions(user, permissions);
     const appointmentListScope = getAppointmentListScope(authUser);
     const [page, setPage] = useState(1);
-    const [filters, setFilters] = useState({
-        q: '',
-        status: '',
-        doctor_id: '',
-        service_id: '',
-        consultation_mode: '',
-        source: '',
-        date_from: '',
-        date_to: '',
+    const searchParams = useSearchParams();
+    // Deep links (dashboard cards, detail pages) can pre-filter via ?status=&doctor_id=&service_id=&q=&date_from=&date_to=
+    const [filters, setFilters] = useState(() => ({
+        q: searchParams.get('q') || '',
+        status: searchParams.get('status') || '',
+        doctor_id: searchParams.get('doctor_id') || '',
+        service_id: searchParams.get('service_id') || '',
+        consultation_mode: searchParams.get('consultation_mode') || '',
+        source: searchParams.get('source') || '',
+        date_from: searchParams.get('date_from') || '',
+        date_to: searchParams.get('date_to') || '',
         sort: 'date_desc',
-    });
+    }));
     const debouncedQ = useDebounce(filters.q, 350);
     const [onlineTodayOnly, setOnlineTodayOnly] = useState(false);
 
@@ -137,6 +139,7 @@ export default function AppointmentsPage() {
 
     const canReadServices = hasAnyPermission(authUser, [PERMISSIONS.SERVICE_READ_ANY]);
     const canReadDoctors = hasAnyPermission(authUser, [PERMISSIONS.DOCTOR_READ_ANY]);
+    const canReadUsers = hasAnyPermission(authUser, [PERMISSIONS.USER_READ_ANY]);
     const { data: servicesData } = useGetServicesQuery(undefined, { skip: !canReadServices });
     const { data: doctorsData } = useGetDoctorsQuery(undefined, { skip: !canReadDoctors });
 
@@ -290,11 +293,13 @@ export default function AppointmentsPage() {
                 const patientName = row.patient_info?.full_name || row.user?.name || 'N/A';
                 return (
                     <div>
-                        <EntityLink href={patientId ? `/users/${patientId}/edit` : null}>
+                        <EntityLink href={patientId && canReadUsers ? `/users/${patientId}` : null}>
                             {patientName}
                         </EntityLink>
                         <p className="text-xs text-gray-400 font-mono mt-0.5">
-                            {shortAppointmentId(row.id)}
+                            <EntityLink href={canView ? `/appointments/${row.id}` : null} mono muted>
+                                {shortAppointmentId(row.id)}
+                            </EntityLink>
                         </p>
                     </div>
                 );
@@ -318,7 +323,7 @@ export default function AppointmentsPage() {
                 const doctorId = row.doctor_id || row.doctor?.id || row.doctor_user_id;
                 const doctorName = getDoctorName(row) || '—';
                 return (
-                    <EntityLink href={doctorId ? `/doctors/${doctorId}/edit` : null}>
+                    <EntityLink href={doctorId && canReadDoctors ? `/doctors/${doctorId}/edit` : null}>
                         {doctorName}
                     </EntityLink>
                 );
@@ -510,6 +515,11 @@ export default function AppointmentsPage() {
             toast.error('Could not generate the QR code');
         }
     };
+
+    const hasActiveFilters = Boolean(
+        filters.q || filters.status || filters.doctor_id || filters.service_id ||
+        filters.consultation_mode || filters.source || filters.date_from || filters.date_to,
+    );
 
     const clearFilters = () => {
         setFilters({
@@ -856,6 +866,11 @@ export default function AppointmentsPage() {
                     icon: 'inbox',
                     title: 'No appointments found',
                     description: 'Try adjusting filters or create a new appointment.',
+                    ...(hasActiveFilters
+                        ? { action: true, actionLabel: 'Clear filters', onAction: clearFilters }
+                        : canCreate
+                            ? { action: true, actionLabel: 'New appointment', onAction: handleCreateClick }
+                            : {}),
                 }}
                 onRowClick={handleRowClick}
                 rowClassName={(row) =>

@@ -8,12 +8,12 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
 import { Button, Input, Spinner, Textarea, useDisclosure } from '@/lib/heroui';
-import { Alert, FormModal, ListPageLayout, SectionCard, StatusBadge } from '@/components/ui';
+import { Alert, FormModal, ListPageLayout, RelatedLinks, SectionCard, StatusBadge } from '@/components/ui';
+import { auditHistoryHref } from '@/components/audit/entityRoutes';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import {
     useCancelLabOrderMutation,
@@ -37,8 +37,9 @@ export default function LabOrderDetailPage() {
     const canManageOrder = can(PERMISSIONS.ORDER_MANAGE_ANY);
     const canRefund = can(PERMISSIONS.PAYMENT_REFUND_ANY);
     const canRecord = can(PERMISSIONS.PAYMENT_RECORD_ANY);
+    const canView = can(PERMISSIONS.ORDER_READ_ANY);
 
-    const { data: order, isLoading, error } = useGetLabOrderQuery(id);
+    const { data: order, isLoading, error } = useGetLabOrderQuery(id, { skip: !canView });
     const [cancelOrder, { isLoading: cancelling }] = useCancelLabOrderMutation();
     const [refundOrder, { isLoading: refunding }] = useRefundLabOrderMutation();
     const [recordPayment, { isLoading: recording }] = useRecordLabOrderOfflinePaymentMutation();
@@ -78,6 +79,7 @@ export default function LabOrderDetailPage() {
             ) : null}
         >
             {error && <Alert variant="danger" title="Failed to load order" message={apiError(error)} />}
+            {!canView && <Alert variant="warning" message="You do not have permission to view lab orders." />}
             {isLoading && <div className="flex justify-center py-12"><Spinner /></div>}
             {order && (
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -103,12 +105,24 @@ export default function LabOrderDetailPage() {
                                     { label: 'Cancellation', value: order.cancel_reason ? `${humanize(order.cancel_reason)}${order.cancel_note ? ` — ${order.cancel_note}` : ''}` : null },
                                 ]}
                             />
-                            {order.invoice_id && (
-                                <p className="text-sm mt-3">
-                                    <Link className="text-primary-600 hover:underline" href={`/invoices/${order.invoice_id}`}>View invoice</Link>
-                                </p>
-                            )}
+
                         </SectionCard>
+
+                        <RelatedLinks
+                            title="Related records"
+                            items={[
+                                ...(order.invoice_id && can(PERMISSIONS.INVOICE_READ_ANY)
+                                    ? [{ label: 'Invoice', href: `/invoices/${order.invoice_id}` }] : []),
+                                ...(can(PERMISSIONS.PARTNER_READ_ANY)
+                                    ? Array.from(new Map((order.bookings || []).map((b) => [b.partner_id, b.partner_name])))
+                                        .map(([pid, name]) => ({ label: name, meta: 'Lab', href: `/partners/${pid}` })) : []),
+                                ...(can(PERMISSIONS.PAYMENT_READ_ANY) && order.payments.length
+                                    ? [{ label: 'All payments', meta: `${order.payments.length} on this order`, href: '/payments' }] : []),
+                                ...(can(PERMISSIONS.SETTLEMENT_READ_ANY) ? [{ label: 'Partner settlements', href: '/settlements' }] : []),
+                                ...(auditHistoryHref(user, 'commerce_order', order.id)
+                                    ? [{ label: 'Audit history', href: auditHistoryHref(user, 'commerce_order', order.id) }] : []),
+                            ]}
+                        />
 
                         {order.bookings.map((booking) => (
                             <BookingPanel

@@ -17,12 +17,14 @@ import {
     SectionCard,
     StatusBadge,
 } from '@/components/ui';
+import AccessDenied from '@/components/AccessDenied';
 import UserAccessPanel from '@/features/users/UserAccessPanel';
 import { useGetUserQuery } from '@/redux/services/api';
 import { formatDate } from '@/utils/dateFormatters';
-import { hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { canReadAppointments, hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
 
-function ProfileTab({ user }) {
+function ProfileTab({ user, canViewAppointments, canViewInvoices, canCreateAppointment }) {
+    const showRelated = canViewAppointments || canViewInvoices || canCreateAppointment;
     return (
         <div className="space-y-4">
             <SectionCard title="Profile">
@@ -40,22 +42,34 @@ function ProfileTab({ user }) {
                     />
                 </div>
             </SectionCard>
-            <SectionCard title="Related records">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg bg-gray-50 p-3">
-                        <p className="mb-1 text-xs text-gray-500">Appointments</p>
-                        <EntityLink href={user.email ? `/appointments?q=${encodeURIComponent(user.email)}` : '/appointments'} className="text-sm">
-                            View appointments
-                        </EntityLink>
+            {showRelated ? (
+                <SectionCard title="Related records">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {canViewAppointments ? (
+                            <div className="rounded-lg bg-gray-50 p-3">
+                                <p className="mb-1 text-xs text-gray-500">Appointments</p>
+                                <EntityLink href={user.email ? `/appointments?q=${encodeURIComponent(user.email)}` : '/appointments'} className="text-sm">
+                                    View appointments
+                                </EntityLink>
+                            </div>
+                        ) : null}
+                        {canViewInvoices ? (
+                            <div className="rounded-lg bg-gray-50 p-3">
+                                <p className="mb-1 text-xs text-gray-500">Invoices</p>
+                                <EntityLink href={user.email ? `/invoices?search=${encodeURIComponent(user.email)}` : '/invoices'} className="text-sm">
+                                    View invoices
+                                </EntityLink>
+                            </div>
+                        ) : null}
+                        {canCreateAppointment ? (
+                            <div className="rounded-lg bg-gray-50 p-3">
+                                <p className="mb-1 text-xs text-gray-500">Book a visit</p>
+                                <EntityLink href="/appointments/new" className="text-sm">New appointment</EntityLink>
+                            </div>
+                        ) : null}
                     </div>
-                    <div className="rounded-lg bg-gray-50 p-3">
-                        <p className="mb-1 text-xs text-gray-500">Invoices</p>
-                        <EntityLink href={user.email ? `/invoices?search=${encodeURIComponent(user.email)}` : '/invoices'} className="text-sm">
-                            View invoices
-                        </EntityLink>
-                    </div>
-                </div>
-            </SectionCard>
+                </SectionCard>
+            ) : null}
         </div>
     );
 }
@@ -65,7 +79,11 @@ function UserDetail() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const authUser = useSelector((s) => s.auth.user);
+    const canView = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
     const canEdit = hasPermission(authUser, PERMISSIONS.USER_UPDATE_ANY);
+    const canViewAppointments = canReadAppointments(authUser);
+    const canViewInvoices = hasPermission(authUser, PERMISSIONS.INVOICE_VIEW_ANY);
+    const canCreateAppointment = hasPermission(authUser, PERMISSIONS.APPOINTMENT_CREATE);
     const canSeeAccess = hasAnyPermission(authUser, [
         PERMISSIONS.USER_MANAGE_ROLES,
         PERMISSIONS.PERMISSION_READ,
@@ -73,7 +91,11 @@ function UserDetail() {
     ]);
     const [tab, setTab] = useState(searchParams.get('tab') === 'access' && canSeeAccess ? 'access' : 'profile');
 
-    const { data: user, isLoading, isError } = useGetUserQuery(id);
+    const { data: user, isLoading, isError } = useGetUserQuery(id, { skip: !canView });
+
+    if (!canView) {
+        return <AccessDenied title="Access denied" message="You need user read permission to open this page." />;
+    }
 
     if (isLoading) return <div className="flex justify-center py-24"><Spinner size="lg" /></div>;
     if (isError || !user) {
@@ -116,7 +138,7 @@ function UserDetail() {
                 classNames={{ tabList: 'w-full overflow-x-auto', tab: 'min-h-11', panel: 'pt-4' }}
             >
                 <Tab key="profile" title={<span className="flex items-center gap-2"><UserIcon className="h-4 w-4" />Profile</span>}>
-                    <ProfileTab user={user} />
+                    <ProfileTab user={user} canViewAppointments={canViewAppointments} canViewInvoices={canViewInvoices} canCreateAppointment={canCreateAppointment} />
                 </Tab>
                 {canSeeAccess ? (
                     <Tab key="access" title={<span className="flex items-center gap-2"><Shield className="h-4 w-4" />Access</span>}>

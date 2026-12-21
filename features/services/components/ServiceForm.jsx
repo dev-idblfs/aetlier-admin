@@ -19,7 +19,7 @@ import {
 import { serviceSchema } from '@/lib/validation';
 import { Form } from '@/components/ui/Form';
 import { FormPageLayout, FormCompactCard, RelatedLinks, FormActions, FormDivider } from '@/components/ui';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { doctorOptions as toDoctorOptions } from '@/utils/pickerOptions';
 import { SERVICE_TABS, isReadyToPublish, publishChecklist, tabErrorCounts } from './form/serviceFormTabs';
 import { useCatalogAutofill } from '@/hooks/useCatalogAutofill';
@@ -260,12 +260,21 @@ export default function ServiceForm({
 
     const reviewerOptions = doctorOptions.map((d) => ({ value: d.id, label: d.label }));
     const pagePath = `services/${selectedCategory?.slug || 'category'}/${slugValue || initialData?.slug || 'slug'}`;
-    const relatedItems = serviceId
-        ? [
-              { label: categoryName || 'Category', href: '/services/categories', meta: 'Category' },
-              { label: 'All services', href: '/services', meta: 'List' },
-          ]
-        : [{ label: 'Manage categories', href: '/services/categories', meta: 'Categories' }];
+    const canViewCategories = hasPermission(authUser, PERMISSIONS.CATEGORY_READ_ANY);
+    const canViewAppointments = canReadAppointments(authUser);
+    const relatedItems = [
+        ...(canViewCategories
+            ? [{
+                  label: serviceId ? categoryName || 'Category' : 'Manage categories',
+                  href: '/services/categories',
+                  meta: serviceId ? 'Category' : 'Categories',
+              }]
+            : []),
+        ...(serviceId && canViewAppointments
+            ? [{ label: 'Appointments for this service', href: `/appointments?service_id=${serviceId}`, meta: 'List' }]
+            : []),
+        ...(serviceId ? [{ label: 'All services', href: '/services', meta: 'List' }] : []),
+    ];
 
     const visibleTabs = SERVICE_TABS.filter((tab) => tab.key !== 'doctors' || canAssignDoctors || serviceId);
 

@@ -26,7 +26,7 @@ import { Button, Spinner, useDisclosure, Select, SelectItem } from '@/lib/heroui
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
-import { ConfirmModal, FormModal, InvoiceSection, InvoiceAlert } from '@/components/ui';
+import { ConfirmModal, FormModal, InvoiceSection, InvoiceAlert, RelatedLinks } from '@/components/ui';
 import {
     InvoiceLayout,
     LineItemsTable,
@@ -47,7 +47,7 @@ import {
 } from '@/redux/services/api';
 import { formatDate } from '@/utils/dateFormatters';
 import { resolveInvoiceBalance } from '@/utils/invoice/calculations';
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 
 const ISSUE_CHANNELS = [
     { key: 'in_person', label: 'Handed over in person' },
@@ -337,6 +337,22 @@ export default function InvoiceDetailPage({ params }) {
                     compact
                 />
             ) : null}
+
+            <RelatedLinks
+                title="Related"
+                items={[
+                    ...(invoice.customer_id
+                        ? [{ label: 'All invoices for this customer', href: `/invoices?customer_id=${invoice.customer_id}`, meta: 'List' }]
+                        : []),
+                    ...(invoice.appointment_id && canReadAppointments(user)
+                        ? [{ label: 'Appointment', href: `/appointments/${invoice.appointment_id}`, meta: 'Visit' }]
+                        : []),
+                    ...(invoice.user_id && hasPermission(user, PERMISSIONS.USER_READ_ANY)
+                        ? [{ label: invoice.customer_name || 'User account', href: `/users/${invoice.user_id}`, meta: 'User' }]
+                        : []),
+                    { label: 'All invoices', href: '/invoices', meta: 'List' },
+                ]}
+            />
 
             <InvoiceDetailOverview
                 invoice={invoice}

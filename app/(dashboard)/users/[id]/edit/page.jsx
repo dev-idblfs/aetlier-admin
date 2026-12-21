@@ -6,6 +6,9 @@ import { useRouter, useParams } from 'next/navigation';
 import { Save } from '@/lib/icons';
 import { Button, SelectItem, Spinner } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
+import { useSelector } from 'react-redux';
+import AccessDenied from '@/components/AccessDenied';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -25,7 +28,11 @@ export default function EditUserPage() {
     const params = useParams();
     const userId = params.id;
 
-    const { data: user, isLoading: isLoadingUser } = useGetUserQuery(userId);
+    const authUser = useSelector((st) => st.auth.user);
+    const canEditUser = hasPermission(authUser, PERMISSIONS.USER_UPDATE_ANY);
+    const canViewAppointments = canReadAppointments(authUser);
+    const canViewDoctors = hasPermission(authUser, PERMISSIONS.DOCTOR_READ_ANY);
+    const { data: user, isLoading: isLoadingUser } = useGetUserQuery(userId, { skip: !canEditUser });
     const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
 
     const methods = useForm({
@@ -101,6 +108,10 @@ export default function EditUserPage() {
         );
     }
 
+    if (!canEditUser) {
+        return <AccessDenied title="Access denied" message="You need user update permission to edit users." />;
+    }
+
     if (!user) {
         return (
             <div className="flex flex-col items-center justify-center py-24">
@@ -114,7 +125,12 @@ export default function EditUserPage() {
         ? `${user.first_name} ${user.last_name || ''}`.trim()
         : user.name || 'Edit';
     const relatedItems = [
-        ...(user.user_type === 'DOCTOR'
+        {
+            label: 'View profile',
+            href: `/users/${userId}`,
+            meta: 'Detail',
+        },
+        ...(user.user_type === 'DOCTOR' && canViewDoctors
             ? [
                   {
                       label: 'Doctor profile',
@@ -123,11 +139,15 @@ export default function EditUserPage() {
                   },
               ]
             : []),
-        {
-            label: 'Appointments',
-            href: `/appointments?patient_id=${userId}`,
-            meta: 'List',
-        },
+        ...(canViewAppointments && (user.email || user.phone)
+            ? [
+                  {
+                      label: 'Appointments',
+                      href: `/appointments?q=${encodeURIComponent(user.email || user.phone)}`,
+                      meta: 'List',
+                  },
+              ]
+            : []),
     ];
 
     return (

@@ -1,5 +1,7 @@
 'use client';
 
+import { useSelector } from 'react-redux';
+import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { formatDate } from '@/utils/dateFormatters';
 import { formatCoins } from '@/utils/invoice/coinCalculations';
 import { toCoinNumber } from '@/utils/wallet';
@@ -9,7 +11,11 @@ import { InvoiceSection, EntityLink } from '@/components/ui';
  * Compact customer + dates overview for invoice detail view.
  */
 export default function InvoiceDetailOverview({ invoice, isOverdue = false, coinBalance }) {
+  const authUser = useSelector((st) => st.auth.user);
   if (!invoice) return null;
+  const canEditCustomer = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
+  const canViewUser = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
+  const canViewAppointment = canReadAppointments(authUser);
 
   const address =
     typeof invoice.customer_address === 'string'
@@ -18,15 +24,17 @@ export default function InvoiceDetailOverview({ invoice, isOverdue = false, coin
         ? JSON.stringify(invoice.customer_address)
         : null;
 
-  const customerHref = invoice.customer_id
-    ? `/customers?highlight=${invoice.customer_id}`
-    : invoice.user_id
-      ? `/users/${invoice.user_id}/edit`
-      : null;
+  const customerHref =
+    invoice.customer_id && canEditCustomer
+      ? `/customers/${invoice.customer_id}/edit`
+      : invoice.user_id && canViewUser
+        ? `/users/${invoice.user_id}`
+        : null;
 
-  const appointmentHref = invoice.appointment_id
-    ? `/appointments/${invoice.appointment_id}`
-    : null;
+  const appointmentHref =
+    invoice.appointment_id && canViewAppointment
+      ? `/appointments/${invoice.appointment_id}`
+      : null;
   const doctorName = invoice.doctor_name || null;
   const doctorSpecializations = Array.isArray(invoice.doctor_specializations)
     ? invoice.doctor_specializations.filter(Boolean).join(', ')

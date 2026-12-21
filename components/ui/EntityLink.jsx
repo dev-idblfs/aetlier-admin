@@ -7,6 +7,38 @@
 import Link from 'next/link';
 import { cn } from '@/utils/cn';
 
+/**
+ * Audit/entity type (backend `entity_type`) → detail route builder.
+ * Types without a detail page (prescriptions, payments, ...) are omitted.
+ */
+export const ENTITY_ROUTES = {
+  appointments: (id) => `/appointments/${id}`,
+  users: (id) => `/users/${id}`,
+  customers: (id) => `/customers/${id}/edit`,
+  invoices: (id) => `/invoices/${id}`,
+  expenses: (id) => `/expenses/${id}`,
+  doctor_profiles: (id) => `/doctors/${id}/edit`,
+  doctor_verifications: (id) => `/verification/${id}`,
+  leads: (id) => `/leads/${id}`,
+  roles: (id) => `/roles/${id}`,
+  services: (id) => `/services/${id}/edit`,
+  categories: (id) => `/services/categories/${id}/edit`,
+  partner: (id) => `/partners/${id}`,
+  commerce_order: (id) => `/lab-orders/${id}`,
+  vouchers: (id) => `/vouchers/${id}`,
+  voucher: (id) => `/vouchers/${id}`,
+  dx_catalog_item: (id) => `/lab-catalog/${id}`,
+  whatsapp_templates: (id) => `/whatsapp/templates/${id}`,
+  whatsapp_campaigns: (id) => `/whatsapp/campaigns/${id}`,
+  whatsapp_automations: (id) => `/whatsapp/automations/${id}`,
+};
+
+/** Detail href for an entity, or null when there is no detail page. */
+export function getEntityHref(entityType, entityId) {
+  const build = ENTITY_ROUTES[entityType];
+  return build && entityId ? build(entityId) : null;
+}
+
 export default function EntityLink({
   href,
   children,
