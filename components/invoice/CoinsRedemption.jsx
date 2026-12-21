@@ -64,7 +64,7 @@ export default function CoinsRedemption({
         onChange(0);
     };
 
-    const redemptionPercentage = afterDiscount > 0 ? (localValue / afterDiscount * 100).toFixed(1) : 0;
+    const redemptionPercentage = afterDiscount > 0 ? ((Number(localValue) || 0) / afterDiscount * 100).toFixed(1) : 0;
 
     return (
         <Card className="bg-linear-to-br from-warning-50 to-warning-100 border border-warning-200 shadow-none">
@@ -85,7 +85,7 @@ export default function CoinsRedemption({
                         <div>
                             <p className="text-xs text-gray-600">Available Coins</p>
                             <p className="text-lg font-bold text-warning-700">
-                                {walletBalance.toLocaleString()}
+                                {(Number(walletBalance) || 0).toLocaleString()}
                             </p>
                         </div>
                         <div>

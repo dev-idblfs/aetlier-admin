@@ -20,7 +20,7 @@ export const calculateLineItemTotal = (item) => {
  */
 export const calculateLineItemTax = (item) => {
   const itemTotal = calculateLineItemTotal(item);
-  return itemTotal * ((Number(item.tax_rate) || 0) / 100);
+  return itemTotal * ((Number(item?.tax_rate) || 0) / 100);
 };
 
 /**
@@ -86,6 +86,9 @@ export const calculateInvoiceTotal = ({
   discountValue = 0,
   coinsRedeemed = 0,
 }) => {
+  lineItems = Array.isArray(lineItems) ? lineItems.filter(Boolean) : [];
+  discountValue = Number(discountValue) || 0;
+  coinsRedeemed = Number(coinsRedeemed) || 0;
   const subtotal = calculateSubtotal(lineItems);
   const discount = calculateDiscount(subtotal, discountType, discountValue);
   const taxable = Math.max(0, subtotal - discount);

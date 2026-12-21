@@ -24,10 +24,16 @@ const GRID_COLS_READONLY = 'grid-cols-[minmax(0,1fr)_4.5rem_7rem_5rem_6.5rem]';
 
 const formatMoney = (value) => `₹${(Number(value) || 0).toFixed(2)}`;
 
+/** crypto.randomUUID is undefined on non-secure (plain http) origins. */
+function newRowId() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return `row-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 function resolveServiceDisplayName(item, services = []) {
     if (item.service_name) return item.service_name;
-    const matched = services.find(
-        (s) => item.service_id && String(s.id) === String(item.service_id)
+    const matched = (Array.isArray(services) ? services : []).find(
+        (s) => item.service_id && String(s?.id) === String(item.service_id)
     );
     return matched?.name || null;
 }
@@ -46,7 +52,7 @@ function lineTotal(item, readonly) {
 }
 
 function LineItemsTable({
-    items = [],
+    items: itemsProp = [],
     onChange,
     services = [],
     isLoadingServices = false,
@@ -55,6 +61,7 @@ function LineItemsTable({
     compact = false,
     defaultTaxRate = 0,
 }) {
+    const items = useMemo(() => (Array.isArray(itemsProp) ? itemsProp.filter(Boolean) : []), [itemsProp]);
     const [tableError, setTableError] = useState('');
 
     const serviceOptions = useMemo(() => serviceOptionsFrom(services), [services]);
@@ -64,7 +71,7 @@ function LineItemsTable({
         onChange([
             ...items,
             {
-                id: crypto.randomUUID(),
+                id: newRowId(),
                 service_id: null,
                 description: '',
                 quantity: 1,
@@ -88,7 +95,7 @@ function LineItemsTable({
         updated[index] = { ...updated[index], [field]: value };
 
         if (field === 'service_id' && value) {
-            const service = services.find((s) => String(s.id) === String(value));
+            const service = (Array.isArray(services) ? services : []).find((s) => String(s?.id) === String(value));
             if (service) {
                 updated[index] = {
                     ...updated[index],

@@ -9,6 +9,7 @@ import { toast } from 'react-hot-toast';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { calculateAge } from '@/lib/age';
+import { normalizeApiList } from '@/utils/normalizeApiList';
 import { invoiceSchema } from '@/lib/validation';
 import { Form, FormErrorSummary } from '@/components/ui/Form';
 import {
@@ -62,7 +63,7 @@ export default function EditInvoicePage({ params }) {
     const { data: servicesData } = useGetServicesQuery();
     const { data: settings } = useGetInvoiceSettingsQuery();
     const { data: doctorsData, isLoading: isLoadingDoctors } = useGetDoctorsQuery({ is_active: true });
-    const services = servicesData || [];
+    const services = useMemo(() => normalizeApiList(servicesData), [servicesData]);
     const {
         handleSearchCustomers,
         handleCreateCustomer,
@@ -86,6 +87,7 @@ export default function EditInvoicePage({ params }) {
     const methods = useForm({
         resolver: zodResolver(invoiceSchema),
         defaultValues: {
+            customer_id: '',
             customer_name: '',
             customer_email: '',
             customer_phone: '',
@@ -182,10 +184,11 @@ export default function EditInvoicePage({ params }) {
             notes: invoice.notes || '',
             terms_conditions: invoice.terms || '',
             discount_type: (invoice.discount_type === 'FIXED' ? 'FIXED' : 'PERCENTAGE'),
-            discount_value: invoice.discount_value || 0,
-            coins_redeemed: invoice.coins_redeemed || 0,
-            line_items: invoice.line_items
-                ? invoice.line_items.map((item) => ({
+            // API Decimals arrive as strings ("10.00"); keep form state numeric.
+            discount_value: Number(invoice.discount_value) || 0,
+            coins_redeemed: Number(invoice.coins_redeemed) || 0,
+            line_items: Array.isArray(invoice.line_items)
+                ? invoice.line_items.filter(Boolean).map((item) => ({
                     id: item.id != null ? String(item.id) : undefined,
                     service_id: item.service_id != null ? String(item.service_id) : null,
                     service_name: item.service_name || null,
@@ -220,7 +223,8 @@ export default function EditInvoicePage({ params }) {
     useEffect(() => {
         if (methods.formState.dirtyFields.payment_terms || methods.formState.dirtyFields.invoice_date) {
             const dueDate = getDefaultDueDate(paymentTerms, invoiceDate);
-            setValue('due_date', dueDate);
+            // Skip when the invoice date is cleared/invalid (would yield "NaN-NaN-NaN").
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) setValue('due_date', dueDate);
         }
     }, [paymentTerms, invoiceDate, methods.formState.dirtyFields, setValue]);
 
@@ -259,7 +263,7 @@ export default function EditInvoicePage({ params }) {
                 discount_type: data.discount_type,
                 discount_value: data.discount_value,
                 coins_redeemed: data.coins_redeemed || 0,
-                line_items: data.line_items.map(item => ({
+                line_items: (data.line_items || []).map(item => ({
                     service_id: item.service_id || undefined,
                     description: item.description,
                     quantity: item.quantity,
@@ -391,7 +395,7 @@ export default function EditInvoicePage({ params }) {
                     ]}
                 />
 
-                {invoice.amount_paid > 0 && (
+                {Number(invoice.amount_paid) > 0 && (
                     <InvoiceAlert
                         variant="warning"
                         icon={<AlertCircle className="w-4 h-4" />}
@@ -440,7 +444,7 @@ export default function EditInvoicePage({ params }) {
                                 control={control}
                                 render={({ field }) => (
                                     <LineItemsTable
-                                        items={field.value}
+                                        items={Array.isArray(field.value) ? field.value : []}
                                         onChange={field.onChange}
                                         services={services}
                                         defaultTaxRate={settings?.default_tax_rate ?? 18}
@@ -474,7 +478,7 @@ export default function EditInvoicePage({ params }) {
                                 />
                             )}
                             <CalculationSummary
-                                lineItems={lineItems}
+                                lineItems={lineItems || []}
                                 discountType={discountType}
                                 discountValue={discountValue}
                                 coinsRedeemed={coinsRedeemed}
