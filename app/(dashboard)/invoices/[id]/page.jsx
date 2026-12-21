@@ -135,9 +135,10 @@ export default function InvoiceDetailPage({ params }) {
     const isOverdue = invoice.status === 'OVERDUE';
     const statusAllowsEdit = ['DRAFT', 'SENT'].includes(invoice.status);
     const statusAllowsCancel = !['PAID', 'CANCELLED'].includes(invoice.status);
+    // Nothing to collect when coins (or a zero total) already cover the invoice.
     const statusAllowsPayment = ['DRAFT', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'].includes(
         invoice.status
-    );
+    ) && Number(invoice.grand_total ?? 0) - Number(invoice.amount_paid ?? 0) > 0;
     const showEdit = canEdit && statusAllowsEdit;
     const showCancel = canCancel && statusAllowsCancel;
     const showRecordPayment = canRecordPayment && statusAllowsPayment;
