@@ -19,7 +19,7 @@ import { useArchiveCampaignMutation, useGetCampaignsQuery } from '@/redux/servic
 import { apiError, formatInstant, humanize } from '@/features/marketplace/format';
 import RowLink from '@/features/marketplace/components/RowLink';
 import CampaignFormModal from '@/features/campaigns/CampaignFormModal';
-import { CAMPAIGN_OBJECTIVES, CAMPAIGN_STATUSES, campaignError, formatCount, paiseToRupees } from '@/features/campaigns/campaignUtils';
+import { CAMPAIGN_STATUSES, campaignError, formatCount, paiseToRupees } from '@/features/campaigns/campaignUtils';
 
 const PAGE_SIZE = 20;
 
@@ -31,7 +31,6 @@ export default function CampaignsPage() {
 
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('');
-    const [objective, setObjective] = useState('');
     const [includeArchived, setIncludeArchived] = useState(false);
     const [page, setPage] = useState(1);
     const debouncedSearch = useDebounce(search, 350);
@@ -39,7 +38,6 @@ export default function CampaignsPage() {
     const { data, isLoading, error } = useGetCampaignsQuery({
         q: debouncedSearch,
         status,
-        objective,
         include_archived: includeArchived || undefined,
         limit: PAGE_SIZE,
         offset: (page - 1) * PAGE_SIZE,
@@ -55,8 +53,8 @@ export default function CampaignsPage() {
 
     const openCreate = () => { setEditing(null); form.onOpen(); };
     const openEdit = (row) => { setEditing(row); form.onOpen(); };
-    const activeFilters = [status, objective, includeArchived].filter(Boolean).length;
-    const clearAll = () => { setSearch(''); setStatus(''); setObjective(''); setIncludeArchived(false); setPage(1); };
+    const activeFilters = [status, includeArchived].filter(Boolean).length;
+    const clearAll = () => { setSearch(''); setStatus(''); setIncludeArchived(false); setPage(1); };
 
     const handleArchive = async () => {
         try {
@@ -75,7 +73,7 @@ export default function CampaignsPage() {
             render: (row) => (
                 <div>
                     <RowLink href={`/campaigns/${row.id}`}>{row.name}</RowLink>
-                    <p className="text-xs text-gray-500">{humanize(row.objective)} · {row.channel_count} channels · {row.link_count} links</p>
+                    <p className="text-xs text-gray-500">{row.objective ? `${row.objective} · ` : ''}{row.channel_count} channels · {row.link_count} links</p>
                 </div>
             ),
         },
@@ -124,15 +122,6 @@ export default function CampaignsPage() {
                                 color={status === s ? 'primary' : 'default'} className="cursor-pointer"
                                 onClick={() => { setStatus(s); setPage(1); }}>
                                 {s ? humanize(s) : 'All'}
-                            </Chip>
-                        ))}
-                    </div>
-                    <div className="flex flex-wrap gap-2 col-span-full">
-                        {['', ...CAMPAIGN_OBJECTIVES].map((o) => (
-                            <Chip key={o || 'any'} variant={objective === o ? 'solid' : 'bordered'}
-                                color={objective === o ? 'primary' : 'default'} className="cursor-pointer"
-                                onClick={() => { setObjective(o); setPage(1); }}>
-                                {o ? humanize(o) : 'Any objective'}
                             </Chip>
                         ))}
                     </div>

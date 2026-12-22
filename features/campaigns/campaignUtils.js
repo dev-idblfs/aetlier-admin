@@ -5,7 +5,8 @@
 import { formatCurrency } from '@/utils/dateFormatters';
 
 export const CAMPAIGN_STATUSES = ['draft', 'active', 'paused', 'completed', 'archived'];
-export const CAMPAIGN_OBJECTIVES = ['awareness', 'leads', 'signups', 'bookings', 'sales'];
+/** Suggestions only: the goal is free text. */
+export const CAMPAIGN_GOAL_SUGGESTIONS = ['Awareness', 'Leads', 'Signups', 'Bookings', 'Sales'];
 export const CHANNEL_TYPES = ['whatsapp', 'email', 'sms', 'social', 'paid', 'qr', 'referral', 'offline', 'other'];
 
 /** Funnel stages shown on stat cards / funnel, in order. */

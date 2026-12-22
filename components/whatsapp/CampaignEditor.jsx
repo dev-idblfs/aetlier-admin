@@ -5,6 +5,7 @@ import { Button, Input, Select, SelectItem, Switch } from '@/lib/heroui';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { firstIssue, whatsappCampaignV2Schema } from '@/lib/validation/whatsapp';
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
+import { useGetCampaignsQuery } from '@/redux/services/campaignsApi';
 import MessageComposer, { emptyMessage, messageProblems } from './MessageComposer';
 import AudiencePreviewPanel from './AudiencePreviewPanel';
 import SendTimePicker, { emptySendTime, scheduledAtISO, sendTimeProblem } from './SendTimePicker';
@@ -27,6 +28,7 @@ export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose
     send_rate_per_minute: campaign?.send_rate_per_minute ?? '',
     respect_quiet_hours: campaign?.respect_quiet_hours ?? true,
     message: campaign?.message || emptyMessage(),
+    parent_campaign_id: campaign?.parent_campaign_id || '',
   }));
   const [error, setError] = useState('');
   const [counts, setCounts] = useState(null);
@@ -37,6 +39,9 @@ export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose
   const audiences = useGetWhatsAppWorkspaceQuery({ resource: 'audiences', page_size: 100 });
   const templates = useGetWhatsAppWorkspaceQuery({ resource: 'templates' });
   const settings = useGetWhatsAppWorkspaceQuery({ resource: 'settings' });
+  const parents = useGetCampaignsQuery({ limit: 100 }, { skip: !access.campaignRead });
+  const parentOptions = (parents.data?.items || []).filter((c) => c.status !== 'archived' && c.id !== campaign?.id);
+  const initialParent = campaign?.parent_campaign_id || '';
   const [run, { isLoading }] = useWorkspaceAction();
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const template = (templates.data?.items || []).find((t) => t.name === form.message.template_name && t.language === form.message.language && t.status === 'APPROVED');
@@ -47,7 +52,11 @@ export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose
     if (!parsed.success) return [firstIssue(parsed), null];
     const problems = messageProblems(form.message, template, settings.data?.effective_link_base_url);
     if (problems.length) return [problems[0], null];
-    return [null, { ...parsed.data, message: form.message, exclude_audience_ids: form.exclude_audience_ids }];
+    const body = { ...parsed.data, message: form.message, exclude_audience_ids: form.exclude_audience_ids };
+    // Only send the parent when changed: omitting the key keeps the current link, null clears it.
+    delete body.parent_campaign_id;
+    if ((form.parent_campaign_id || '') !== initialParent) body.parent_campaign_id = form.parent_campaign_id || null;
+    return [null, body];
   };
 
   const save = async () => {
@@ -94,6 +103,14 @@ export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {legacy && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">This campaign used an old fixed audience. Pick a saved audience to keep editing it.</p>}
       <Input label="Campaign name" value={form.name} onValueChange={(name) => set({ name })} isRequired />
+      {access.campaignRead && !parents.isError && (parentOptions.length > 0 || initialParent) && (
+        <Select label="Parent campaign (optional)" placeholder="None" isLoading={parents.isFetching}
+          description="Group this WhatsApp campaign under a marketing campaign to see its results there."
+          selectedKeys={form.parent_campaign_id ? new Set([form.parent_campaign_id]) : new Set()}
+          onSelectionChange={(keys) => set({ parent_campaign_id: [...keys][0] || '' })}>
+          {[{ id: '', name: 'None' }, ...parentOptions].map((c) => <SelectItem key={c.id || 'none'} textValue={c.name}>{c.name}</SelectItem>)}
+        </Select>
+      )}
 
       <section className="space-y-3 rounded-xl border border-gray-200 p-4">
         <h3 className="text-sm font-semibold">Who receives it</h3>

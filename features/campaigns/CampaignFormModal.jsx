@@ -8,17 +8,16 @@ import { FormModal } from '@/components/ui';
 import { useCreateCampaignMutation, useUpdateCampaignMutation } from '@/redux/services/campaignsApi';
 import { humanize } from '@/features/marketplace/format';
 import { localInputToUtcIso, utcToLocalInput } from '@/features/vouchers/voucherUtils';
-import { CAMPAIGN_OBJECTIVES, CAMPAIGN_STATUSES, campaignError, trimOrNull } from './campaignUtils';
+import { CAMPAIGN_GOAL_SUGGESTIONS, CAMPAIGN_STATUSES, campaignError, trimOrNull } from './campaignUtils';
 
 const toForm = (campaign) => ({
     name: campaign?.name || '',
     description: campaign?.description || '',
-    objective: campaign?.objective || 'leads',
+    objective: campaign?.objective || '',
     status: campaign?.status || 'draft',
     starts_at: utcToLocalInput(campaign?.starts_at),
     ends_at: utcToLocalInput(campaign?.ends_at),
-    lead_window_days: String(campaign?.lead_window_days ?? 30),
-    booking_window_days: String(campaign?.booking_window_days ?? 90),
+    attribution_window_days: String(campaign?.attribution_window_days ?? 30),
 });
 
 function CampaignForm({ campaign, isOpen, onOpenChange, onSaved }) {
@@ -30,18 +29,18 @@ function CampaignForm({ campaign, isOpen, onOpenChange, onSaved }) {
 
     const datesValid = !form.starts_at || !form.ends_at || new Date(form.ends_at) > new Date(form.starts_at);
     const canSubmit = form.name.trim().length >= 2 && datesValid
-        && Number(form.lead_window_days) > 0 && Number(form.booking_window_days) > 0;
+        && Number.isInteger(Number(form.attribution_window_days))
+        && Number(form.attribution_window_days) >= 1 && Number(form.attribution_window_days) <= 365;
 
     const handleSubmit = async () => {
         const body = {
             name: form.name.trim(),
             description: trimOrNull(form.description),
-            objective: form.objective,
+            objective: trimOrNull(form.objective),
             status: form.status,
             starts_at: localInputToUtcIso(form.starts_at),
             ends_at: localInputToUtcIso(form.ends_at),
-            lead_window_days: Number(form.lead_window_days),
-            booking_window_days: Number(form.booking_window_days),
+            attribution_window_days: Number(form.attribution_window_days),
         };
         try {
             const saved = isEdit
@@ -70,10 +69,14 @@ function CampaignForm({ campaign, isOpen, onOpenChange, onSaved }) {
                 <Input label="Name" isRequired value={form.name} onValueChange={set('name')} />
                 <Textarea label="Description" minRows={2} value={form.description} onValueChange={set('description')} />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Select label="Objective" selectedKeys={[form.objective]}
-                        onSelectionChange={(keys) => set('objective')(Array.from(keys)[0] || form.objective)}>
-                        {CAMPAIGN_OBJECTIVES.map((o) => <SelectItem key={o}>{humanize(o)}</SelectItem>)}
-                    </Select>
+                    <div>
+                        <Input label="Goal (optional)" placeholder="e.g. Fill January laser slots" maxLength={80}
+                            value={form.objective} onValueChange={set('objective')}
+                            list="campaign-goal-suggestions" />
+                        <datalist id="campaign-goal-suggestions">
+                            {CAMPAIGN_GOAL_SUGGESTIONS.map((g) => <option key={g} value={g} />)}
+                        </datalist>
+                    </div>
                     <Select label="Status" selectedKeys={[form.status]}
                         onSelectionChange={(keys) => set('status')(Array.from(keys)[0] || form.status)}>
                         {CAMPAIGN_STATUSES.map((s) => <SelectItem key={s}>{humanize(s)}</SelectItem>)}
@@ -81,10 +84,9 @@ function CampaignForm({ campaign, isOpen, onOpenChange, onSaved }) {
                     <Input label="Starts (optional)" type="datetime-local" value={form.starts_at} onValueChange={set('starts_at')} />
                     <Input label="Ends (optional)" type="datetime-local" value={form.ends_at} onValueChange={set('ends_at')}
                         isInvalid={!datesValid} errorMessage={!datesValid ? 'Must be after the start' : undefined} />
-                    <Input label="Lead window (days)" type="number" min="1" value={form.lead_window_days}
-                        onValueChange={set('lead_window_days')} description="How long a click can be credited with a lead or signup" />
-                    <Input label="Booking window (days)" type="number" min="1" value={form.booking_window_days}
-                        onValueChange={set('booking_window_days')} description="How long a click can be credited with a booking or order" />
+                    <Input label="Attribution window (days)" type="number" min="1" max="365" value={form.attribution_window_days}
+                        onValueChange={set('attribution_window_days')} className="sm:col-span-2"
+                        description="How long after someone clicks a campaign link a signup, lead, booking or order is still credited to this campaign." />
                 </div>
             </div>
         </FormModal>

@@ -134,7 +134,7 @@ export const api = createApi({
     }),
     mutateWhatsAppWorkspace: builder.mutation({
       query: ({ resource, method = "POST", body }) => ({ url: `/admin/whatsapp/${resource}`, method, body }),
-      invalidatesTags: ["WhatsApp"],
+      invalidatesTags: ["WhatsApp", { type: "Campaign", id: "LIST" }],
     }),
     // =========================================================================
     // AUTH ENDPOINTS

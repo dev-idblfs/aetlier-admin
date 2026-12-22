@@ -123,7 +123,7 @@ export default function CampaignDetailPage() {
                 <>
                     <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
                         <StatusBadge status={data.status} />
-                        <span>{humanize(data.objective)}</span>
+                        {data.objective && <span>{data.objective}</span>}
                         <span className="font-mono text-xs">utm_campaign={data.utm_campaign}</span>
                         {data.starts_at && <span>From {formatInstant(data.starts_at)}</span>}
                         {data.ends_at && <span>Until {formatInstant(data.ends_at)}</span>}

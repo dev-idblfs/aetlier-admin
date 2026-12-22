@@ -47,6 +47,7 @@ export function useWhatsAppAccess() {
     automationActivate: can(PERMISSIONS.WHATSAPP_AUTOMATION_ACTIVATE),
     campaignEdit: can(PERMISSIONS.WHATSAPP_CAMPAIGN_UPDATE),
     campaignSend: can(PERMISSIONS.WHATSAPP_CAMPAIGN_SEND),
+    campaignRead: can(PERMISSIONS.CAMPAIGN_READ_ANY),
     conversationRead: can(PERMISSIONS.WHATSAPP_CONVERSATION_READ),
     conversationReply: can(PERMISSIONS.WHATSAPP_CONVERSATION_REPLY),
     templateRead: can(PERMISSIONS.WHATSAPP_TEMPLATE_READ),
