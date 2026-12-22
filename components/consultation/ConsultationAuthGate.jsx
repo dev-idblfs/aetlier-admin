@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Spinner } from '@/lib/heroui';
 import Cookies from 'js-cookie';
 import config from '@/config';
+import { canRefreshSession, refreshAccessToken } from '@/services/sessionApi';
+import { setAccessTokenCookie } from '@/lib/authCookies';
 import { fetchUserProfile } from '@/redux/slices/authSlice';
 import { canAccessAdminPortal } from '@/utils/permissions';
 
@@ -21,7 +23,11 @@ export default function ConsultationAuthGate({ children }) {
 
   useEffect(() => {
     const token = Cookies.get(config.tokenKey);
-    if (!token) {
+    if (token) {
+      dispatch(fetchUserProfile());
+      return;
+    }
+    const toLogin = () => {
       if (redirectedRef.current) return;
       redirectedRef.current = true;
       const returnTo =
@@ -29,9 +35,20 @@ export default function ConsultationAuthGate({ children }) {
           ? window.location.pathname + window.location.search
           : '/consultation';
       router.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+    };
+    if (!canRefreshSession()) {
+      toLogin();
       return;
     }
-    dispatch(fetchUserProfile());
+    // Access cookie gone but the refresh session may be valid — restore silently.
+    refreshAccessToken()
+      .then((refreshed) => {
+        const next = refreshed?.tokens?.access_token;
+        if (!next) throw new Error('no token');
+        setAccessTokenCookie(next);
+        dispatch(fetchUserProfile());
+      })
+      .catch(toLogin);
   }, [dispatch, router]);
 
   useEffect(() => {

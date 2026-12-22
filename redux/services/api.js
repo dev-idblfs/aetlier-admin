@@ -14,6 +14,7 @@ import {
   refreshAccessToken,
   canRefreshSession,
   clearRefreshToken,
+  isRefreshAuthFailure,
   storeRefreshToken,
   usesCookieAuth,
 } from "@/services/sessionApi";
@@ -65,6 +66,10 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
       }
     } catch (refreshError) {
       console.warn("Admin RTK token refresh failed:", refreshError);
+      // Offline / 5xx: keep the session and surface the original error.
+      if (!isRefreshAuthFailure(refreshError)) {
+        return result;
+      }
     }
   }
 

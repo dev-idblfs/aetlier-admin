@@ -20,6 +20,8 @@ import { useGetNavigationPermissionPresetsQuery, api } from '@/redux/services/ap
 import { canAccessAdminPortal } from '@/utils/permissions';
 import { setDynamicRouteRules } from '@/utils/routeAccess';
 import config from '@/config';
+import { canRefreshSession, refreshAccessToken } from '@/services/sessionApi';
+import { setAccessTokenCookie } from '@/lib/authCookies';
 import useKeyboardInset from '@/hooks/useKeyboardInset';
 
 // Context for sidebar state + page title + breadcrumbs
@@ -79,11 +81,24 @@ export default function AdminLayout({ children }) {
     // Fetch user profile on mount only when a token exists
     useEffect(() => {
         const token = Cookies.get(config.tokenKey);
-        if (!token) {
+        if (token) {
+            dispatch(fetchUserProfile());
+            return;
+        }
+        // Access cookie gone (e.g. user returns after a long absence): the
+        // refresh session may still be valid — restore silently.
+        if (!canRefreshSession()) {
             dispatch(setLoading(false));
             return;
         }
-        dispatch(fetchUserProfile());
+        refreshAccessToken()
+            .then((refreshed) => {
+                const next = refreshed?.tokens?.access_token;
+                if (!next) throw new Error('no token');
+                setAccessTokenCookie(next);
+                dispatch(fetchUserProfile());
+            })
+            .catch(() => dispatch(setLoading(false)));
     }, [dispatch]);
 
     // Hydrate permissions via /auth/me (works for doctors). Admin-only

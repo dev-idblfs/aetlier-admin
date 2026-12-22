@@ -54,6 +54,16 @@ export function canRefreshSession() {
   return Boolean(getRefreshToken());
 }
 
+/**
+ * True only when the server definitively rejected the session (or there is
+ * nothing to refresh with). Network errors / 5xx are transient: never log out.
+ */
+export function isRefreshAuthFailure(error) {
+  const status = error?.response?.status;
+  if (status === 401 || status === 403) return true;
+  return error?.message === "No refresh token available";
+}
+
 let inflightRefresh = null;
 
 /** Single-flight: concurrent callers (axios + RTK) share one refresh request. */
