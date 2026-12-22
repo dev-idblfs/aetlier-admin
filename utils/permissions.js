@@ -275,6 +275,8 @@ export const PERMISSIONS = {
   SETTLEMENT_MANAGE_ANY: "settlement.manage.any",
   VOUCHER_READ_ANY: "voucher.read.any",
   VOUCHER_MANAGE_ANY: "voucher.manage.any",
+  CAMPAIGN_READ_ANY: "campaign.read.any",
+  CAMPAIGN_MANAGE_ANY: "campaign.manage.any",
 };
 
 /** Whether the user may list appointments in the admin portal. */

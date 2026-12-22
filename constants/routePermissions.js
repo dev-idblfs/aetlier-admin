@@ -33,6 +33,7 @@ export const ADMIN_ROUTE_RULES = [
   { prefix: '/trends', any: [PERMISSIONS.SETTINGS_READ] },
   { prefix: '/reel-ideas', any: [PERMISSIONS.SETTINGS_READ] },
   { prefix: '/vouchers', any: [PERMISSIONS.VOUCHER_READ_ANY] },
+  { prefix: '/campaigns', any: [PERMISSIONS.CAMPAIGN_READ_ANY] },
   { prefix: '/leads', any: [PERMISSIONS.LEAD_READ_ANY] },
   { prefix: '/audit', any: [PERMISSIONS.AUDIT_READ_ANY] },
   // Marketplace (more specific /settings/* rules must precede the generic /settings rule)
