@@ -24,7 +24,7 @@ export default function DestinationHistoryModal({ link, isOpen, onOpenChange }) 
                             {item.url}{index === 0 && <span className="ml-2 text-xs text-emerald-600">current</span>}
                         </p>
                         <p className="mt-1 text-xs text-gray-500">
-                            {formatInstant(item.created_at)}{item.changed_by ? ` · by ${item.changed_by}` : ''}
+                            {formatInstant(item.created_at)}{item.changed_by_name ? ` · by ${item.changed_by_name}` : ''}
                         </p>
                     </li>
                 ))}
