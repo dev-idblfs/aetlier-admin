@@ -21,6 +21,9 @@ export default function DestinationHistoryModal({ link, isOpen, onOpenChange }) 
                 {items.map((item, index) => (
                     <li key={item.id} className="rounded-lg border border-gray-200 p-3">
                         <p className="break-all text-sm text-gray-900">
+                            <span className="mr-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-600">
+                                {item.kind === 'logged_in' ? 'Signed-in' : 'Main'}
+                            </span>
                             {item.url}{index === 0 && <span className="ml-2 text-xs text-emerald-600">current</span>}
                         </p>
                         <p className="mt-1 text-xs text-gray-500">

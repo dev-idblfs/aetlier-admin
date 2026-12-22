@@ -26,6 +26,7 @@ import { copyText } from '@/features/vouchers/voucherUtils';
 import CampaignFormModal from '@/features/campaigns/CampaignFormModal';
 import CampaignStats from '@/features/campaigns/CampaignStats';
 import ChannelFormModal from '@/features/campaigns/ChannelFormModal';
+import LinkClicksModal from '@/features/campaigns/LinkClicksModal';
 import DestinationHistoryModal from '@/features/campaigns/DestinationHistoryModal';
 import LinkFormModal from '@/features/campaigns/LinkFormModal';
 import LinkShareModal from '@/features/campaigns/LinkShareModal';
@@ -45,6 +46,7 @@ export default function CampaignDetailPage() {
     const [linkForm, setLinkForm] = useState({ open: false, link: null });
     const [shareLink, setShareLink] = useState(null);
     const [historyLink, setHistoryLink] = useState(null);
+    const [clicksLink, setClicksLink] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
 
     const skip = !canView;
@@ -84,17 +86,23 @@ export default function CampaignDetailPage() {
                     <p className="font-medium">{row.title || row.slug}</p>
                     <p className="font-mono text-xs text-gray-500">{row.short_url}</p>
                     <p className="max-w-xs truncate text-xs text-gray-400" title={row.destination_url}>→ {row.destination_url}</p>
+                    {row.logged_in_destination_url && (
+                        <p className="max-w-xs truncate text-xs text-gray-400" title={row.logged_in_destination_url}>
+                            Signed in → {row.logged_in_destination_url}
+                        </p>
+                    )}
                 </div>
             ),
         },
         { key: 'status', label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
-        { key: 'clicks', label: 'Clicks', render: (row) => `${formatCount(row.clicks)} (${formatCount(row.unique_clicks)} unique)` },
+        { key: 'clicks', label: 'Clicks', render: (row) => `${formatCount(row.clicks)} (${formatCount(row.identified_clicks)} signed in)` },
         { key: 'expires_at', label: 'Expires', render: (row) => (row.expires_at ? formatInstant(row.expires_at) : '—') },
     ];
 
     const linkActions = [
         { label: 'Share / QR', icon: <Eye className="w-4 h-4" />, onClick: (row) => setShareLink(row) },
         { label: 'Copy link', icon: <Copy className="w-4 h-4" />, onClick: (row) => copyText(row.short_url, 'Link') },
+        { label: 'Click log', icon: <Eye className="w-4 h-4" />, onClick: (row) => setClicksLink(row) },
         { label: 'Destination history', icon: <Clock className="w-4 h-4" />, onClick: (row) => setHistoryLink(row) },
         ...(canManage ? [
             { label: 'Edit', icon: <Edit className="w-4 h-4" />, onClick: (row) => setLinkForm({ open: true, link: row }) },
@@ -238,6 +246,7 @@ export default function CampaignDetailPage() {
                 </>
             )}
             <LinkShareModal link={shareLink} isOpen={Boolean(shareLink)} onOpenChange={(open) => { if (!open) setShareLink(null); }} />
+            <LinkClicksModal link={clicksLink} isOpen={Boolean(clicksLink)} onOpenChange={(open) => { if (!open) setClicksLink(null); }} />
             <DestinationHistoryModal link={historyLink} isOpen={Boolean(historyLink)} onOpenChange={(open) => { if (!open) setHistoryLink(null); }} />
         </ListPageLayout>
     );

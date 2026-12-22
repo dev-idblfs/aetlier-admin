@@ -7,6 +7,8 @@ import { formatCount, paiseToRupees } from './campaignUtils';
 const COLUMNS = [
     { key: 'reach', label: 'Reach', render: (row) => (row.reach == null ? '—' : formatCount(row.reach)) },
     { key: 'clicks', label: 'Clicks', render: (row) => formatCount(row.clicks) },
+    { key: 'identified_clicks', label: 'Signed in', render: (row) => formatCount(row.identified_clicks) },
+    { key: 'anonymous_clicks', label: 'Anonymous', render: (row) => formatCount(row.anonymous_clicks) },
     { key: 'unique_clicks', label: 'Unique', render: (row) => formatCount(row.unique_clicks) },
     { key: 'leads', label: 'Leads', render: (row) => formatCount(row.leads) },
     { key: 'signups', label: 'Signups', render: (row) => formatCount(row.signups) },

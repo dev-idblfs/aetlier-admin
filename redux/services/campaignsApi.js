@@ -19,7 +19,7 @@ const campaignTags = (id) => [
 
 export const campaignsApi = api
   .enhanceEndpoints({
-    addTagTypes: ["Campaign", "CampaignChannels", "CampaignLinks", "CampaignReport", "LinkDestinations"],
+    addTagTypes: ["Campaign", "CampaignChannels", "CampaignLinks", "CampaignReport", "LinkDestinations", "LinkClicks"],
   })
   .injectEndpoints({
     endpoints: (builder) => ({
@@ -97,6 +97,11 @@ export const campaignsApi = api
         providesTags: (r, e, id) => [{ type: "LinkDestinations", id }],
       }),
 
+      getLinkClicks: builder.query({
+        query: ({ id, limit = 50, offset = 0 }) => ({ url: `/admin/links/${id}/clicks`, params: { limit, offset } }),
+        providesTags: (r, e, { id }) => [{ type: "LinkClicks", id }],
+      }),
+
       getCampaignReport: builder.query({
         query: ({ id, ...params }) => ({
           url: `/admin/campaigns/${id}/report`,
@@ -127,6 +132,7 @@ export const {
   useUpdateLinkMutation,
   useDeleteLinkMutation,
   useGetLinkDestinationsQuery,
+  useGetLinkClicksQuery,
   useGetCampaignReportQuery,
   useGetCampaignConversionsQuery,
 } = campaignsApi;
