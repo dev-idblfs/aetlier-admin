@@ -27,6 +27,7 @@ See `.env.example`:
 - `NEXT_PUBLIC_FRONTEND_URL` — public web app
 - `NEXT_PUBLIC_ADMIN_URL` — this admin app
 - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` — Google OAuth (optional)
+- `NEXT_PUBLIC_PLATFORM_HOST` — host of the platform console (default `platform.admin.aetlier.com`). The Platform section shows only on this host.
 
 ## Commands
 
