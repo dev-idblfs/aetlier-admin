@@ -14,6 +14,8 @@ import {
 import { SOURCE_INFO } from '@/lib/trends/presentation';
 import KeyStatusList from '@/components/trends/KeyStatusList';
 import SearchTermsEditor from '@/components/trends/SearchTermsEditor';
+import CampaignsEditor from '@/components/trends/CampaignsEditor';
+import { isDateRangeValid } from '@/lib/trends/campaigns';
 
 const SOURCE_KEYS = ['tavily', 'youtube', 'trends', 'instagram'];
 // Matches the backend defaults: Tavily covers the top tier of search terms each day.
@@ -21,6 +23,7 @@ const DEFAULT_CAP = { tavily: 25, youtube: 10, trends: 1, instagram: 0 };
 
 const EMPTY = {
   search_terms: [],
+  campaigns: [],
   services: '',
   brand_brief: '',
   claims_rules: '',
@@ -37,6 +40,7 @@ function toForm(s) {
   if (!s) return EMPTY;
   return {
     search_terms: s.search_terms || [],
+    campaigns: s.campaigns || [],
     services: (s.services || []).join('\n'),
     brand_brief: s.brand_brief || '',
     claims_rules: (s.claims_rules || []).join('\n'),
@@ -99,10 +103,14 @@ export default function TrendSettingsPage() {
   const setSource = (key, patch) =>
     setForm({ ...form, sources: { ...form.sources, [key]: { ...form.sources[key], ...patch } } });
 
+  const hasBadCampaign = form.campaigns.some((c) => !c.name.trim() || !isDateRangeValid(c));
+
   const submit = (e) => {
     e.preventDefault();
+    if (hasBadCampaign) return;
     saveSettings({
       search_terms: form.search_terms,
+      campaigns: form.campaigns,
       services: lines(form.services),
       brand_brief: form.brand_brief,
       claims_rules: lines(form.claims_rules),
@@ -220,7 +228,12 @@ export default function TrendSettingsPage() {
           />
         </SettingsCard>
 
-        <SettingsCard step="5" title="Clinic content" description="The team and rules the research and reel ideas follow. One item per line where noted.">
+        <SettingsCard step="5" title="Festivals and offers" description="Diwali, Christmas, New Year, Karwa Chauth or any offer. Research follows them between their dates.">
+          <CampaignsEditor campaigns={form.campaigns} onChange={(c) => set('campaigns', c)} />
+          {hasBadCampaign && <p className="text-xs text-danger-700">Give every festival a name and a valid date range to save.</p>}
+        </SettingsCard>
+
+        <SettingsCard step="6" title="Clinic content" description="The team and rules the research and reel ideas follow. One item per line where noted.">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <TextAreaField
               label="Services"
@@ -264,7 +277,7 @@ export default function TrendSettingsPage() {
           <p className="text-sm text-default-600">
             {isDirty ? 'You have unsaved changes.' : 'All changes are saved.'}
           </p>
-          <Button type="submit" className="min-h-11 w-full sm:w-auto" isLoading={isSaving} isDisabled={!canView || !isDirty}>
+          <Button type="submit" className="min-h-11 w-full sm:w-auto" isLoading={isSaving} isDisabled={!canView || !isDirty || hasBadCampaign}>
             Save settings
           </Button>
         </div>
