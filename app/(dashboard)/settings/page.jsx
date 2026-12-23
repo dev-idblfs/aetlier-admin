@@ -61,6 +61,8 @@ const HUB_LINKS = [
         perms: [PERMISSIONS.SETTINGS_READ] },
     { href: '/settings/payments', title: 'Payment gateway', description: 'Active provider and credentials (keys are never shown back)',
         perms: [PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY] },
+    { href: '/settings/integrations', title: 'Integrations', description: 'Email, SMS, storage, AI, video and Meta providers',
+        perms: [PERMISSIONS.INTEGRATION_READ_ANY] },
     { href: '/settings/trends', title: 'Trends settings', description: 'Trend sources and topic configuration',
         perms: [PERMISSIONS.SETTINGS_READ] },
     { href: '/whatsapp', title: 'WhatsApp automation', description: 'Follow-ups, review requests, campaigns and conversations',
