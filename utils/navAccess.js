@@ -3,6 +3,7 @@
  */
 import { isSuperAdmin } from '@/utils/permissions';
 import { resolveAdminRouteAccess } from '@/utils/routeAccess';
+import { MODULE_BY_HREF } from '@/constants/planModules';
 
 export function canAccessNavHref(href, user) {
   if (!user || !href) return false;
@@ -52,4 +53,32 @@ export function filterNavItemsByPermission(items, user) {
   }
 
   return filtered;
+}
+
+/**
+ * Hides nav items whose plan module is not in the brand's plan. `planModules` is undefined until
+ * the bootstrap provides it, in which case nothing is hidden (the server still enforces the plan).
+ */
+export function filterNavItemsByPlan(items, planModules) {
+  if (!items?.length || !Array.isArray(planModules)) return items || [];
+  const included = new Set(planModules);
+  const moduleFor = (href) => {
+    const normalized = href.replace(/\/$/, '') || '/';
+    const key = Object.keys(MODULE_BY_HREF).find(
+      (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`),
+    );
+    return key ? MODULE_BY_HREF[key] : null;
+  };
+  const result = [];
+  for (const item of items) {
+    const module = item.href ? moduleFor(item.href) : null;
+    const hidden = module !== null && !included.has(module);
+    const children = item.children?.length ? filterNavItemsByPlan(item.children, planModules) : [];
+    if (children.length > 0) {
+      result.push({ ...item, href: hidden ? null : item.href, children });
+    } else if (item.href && !hidden) {
+      result.push({ ...item, children: undefined });
+    }
+  }
+  return result;
 }

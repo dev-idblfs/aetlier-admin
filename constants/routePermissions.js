@@ -25,6 +25,7 @@ export const ADMIN_ROUTE_RULES = [
   { prefix: '/roles', any: [PERMISSIONS.ROLE_READ] },
   { prefix: '/permissions', any: [PERMISSIONS.PERMISSION_READ] },
   { prefix: '/settings/payments', any: [PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY] },
+  { prefix: '/settings/integrations', any: [PERMISSIONS.INTEGRATION_READ_ANY] },
   { prefix: '/settings/features', any: [PERMISSIONS.SETTINGS_READ] },
   { prefix: '/settings/navigation', any: [PERMISSIONS.NAVIGATION_VIEW, PERMISSIONS.ROLE_UPDATE] },
   { prefix: '/settings/mobile-home', any: [PERMISSIONS.MOBILE_PROMOTION_READ, PERMISSIONS.SETTINGS_READ] },
@@ -46,3 +47,9 @@ export const ADMIN_ROUTE_RULES = [
 
 /** Dashboard home — any authenticated admin portal user. */
 export const ADMIN_DASHBOARD_PATHS = ['/', ''];
+
+/**
+ * Sections whose pages enforce access on the server (platform operator probe, onboarding 403s),
+ * so the client route guard lets them through.
+ */
+export const ADMIN_SERVER_GATED_PREFIXES = ['/platform', '/onboarding'];

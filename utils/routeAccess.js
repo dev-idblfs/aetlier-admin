@@ -9,6 +9,7 @@ import {
 import {
   ADMIN_DASHBOARD_PATHS,
   ADMIN_ROUTE_RULES,
+  ADMIN_SERVER_GATED_PREFIXES,
 } from '@/constants/routePermissions';
 
 let dynamicRouteRules = null;
@@ -38,6 +39,10 @@ export function resolveAdminRouteAccess(pathname, user) {
     !pathname || pathname === '' ? '/' : pathname.replace(/\/$/, '') || '/';
 
   if (ADMIN_DASHBOARD_PATHS.includes(normalized)) {
+    return { allowed: true };
+  }
+
+  if (ADMIN_SERVER_GATED_PREFIXES.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`))) {
     return { allowed: true };
   }
 

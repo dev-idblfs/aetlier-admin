@@ -196,6 +196,8 @@ export const PERMISSIONS = {
   WHATSAPP_AUDIENCE_MANAGE: "whatsapp.audience.manage.any",
   WHATSAPP_MESSAGE_READ: "whatsapp.message.read.any",
   INTEGRATIONS_WHATSAPP_UPDATE: "integrations.whatsapp.update.any",
+  INTEGRATION_READ_ANY: "integration.read.any",
+  INTEGRATION_MANAGE_ANY: "integration.manage.any",
   MOBILE_PROMOTION_READ: "mobile.promotion.read.any",
   MOBILE_PROMOTION_CREATE: "mobile.promotion.create.any",
   MOBILE_PROMOTION_UPDATE: "mobile.promotion.update.any",

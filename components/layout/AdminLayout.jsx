@@ -23,6 +23,7 @@ import config from '@/config';
 import { canRefreshSession, refreshAccessToken } from '@/services/sessionApi';
 import { setAccessTokenCookie } from '@/lib/authCookies';
 import useKeyboardInset from '@/hooks/useKeyboardInset';
+import SetupBanner from '@/components/onboarding/SetupBanner';
 
 // Context for sidebar state + page title + breadcrumbs
 export const SidebarContext = createContext({
@@ -165,6 +166,7 @@ export default function AdminLayout({ children }) {
                 `}>
                     <Header />
                     <main className={`flex-1 px-3 py-3 md:px-4 md:py-4 ${mobileActions?.length ? 'max-md:pb-[calc(5rem+env(safe-area-inset-bottom))]' : ''}`}>
+                        <SetupBanner />
                         <RoutePermissionGuard>{children}</RoutePermissionGuard>
                     </main>
                     <MobileActionBar actions={mobileActions || []} />
