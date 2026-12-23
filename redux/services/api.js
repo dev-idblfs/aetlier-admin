@@ -1353,6 +1353,20 @@ export const api = createApi({
       invalidatesTags: [{ type: "PlatformSettings", id: "SINGLE" }],
     }),
 
+    // GET /platform/invoices/:id/pdf - blob URL for an inline PDF (lazy; open in a new tab)
+    getPlatformInvoicePdfUrl: builder.query({
+      query: (invoiceId) => `/platform/invoices/${invoiceId}/pdf`,
+      responseHandler: async (response) => {
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          return {
+            error: { status: response.status, data: { detail: errorData.detail || `HTTP ${response.status}` } },
+          };
+        }
+        return URL.createObjectURL(await response.blob());
+      },
+    }),
+
     // =========================================================================
     // BRAND SETUP (brand admin; backend /api/onboarding, /api/documents, /api/integrations)
     // =========================================================================
@@ -2176,6 +2190,7 @@ export const {
   useCreatePlatformCreditNoteMutation,
   useGetPlatformSettingsQuery,
   usePutPlatformSettingsMutation,
+  useLazyGetPlatformInvoicePdfUrlQuery,
   useGetBrandBootstrapQuery,
   useGetOnboardingQuery,
   useUpdateOnboardingStepMutation,
