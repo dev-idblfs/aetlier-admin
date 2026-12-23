@@ -143,10 +143,10 @@ export default function TrendSettingsPage() {
 
   const hasBadCampaign = form.campaigns.some((c) => !c.name.trim() || !isDateRangeValid(c));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (hasBadCampaign) return;
-    saveSettings({
+    const saved = await saveSettings({
       search_terms: form.search_terms,
       campaigns: form.campaigns,
       services: lines(form.services),
@@ -161,6 +161,8 @@ export default function TrendSettingsPage() {
       video_prompt_template: form.video_prompt_template,
       approvers: lines(form.approvers),
     });
+    // Back to the server copy once saved, so the page no longer reports unsaved changes.
+    if (!saved.error) setForm(null);
   };
 
   return (
