@@ -71,8 +71,8 @@ export function filterNavItemsByPlan(items, planModules) {
   };
   const result = [];
   for (const item of items) {
-    const module = item.href ? moduleFor(item.href) : null;
-    const hidden = module !== null && !included.has(module);
+    const moduleKey = item.href ? moduleFor(item.href) : null;
+    const hidden = moduleKey !== null && !included.has(moduleKey);
     const children = item.children?.length ? filterNavItemsByPlan(item.children, planModules) : [];
     if (children.length > 0) {
       result.push({ ...item, href: hidden ? null : item.href, children });
