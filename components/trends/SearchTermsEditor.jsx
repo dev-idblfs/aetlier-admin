@@ -104,26 +104,32 @@ function AddTerm({ onAdd, isDuplicate: duplicate }) {
   const trimmed = text.trim();
   const clash = trimmed && duplicate(trimmed);
 
-  const submit = (e) => {
-    e.preventDefault();
+  // Not a <form>: this editor sits inside the settings <form>, and nested forms are invalid HTML.
+  const submit = () => {
     if (!trimmed || clash) return;
     onAdd(trimmed);
     setText('');
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <input
         className="min-w-0 flex-1 min-h-11 rounded-lg border border-default-200 px-3 py-2 text-sm sm:min-h-0 sm:px-2 sm:py-1"
         placeholder="Add a search term"
         value={text}
         onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submit();
+          }
+        }}
         aria-label="New search term"
       />
-      <Button size="sm" type="submit" variant="outline" className="min-h-11 sm:min-h-8" isDisabled={!trimmed || Boolean(clash)}>
+      <Button size="sm" type="button" variant="outline" className="min-h-11 sm:min-h-8" isDisabled={!trimmed || Boolean(clash)} onPress={submit}>
         Add
       </Button>
       {clash && <span className="text-xs text-warning-800">Already in this group.</span>}
-    </form>
+    </div>
   );
 }
