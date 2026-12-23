@@ -99,6 +99,9 @@ export default function TrendCard({ item }) {
                 </dt>
                 <dd className="text-xs text-default-500">
                   {key === 'growth' ? describeGrowth(details.growth) : meta.hint}
+                  {key === 'growth' && item.score_parts_json?.growth_adjustment
+                    ? ` Score change: ${item.score_parts_json.growth_adjustment > 0 ? '+' : ''}${item.score_parts_json.growth_adjustment}.`
+                    : ''}
                 </dd>
               </div>
             ))}
@@ -109,6 +112,13 @@ export default function TrendCard({ item }) {
             )}
           </dl>
         </details>
+      )}
+
+      {item.angle && (
+        <div>
+          <p className="text-xs font-medium text-default-500">What to film</p>
+          <p className="mt-0.5 text-sm text-default-700">{item.angle}</p>
+        </div>
       )}
 
       {item.why_now && (

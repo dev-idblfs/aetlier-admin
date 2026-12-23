@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Alert, Button, ListPageLayout } from '@/components/ui';
 import { isAdmin } from '@/utils/permissions';
-import { checkIdeaPolicy } from '@/lib/trends/policyCheck';
+import { ideaPolicy } from '@/lib/trends/policyCheck';
 import { REVIEW_TABS } from '@/lib/trends/presentation';
 import { useGetReelIdeasQuery, useUpdateReelIdeaMutation } from '@/redux/services/api';
 import ReelIdeaCard from '@/components/trends/ReelIdeaCard';
@@ -18,13 +18,18 @@ export default function ReelIdeasPage() {
   const [status, setStatus] = useState('draft');
   const [showBlocked, setShowBlocked] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [sort, setSort] = useState('virality');
+  const [onlyHigh, setOnlyHigh] = useState(false);
 
-  const { data, isLoading, error } = useGetReelIdeasQuery({ status }, { skip: !canView });
+  const { data, isLoading, error } = useGetReelIdeasQuery(
+    { status, sort, ...(onlyHigh ? { min_virality: 7 } : {}) },
+    { skip: !canView },
+  );
   const [updateIdea, { isLoading: isSaving }] = useUpdateReelIdeaMutation();
 
   const ideas = useMemo(() => {
     const list = data?.items ?? data ?? [];
-    return list.map((idea) => ({ ...idea, policy: checkIdeaPolicy(idea) }));
+    return list.map((idea) => ({ ...idea, policy: ideaPolicy(idea) }));
   }, [data]);
 
   const blockedCount = ideas.filter((idea) => idea.policy.status === 'block').length;
@@ -75,6 +80,29 @@ export default function ReelIdeasPage() {
                 {tab.label}
               </button>
             ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-sm text-default-700">
+            <label className="flex items-center gap-2">
+              <span>Sort by</span>
+              <select
+                className="min-h-11 rounded-lg border border-default-200 bg-content1 px-2 sm:min-h-9"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+              >
+                <option value="virality">Highest virality</option>
+                <option value="newest">Newest</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-primary-600"
+                checked={onlyHigh}
+                onChange={(e) => setOnlyHigh(e.target.checked)}
+              />
+              <span>Virality 7+ only</span>
+            </label>
           </div>
 
           <label className="flex items-start gap-2 text-sm text-default-700">

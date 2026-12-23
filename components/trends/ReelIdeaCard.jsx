@@ -3,8 +3,15 @@
 import { useState } from 'react';
 import { Button, Alert } from '@/components/ui';
 import { Edit, ShieldAlert, Tag } from '@/lib/icons';
-import { checkIdeaPolicy } from '@/lib/trends/policyCheck';
-import { REVIEW_STATUS_LABEL, blockedReasonText, buildCopyText } from '@/lib/trends/presentation';
+import { checkIdeaPolicy, ideaPolicy } from '@/lib/trends/policyCheck';
+import {
+  REVIEW_STATUS_LABEL,
+  VIRALITY_NOTE,
+  VIRALITY_PART_LABELS,
+  blockedReasonText,
+  buildCopyText,
+  viralityBand,
+} from '@/lib/trends/presentation';
 import CopyButton from './CopyButton';
 
 const STATUS_STYLE = {
@@ -13,6 +20,59 @@ const STATUS_STYLE = {
   shot: 'bg-secondary-50 text-secondary-800',
   rejected: 'bg-danger-50 text-danger-700',
 };
+
+const VIRALITY_STYLE = {
+  high: 'bg-success-50 text-success-800 ring-success-200',
+  medium: 'bg-warning-50 text-warning-800 ring-warning-200',
+  low: 'bg-default-100 text-default-700 ring-default-200',
+  none: 'bg-default-100 text-default-500 ring-default-200',
+};
+
+const CRAFT_LABELS = {
+  hook_strength: 'Hook',
+  relatability: 'Relatable',
+  shareability: 'Shareable',
+  trend_fit: 'Trend fit',
+  novelty: 'Fresh',
+};
+
+/** Virality estimate out of 10 with the parts behind it. */
+function ViralityBadge({ score, detail }) {
+  const band = viralityBand(score);
+  if (score == null) return null;
+  const parts = detail?.parts || {};
+  return (
+    <details className="group">
+      <summary
+        className={`inline-flex cursor-pointer list-none items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${VIRALITY_STYLE[band.key]}`}
+        title={VIRALITY_NOTE}
+      >
+        Virality {Number(score).toFixed(1)}/10 · {band.label}
+      </summary>
+      <div className="mt-2 w-full max-w-md space-y-2 rounded-xl bg-default-50 p-3 text-xs text-default-600">
+        {Object.entries(VIRALITY_PART_LABELS).map(([key, meta]) => (
+          <p key={key}>
+            <span className="font-medium text-default-800">
+              {meta.label}: {parts[key] == null ? 'no data' : `${parts[key]}/10`}
+            </span>{' '}
+            {meta.hint}
+          </p>
+        ))}
+        {detail?.craft && Object.keys(detail.craft).length > 0 && (
+          <p>
+            {Object.entries(CRAFT_LABELS)
+              .filter(([key]) => detail.craft[key] != null)
+              .map(([key, label]) => `${label} ${detail.craft[key]}`)
+              .join(' · ')}
+          </p>
+        )}
+        {detail?.reason && <p className="italic">{detail.reason}</p>}
+        {detail?.capped_by_policy && <p>Capped at 3 because the claims policy blocks the current wording.</p>}
+        <p>{VIRALITY_NOTE}</p>
+      </div>
+    </details>
+  );
+}
 
 const EDIT_FIELDS = [
   { key: 'hook', label: 'Hook', hint: 'The first line viewers hear or read.', rows: 2 },
@@ -41,7 +101,7 @@ export default function ReelIdeaCard({ idea, onApprove, onReject, onMarkShot, on
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({});
 
-  const policy = checkIdeaPolicy(idea);
+  const policy = ideaPolicy(idea);
   const isBlocked = policy.status === 'block';
   const status = idea.review_status;
   const draftPolicy = editing ? checkIdeaPolicy({ ...idea, ...draft }) : null;
@@ -73,6 +133,7 @@ export default function ReelIdeaCard({ idea, onApprove, onReject, onMarkShot, on
         <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLE[status] || STATUS_STYLE.draft}`}>
           {REVIEW_STATUS_LABEL[status] || 'To review'}
         </span>
+        <ViralityBadge score={idea.virality_score} detail={idea.virality} />
         <div className="ml-auto">
           <CopyButton text={buildCopyText(idea, 'all')} label="Copy whole idea" />
         </div>

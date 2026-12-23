@@ -25,6 +25,7 @@ const idea = (overrides = {}) => ({
   caption: 'Book a consultation on WhatsApp.',
   hashtags: ['#gurgaon', '#lasercare'],
   cta: 'WhatsApp par book karein',
+  craft: { hook_strength: 7, relatability: 6, shareability: 6, trend_fit: 8, novelty: 5 },
   video_prompt: '',
   ...overrides,
 });
@@ -73,4 +74,13 @@ test('reel idea needs a shot list and a caption', () => {
   );
   assert.equal(result.ok, false);
   assert.ok(result.errors.some((e) => e.startsWith('ideas.0.shot_list')));
+});
+
+test('reel idea needs the five craft ratings between 1 and 10', () => {
+  const ideas = (o) => ({ ideas: [idea(o), idea(o), idea(o)] });
+  assert.equal(parseAgentJson(ideas({ craft: undefined }), reelOutputSchema).ok, false);
+  assert.equal(
+    parseAgentJson(ideas({ craft: { hook_strength: 11, relatability: 6, shareability: 6, trend_fit: 8, novelty: 5 } }), reelOutputSchema).ok,
+    false,
+  );
 });

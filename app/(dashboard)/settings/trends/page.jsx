@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Alert, Button, ListPageLayout } from '@/components/ui';
 import { isAdmin } from '@/utils/permissions';
@@ -19,7 +19,12 @@ import { isDateRangeValid } from '@/lib/trends/campaigns';
 
 const SOURCE_KEYS = ['tavily', 'youtube', 'trends', 'instagram'];
 // Matches the backend defaults: Tavily covers the top tier of search terms each day.
-const DEFAULT_CAP = { tavily: 25, youtube: 10, trends: 1, instagram: 0 };
+const DEFAULT_CAP = { tavily: 25, youtube: 3, trends: 1, instagram: 0 };
+// Shown under each source so the team can see what a higher limit costs.
+const CAP_NOTE = {
+  youtube: 'Each search uses 100 of the 10,000 free daily YouTube quota units.',
+  instagram: 'Meta allows 30 different hashtags per 7 days.',
+};
 
 const EMPTY = {
   search_terms: [],
@@ -27,6 +32,8 @@ const EMPTY = {
   services: '',
   brand_brief: '',
   claims_rules: '',
+  approved_claims: '',
+  instagram_hashtags: '',
   sources: Object.fromEntries(SOURCE_KEYS.map((k) => [k, { enabled: true, daily_cap: DEFAULT_CAP[k] }])),
   schedule: { run_time_ist: '06:00', ideas_per_run: 3 },
   language: 'hinglish',
@@ -35,6 +42,11 @@ const EMPTY = {
 };
 
 const lines = (text) => text.split('\n').map((l) => l.trim()).filter(Boolean);
+// Same list without repeats (case-insensitive), keeping the first spelling.
+const uniqueLines = (text) => {
+  const seen = new Set();
+  return lines(text).filter((l) => !seen.has(l.toLowerCase()) && seen.add(l.toLowerCase()));
+};
 
 function toForm(s) {
   if (!s) return EMPTY;
@@ -44,6 +56,8 @@ function toForm(s) {
     services: (s.services || []).join('\n'),
     brand_brief: s.brand_brief || '',
     claims_rules: (s.claims_rules || []).join('\n'),
+    approved_claims: (s.approved_claims || []).join('\n'),
+    instagram_hashtags: (s.instagram_hashtags || []).join('\n'),
     sources: { ...EMPTY.sources, ...(s.sources || {}) },
     schedule: { ...EMPTY.schedule, ...(s.schedule || {}) },
     language: s.language || 'hinglish',
@@ -69,10 +83,22 @@ function SettingsCard({ step, title, description, children }) {
   );
 }
 
-function TextAreaField({ label, hint, value, onChange, rows = 3 }) {
+function TextAreaField({ label, hint, value, onChange, rows = 3, prefilled = false, onUseDefault }) {
   return (
     <label className="block">
-      <span className="text-sm font-medium text-default-800">{label}</span>
+      <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-default-800">
+        {label}
+        {prefilled && (
+          <span className="rounded-full bg-warning-50 px-2 py-0.5 text-[11px] font-medium text-warning-800">
+            Pre-filled from clinic data, please review
+          </span>
+        )}
+        {!prefilled && onUseDefault && (
+          <button type="button" className="text-xs font-normal text-primary-700 underline" onClick={onUseDefault}>
+            Use clinic default
+          </button>
+        )}
+      </span>
       {hint && <span className="block text-xs text-default-500">{hint}</span>}
       <textarea
         className="mt-1.5 w-full rounded-lg border border-default-200 bg-content1 p-2.5 text-sm focus:border-primary-500 focus:outline-none"
@@ -98,6 +124,18 @@ export default function TrendSettingsPage() {
   };
   const form = edits ?? toForm(data?.settings);
   const isDirty = edits !== null;
+  const prefilled = new Set(data?.prefilled || []);
+
+  // Warn before leaving the page with unsaved changes.
+  useEffect(() => {
+    if (!isDirty) return undefined;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDirty]);
 
   const set = (key, value) => setForm({ ...form, [key]: value });
   const setSource = (key, patch) =>
@@ -113,7 +151,10 @@ export default function TrendSettingsPage() {
       campaigns: form.campaigns,
       services: lines(form.services),
       brand_brief: form.brand_brief,
-      claims_rules: lines(form.claims_rules),
+      claims_rules: uniqueLines(form.claims_rules),
+      approved_claims: uniqueLines(form.approved_claims),
+      // Meta takes one word per hashtag, without the # sign.
+      instagram_hashtags: uniqueLines(form.instagram_hashtags).map((t) => t.replace(/^#/, '').replace(/\s+/g, '')),
       sources: form.sources,
       schedule: form.schedule,
       language: form.language,
@@ -134,6 +175,13 @@ export default function TrendSettingsPage() {
             {saveError?.data?.detail || 'Try again in a moment.'}
           </Alert>
         )}
+        {prefilled.size > 0 && (
+          <Alert
+            variant="warning"
+            title="Some fields are pre-filled from the clinic's website"
+            message="Review them and press Save. Fields you clear and save go back to the clinic default."
+          />
+        )}
         {isSuccess && !isDirty && (
           <Alert variant="success" title="Saved" message="New research runs will use these settings." />
         )}
@@ -144,7 +192,7 @@ export default function TrendSettingsPage() {
           title="API connections"
           description="Keys are added on the server, not here. This only shows whether each one is connected."
         >
-          <KeyStatusList envKeys={data?.env_keys} isLoading={isLoading} />
+          <KeyStatusList envKeys={data?.env_keys} instagram={data?.instagram} isLoading={isLoading} />
         </SettingsCard>
 
         <SettingsCard step="2" title="Where to look" description="Choose the sources for each research run and how many calls each can make per day.">
@@ -161,6 +209,7 @@ export default function TrendSettingsPage() {
                   <span>
                     <span className="block text-sm font-medium text-default-900">{SOURCE_INFO[key].label}</span>
                     <span className="block text-xs text-default-500">{SOURCE_INFO[key].hint}</span>
+                    {CAP_NOTE[key] && <span className="block text-xs text-default-400">{CAP_NOTE[key]}</span>}
                   </span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-default-600">
@@ -179,6 +228,13 @@ export default function TrendSettingsPage() {
               </div>
             ))}
           </div>
+          <TextAreaField
+            label="Instagram hashtags"
+            hint="One per line, one word each (spaces and # are removed). Meta allows 30 different hashtags per 7 days."
+            rows={4}
+            value={form.instagram_hashtags}
+            onChange={(v) => set('instagram_hashtags', v)}
+          />
         </SettingsCard>
 
         <SettingsCard step="3" title="When and how" description="Runs happen once a day at the time below.">
@@ -237,28 +293,43 @@ export default function TrendSettingsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <TextAreaField
               label="Services"
-              hint="One per line: name | price | what is included"
+              hint="One per line: name | what is included | price. Prices are for the team only; reels never show them."
               rows={6}
               value={form.services}
               onChange={(v) => set('services', v)}
+              prefilled={prefilled.has('services')}
+              onUseDefault={() => set('services', '')}
             />
             <TextAreaField
               label="Brand brief"
-              hint="Tone, doctor profile, WhatsApp number, address, map link"
+              hint="Tone, doctor profile, WhatsApp number, address, map link. Add the doctor's name here; the AI never invents one."
               rows={6}
               value={form.brand_brief}
               onChange={(v) => set('brand_brief', v)}
+              prefilled={prefilled.has('brand_brief')}
+              onUseDefault={() => set('brand_brief', '')}
             />
             <TextAreaField
               label="Claims rules"
-              hint="One banned phrase per line. Ideas that use these are blocked."
+              hint="One banned phrase per line. Ideas that use these are blocked. Prices (₹, Rs, % off) are always blocked."
               rows={6}
               value={form.claims_rules}
               onChange={(v) => set('claims_rules', v)}
+              prefilled={prefilled.has('claims_rules')}
+              onUseDefault={() => set('claims_rules', '')}
+            />
+            <TextAreaField
+              label="Approved claims"
+              hint="One per line. Statements the clinic is happy for reels to use."
+              rows={6}
+              value={form.approved_claims}
+              onChange={(v) => set('approved_claims', v)}
+              prefilled={prefilled.has('approved_claims')}
+              onUseDefault={() => set('approved_claims', '')}
             />
             <TextAreaField
               label="Approvers"
-              hint="Admin emails, one per line"
+              hint="Admin emails, one per line. Only these people can approve, reject or mark ideas as shot. Leave empty to let any admin."
               rows={3}
               value={form.approvers}
               onChange={(v) => set('approvers', v)}
@@ -266,9 +337,11 @@ export default function TrendSettingsPage() {
             <TextAreaField
               label="Video prompt template"
               hint="Optional. Starting text for every video prompt."
-              rows={3}
+              rows={5}
               value={form.video_prompt_template}
               onChange={(v) => set('video_prompt_template', v)}
+              prefilled={prefilled.has('video_prompt_template')}
+              onUseDefault={() => set('video_prompt_template', '')}
             />
           </div>
         </SettingsCard>
