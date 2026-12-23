@@ -28,6 +28,11 @@ const baseQuery = fetchBaseQuery({
       headers.set("Authorization", `Bearer ${token}`);
     }
     headers.set("X-Client-App", "admin");
+    // Brand resolution falls back to X-Forwarded-Host (see backend brand_context), so the
+    // admin host picks the right brand even when Origin is absent.
+    if (typeof window !== "undefined") {
+      headers.set("X-Forwarded-Host", window.location.host);
+    }
     return headers;
   },
 });
@@ -125,6 +130,19 @@ export const api = createApi({
     "Trend",
     "ReelIdea",
     "TrendSettings",
+    "PlatformBrand",
+    "PlatformDomain",
+    "PlatformApiKey",
+    "PlatformPlan",
+    "PlatformUsage",
+    "PlatformGrant",
+    "PlatformOnboarding",
+    "PlatformInvoice",
+    "PlatformSettings",
+    "Onboarding",
+    "BrandIntegration",
+    "BrandDocument",
+    "BrandBootstrap",
   ],
 
   endpoints: (builder) => ({
@@ -1165,6 +1183,243 @@ export const api = createApi({
       },
     }),
 
+    // =========================================================================
+    // PLATFORM CONSOLE (platform host only; backend /api/platform/*)
+    // =========================================================================
+    getPlatformPlans: builder.query({
+      query: () => "/platform/plans",
+      providesTags: [{ type: "PlatformPlan", id: "LIST" }],
+    }),
+    getPlatformBrands: builder.query({
+      query: (params = {}) => ({ url: "/platform/brands", params }),
+      providesTags: [{ type: "PlatformBrand", id: "LIST" }],
+    }),
+    getPlatformBrand: builder.query({
+      query: (brandId) => `/platform/brands/${brandId}`,
+      providesTags: (_r, _e, brandId) => [{ type: "PlatformBrand", id: brandId }],
+    }),
+    createPlatformBrand: builder.mutation({
+      query: (body) => ({ url: "/platform/brands", method: "POST", body }),
+      invalidatesTags: [{ type: "PlatformBrand", id: "LIST" }],
+    }),
+    updatePlatformBrand: builder.mutation({
+      query: ({ brandId, ...body }) => ({ url: `/platform/brands/${brandId}`, method: "PATCH", body }),
+      invalidatesTags: (_r, _e, { brandId }) => [
+        { type: "PlatformBrand", id: brandId },
+        { type: "PlatformBrand", id: "LIST" },
+        { type: "PlatformOnboarding", id: brandId },
+      ],
+    }),
+    getPlatformProvisioningRuns: builder.query({
+      query: (brandId) => `/platform/brands/${brandId}/provisioning-runs`,
+      providesTags: (_r, _e, brandId) => [{ type: "PlatformBrand", id: brandId }],
+    }),
+    retryPlatformProvisioning: builder.mutation({
+      query: (brandId) => ({ url: `/platform/brands/${brandId}/provisioning-runs`, method: "POST" }),
+      invalidatesTags: (_r, _e, brandId) => [{ type: "PlatformBrand", id: brandId }],
+    }),
+    getPlatformDomains: builder.query({
+      query: (brandId) => `/platform/brands/${brandId}/domains`,
+      providesTags: (_r, _e, brandId) => [{ type: "PlatformDomain", id: brandId }],
+    }),
+    addPlatformDomain: builder.mutation({
+      query: ({ brandId, ...body }) => ({ url: `/platform/brands/${brandId}/domains`, method: "POST", body }),
+      invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformDomain", id: brandId }],
+    }),
+    deletePlatformDomain: builder.mutation({
+      query: ({ brandId, domainId }) => ({ url: `/platform/brands/${brandId}/domains/${domainId}`, method: "DELETE" }),
+      invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformDomain", id: brandId }],
+    }),
+    getPlatformApiKeys: builder.query({
+      query: (brandId) => `/platform/brands/${brandId}/api-keys`,
+      providesTags: (_r, _e, brandId) => [{ type: "PlatformApiKey", id: brandId }],
+    }),
+    issuePlatformApiKey: builder.mutation({
+      query: ({ brandId, ...body }) => ({ url: `/platform/brands/${brandId}/api-keys`, method: "POST", body }),
+      invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformApiKey", id: brandId }],
+    }),
+    revokePlatformApiKey: builder.mutation({
+      query: ({ brandId, keyId }) => ({ url: `/platform/brands/${brandId}/api-keys/${keyId}`, method: "DELETE" }),
+      invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformApiKey", id: brandId }],
+    }),
+    getPlatformSubscription: builder.query({
+      query: (brandId) => `/platform/brands/${brandId}/subscription`,
+      providesTags: (_r, _e, brandId) => [{ type: "PlatformPlan", id: `SUB-${brandId}` }],
+    }),
+    putPlatformSubscription: builder.mutation({
+      query: ({ brandId, ...body }) => ({ url: `/platform/brands/${brandId}/subscription`, method: "PUT", body }),
+      invalidatesTags: (_r, _e, { brandId }) => [
+        { type: "PlatformPlan", id: `SUB-${brandId}` },
+        { type: "PlatformUsage", id: brandId },
+        { type: "PlatformOnboarding", id: brandId },
+      ],
+    }),
+    getPlatformOverrides: builder.query({
+      query: (brandId) => `/platform/brands/${brandId}/entitlement-overrides`,
+      providesTags: (_r, _e, brandId) => [{ type: "PlatformPlan", id: `OVR-${brandId}` }],
+    }),
+    putPlatformOverride: builder.mutation({
+      query: ({ brandId, key, ...body }) => ({
+        url: `/platform/brands/${brandId}/entitlement-overrides/${key}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: (_r, _e, { brandId }) => [
+        { type: "PlatformPlan", id: `OVR-${brandId}` },
+        { type: "PlatformUsage", id: brandId },
+      ],
+    }),
+    deletePlatformOverride: builder.mutation({
+      query: ({ brandId, key }) => ({
+        url: `/platform/brands/${brandId}/entitlement-overrides/${key}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (_r, _e, { brandId }) => [
+        { type: "PlatformPlan", id: `OVR-${brandId}` },
+        { type: "PlatformUsage", id: brandId },
+      ],
+    }),
+    getPlatformUsage: builder.query({
+      query: (brandId) => `/platform/brands/${brandId}/usage`,
+      providesTags: (_r, _e, brandId) => [{ type: "PlatformUsage", id: brandId }],
+    }),
+    getPlatformGrants: builder.query({
+      query: (brandId) => `/platform/brands/${brandId}/credential-grants`,
+      providesTags: (_r, _e, brandId) => [{ type: "PlatformGrant", id: brandId }],
+    }),
+    putPlatformGrant: builder.mutation({
+      query: ({ brandId, capability, ...body }) => ({
+        url: `/platform/brands/${brandId}/credential-grants/${capability}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformGrant", id: brandId }],
+    }),
+    deletePlatformGrant: builder.mutation({
+      query: ({ brandId, capability }) => ({
+        url: `/platform/brands/${brandId}/credential-grants/${capability}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformGrant", id: brandId }],
+    }),
+    getPlatformOnboarding: builder.query({
+      query: (brandId) => `/platform/brands/${brandId}/onboarding`,
+      providesTags: (_r, _e, brandId) => [{ type: "PlatformOnboarding", id: brandId }],
+    }),
+    resendPlatformInvitation: builder.mutation({
+      query: ({ brandId, email }) => ({
+        url: `/platform/brands/${brandId}/invitations`,
+        method: "POST",
+        body: email ? { email } : {},
+      }),
+      invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformOnboarding", id: brandId }],
+    }),
+    reviewPlatformDocument: builder.mutation({
+      query: ({ brandId, documentId, ...body }) => ({
+        url: `/platform/brands/${brandId}/documents/${documentId}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformOnboarding", id: brandId }],
+    }),
+    getPlatformInvoices: builder.query({
+      query: (params = {}) => ({ url: "/platform/invoices", params }),
+      providesTags: [{ type: "PlatformInvoice", id: "LIST" }],
+    }),
+    getPlatformInvoice: builder.query({
+      query: (invoiceId) => `/platform/invoices/${invoiceId}`,
+      providesTags: (_r, _e, invoiceId) => [{ type: "PlatformInvoice", id: invoiceId }],
+    }),
+    recordPlatformPayment: builder.mutation({
+      query: ({ invoiceId, ...body }) => ({ url: `/platform/invoices/${invoiceId}/payments`, method: "POST", body }),
+      invalidatesTags: (_r, _e, { invoiceId }) => [
+        { type: "PlatformInvoice", id: invoiceId },
+        { type: "PlatformInvoice", id: "LIST" },
+      ],
+    }),
+    createPlatformCreditNote: builder.mutation({
+      query: ({ invoiceId, ...body }) => ({ url: `/platform/invoices/${invoiceId}/credit-notes`, method: "POST", body }),
+      invalidatesTags: (_r, _e, { invoiceId }) => [
+        { type: "PlatformInvoice", id: invoiceId },
+        { type: "PlatformInvoice", id: "LIST" },
+      ],
+    }),
+    getPlatformSettings: builder.query({
+      query: () => "/platform/settings",
+      providesTags: [{ type: "PlatformSettings", id: "SINGLE" }],
+    }),
+    putPlatformSettings: builder.mutation({
+      query: (body) => ({ url: "/platform/settings", method: "PUT", body }),
+      invalidatesTags: [{ type: "PlatformSettings", id: "SINGLE" }],
+    }),
+
+    // =========================================================================
+    // BRAND SETUP (brand admin; backend /api/onboarding, /api/documents, /api/integrations)
+    // =========================================================================
+    getBrandBootstrap: builder.query({
+      query: () => "/brand",
+      providesTags: ["BrandBootstrap"],
+    }),
+    getOnboarding: builder.query({
+      query: () => "/onboarding",
+      providesTags: ["Onboarding"],
+    }),
+    updateOnboardingStep: builder.mutation({
+      query: ({ stepKey, action }) => ({
+        url: `/onboarding/steps/${stepKey}`,
+        method: "PATCH",
+        body: { action },
+      }),
+      invalidatesTags: ["Onboarding"],
+    }),
+    acceptOnboardingAgreement: builder.mutation({
+      query: (body) => ({ url: "/onboarding/agreements", method: "POST", body }),
+      invalidatesTags: ["Onboarding"],
+    }),
+    requestGoLive: builder.mutation({
+      query: () => ({ url: "/onboarding/go-live-requests", method: "POST" }),
+      invalidatesTags: ["Onboarding"],
+    }),
+    getBrandDocuments: builder.query({
+      query: () => "/documents",
+      providesTags: ["BrandDocument"],
+    }),
+    uploadBrandDocument: builder.mutation({
+      query: (formData) => ({ url: "/documents", method: "POST", body: formData }),
+      invalidatesTags: ["BrandDocument", "Onboarding"],
+    }),
+    acceptBrandInvitation: builder.mutation({
+      query: ({ token, ...body }) => ({ url: `/invitations/${token}/acceptance`, method: "POST", body }),
+    }),
+    getIntegrations: builder.query({
+      query: () => "/integrations",
+      providesTags: ["BrandIntegration"],
+    }),
+    getIntegration: builder.query({
+      query: (capability) => `/integrations/${capability}`,
+      providesTags: (_r, _e, capability) => [{ type: "BrandIntegration", id: capability }],
+    }),
+    saveIntegration: builder.mutation({
+      query: ({ capability, ...body }) => ({ url: `/integrations/${capability}`, method: "PUT", body }),
+      invalidatesTags: ["BrandIntegration", "Onboarding"],
+    }),
+    removeIntegration: builder.mutation({
+      query: ({ capability, provider }) => ({
+        url: `/integrations/${capability}`,
+        method: "DELETE",
+        params: provider ? { provider } : undefined,
+      }),
+      invalidatesTags: ["BrandIntegration", "Onboarding"],
+    }),
+    testIntegration: builder.mutation({
+      query: ({ capability, provider }) => ({
+        url: `/integrations/${capability}/connection-tests`,
+        method: "POST",
+        body: provider ? { provider } : {},
+      }),
+      invalidatesTags: ["Onboarding"],
+    }),
+
     // GET /invoices/:id/pdf - Download PDF (returns blob URL)
     getInvoicePdfUrl: builder.query({
       query: (id) => `/invoices/${id}/pdf`,
@@ -1889,6 +2144,51 @@ export const {
   useBulkCancelAppointmentsMutation,
   useGetWhatsAppWorkspaceQuery,
   useMutateWhatsAppWorkspaceMutation,
+  // Platform console + brand setup
+  useGetPlatformPlansQuery,
+  useGetPlatformBrandsQuery,
+  useGetPlatformBrandQuery,
+  useCreatePlatformBrandMutation,
+  useUpdatePlatformBrandMutation,
+  useGetPlatformProvisioningRunsQuery,
+  useRetryPlatformProvisioningMutation,
+  useGetPlatformDomainsQuery,
+  useAddPlatformDomainMutation,
+  useDeletePlatformDomainMutation,
+  useGetPlatformApiKeysQuery,
+  useIssuePlatformApiKeyMutation,
+  useRevokePlatformApiKeyMutation,
+  useGetPlatformSubscriptionQuery,
+  usePutPlatformSubscriptionMutation,
+  useGetPlatformOverridesQuery,
+  usePutPlatformOverrideMutation,
+  useDeletePlatformOverrideMutation,
+  useGetPlatformUsageQuery,
+  useGetPlatformGrantsQuery,
+  usePutPlatformGrantMutation,
+  useDeletePlatformGrantMutation,
+  useGetPlatformOnboardingQuery,
+  useResendPlatformInvitationMutation,
+  useReviewPlatformDocumentMutation,
+  useGetPlatformInvoicesQuery,
+  useGetPlatformInvoiceQuery,
+  useRecordPlatformPaymentMutation,
+  useCreatePlatformCreditNoteMutation,
+  useGetPlatformSettingsQuery,
+  usePutPlatformSettingsMutation,
+  useGetBrandBootstrapQuery,
+  useGetOnboardingQuery,
+  useUpdateOnboardingStepMutation,
+  useAcceptOnboardingAgreementMutation,
+  useRequestGoLiveMutation,
+  useGetBrandDocumentsQuery,
+  useUploadBrandDocumentMutation,
+  useAcceptBrandInvitationMutation,
+  useGetIntegrationsQuery,
+  useGetIntegrationQuery,
+  useSaveIntegrationMutation,
+  useRemoveIntegrationMutation,
+  useTestIntegrationMutation,
   // List exports
   useExportListCsvMutation,
 } = api;
