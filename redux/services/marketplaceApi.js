@@ -512,7 +512,7 @@ export const marketplaceApi = api
       }),
       updateFeatureFlag: builder.mutation({
         query: ({ key, ...body }) => ({ url: `/admin/features/${key}`, method: "PUT", body }),
-        invalidatesTags: [{ type: "FeatureFlag", id: "LIST" }, "PaymentProviders"],
+        invalidatesTags: [{ type: "FeatureFlag", id: "LIST" }, "PaymentProviders", "BrandFeature"],
       }),
     }),
   });

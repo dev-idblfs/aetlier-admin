@@ -45,6 +45,7 @@ import { calculateInvoiceTotal } from '@/utils/invoice/calculations';
 import { getDefaultDueDate } from '@/utils/invoice/paymentTerms';
 import { formatLocalDateYmd } from '@/utils/dateFormatters';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import useBrandFeatures from '@/hooks/useBrandFeatures';
 import { toCoinNumber } from '@/utils/wallet';
 
 export default function NewInvoicePage() {
@@ -73,7 +74,8 @@ export default function NewInvoicePage() {
 
     const services = servicesData || [];
     const authUser = useSelector((state) => state.auth.user);
-    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
+    const { isOn } = useBrandFeatures();
+    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY) && isOn('coins');
 
     const methods = useForm({
         resolver: zodResolver(invoiceSchema),

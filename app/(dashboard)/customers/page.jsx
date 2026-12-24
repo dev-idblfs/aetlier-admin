@@ -49,6 +49,7 @@ import {
 import { customerListModalSchema } from '@/lib/validation';
 import { useSelector } from 'react-redux';
 import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
+import useBrandFeatures from '@/hooks/useBrandFeatures';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 import { WalletSummaryModal } from '@/components/wallet/WalletSummary';
@@ -102,7 +103,8 @@ export default function CustomersPage() {
     const canCreate = hasPermission(authUser, PERMISSIONS.CUSTOMER_CREATE);
     const canUpdate = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
     const canDelete = hasPermission(authUser, PERMISSIONS.CUSTOMER_DELETE);
-    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
+    const { isOn } = useBrandFeatures();
+    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY) && isOn('coins');
     const canViewInvoices = hasPermission(authUser, PERMISSIONS.INVOICE_VIEW_ANY);
     const canCreateInvoice = hasPermission(authUser, PERMISSIONS.INVOICE_CREATE);
     const canViewUsers = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);

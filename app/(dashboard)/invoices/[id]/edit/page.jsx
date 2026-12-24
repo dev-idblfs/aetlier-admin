@@ -36,6 +36,7 @@ import { useSelector } from 'react-redux';
 import { calculateInvoiceTotal } from '@/utils/invoice/calculations';
 import AccessDenied from '@/components/AccessDenied';
 import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
+import useBrandFeatures from '@/hooks/useBrandFeatures';
 import { toCoinNumber } from '@/utils/wallet';
 import { formatCurrency } from '@/utils/dateFormatters';
 import { getDefaultDueDate } from '@/utils/invoice/paymentTerms';
@@ -72,7 +73,8 @@ export default function EditInvoicePage({ params }) {
     } = useInvoiceCustomerSearch();
 
     const [selectedCustomer, setSelectedCustomer] = useState(null);
-    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
+    const { isOn } = useBrandFeatures();
+    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY) && (isOn('coins') || Number(invoice?.coins_redeemed ?? 0) > 0);
     const invoiceFormSyncedId = useRef(null);
     const customerLocked =
         Number(invoice?.amount_paid ?? 0) > 0 ||

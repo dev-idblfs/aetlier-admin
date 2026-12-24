@@ -4,6 +4,9 @@ import { useEffect, useMemo } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import AccessDenied from '@/components/AccessDenied';
+import useBrandFeatures from '@/hooks/useBrandFeatures';
+import { featureForPath } from '@/lib/features';
+import { Spinner } from '@/lib/heroui';
 import {
   canViewDashboardHome,
   findFirstAccessibleHref,
@@ -40,6 +43,10 @@ export default function RoutePermissionGuard({ children }) {
     );
   }, [lacksHome, navItems, authUser]);
 
+  const { features, isLoading: isLoadingFeatures } = useBrandFeatures();
+  const featureKey = featureForPath(pathname);
+  const feature = featureKey ? features.find((item) => item.key === featureKey) : null;
+
   useEffect(() => {
     if (landingHref) router.replace(landingHref);
   }, [landingHref, router]);
@@ -50,6 +57,21 @@ export default function RoutePermissionGuard({ children }) {
 
   if (!access.allowed) {
     return <AccessDenied />;
+  }
+
+  // Wait, so a page of a feature that is off does not call its endpoints first.
+  if (featureKey && isLoadingFeatures) {
+    return <div className="flex justify-center py-12"><Spinner /></div>;
+  }
+  if (feature?.effective === false) {
+    return (
+      <AccessDenied
+        title={feature.in_plan ? `${feature.label} is turned off` : `${feature.label} is not in your plan`}
+        message={feature.in_plan
+          ? 'An admin can turn it on in Settings, under Features.'
+          : 'Ask your Aetlier account manager to upgrade your plan.'}
+      />
+    );
   }
 
   // Redirecting to the first permitted module instead of an empty dashboard.

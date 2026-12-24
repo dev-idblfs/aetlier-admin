@@ -50,6 +50,7 @@ import QuickRolesModal from '@/features/users/QuickRolesModal';
 import { formatDate } from '@/utils/dateFormatters';
 import { useSelector } from 'react-redux';
 import { hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
+import useBrandFeatures from '@/hooks/useBrandFeatures';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 import useListExport from '@/hooks/useListExport';
@@ -79,7 +80,8 @@ export default function UsersPage() {
     const canUpdate = hasPermission(authUser, PERMISSIONS.USER_UPDATE_ANY);
     const canView = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
     const canManageRoles = hasPermission(authUser, PERMISSIONS.USER_MANAGE_ROLES);
-    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY);
+    const { isOn } = useBrandFeatures();
+    const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY) && isOn('coins');
     const canSeeAccess = hasAnyPermission(authUser, [
         PERMISSIONS.USER_MANAGE_ROLES,
         PERMISSIONS.PERMISSION_READ,
