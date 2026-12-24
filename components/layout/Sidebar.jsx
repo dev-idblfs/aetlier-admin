@@ -60,8 +60,10 @@ import {
 } from '@/lib/icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '@/redux/slices/authSlice';
-import { useGetNavigationQuery } from '@/redux/services/api';
-import { filterNavItemsByPermission, withUserPermissions } from '@/utils/navAccess';
+import { useGetBrandBootstrapQuery, useGetNavigationQuery } from '@/redux/services/api';
+import { filterNavItemsByPermission, filterNavItemsByPlan, withUserPermissions } from '@/utils/navAccess';
+import { usePlatformHost } from '@/lib/platformHost';
+import { PLATFORM_NAV_ITEMS } from '@/constants/platformNav';
 import { getDisplayRole } from '@/utils/permissions';
 import { useSidebar } from './AdminLayout';
 
@@ -223,10 +225,15 @@ export default function Sidebar() {
         skip: !isAuthenticated || !user,
     });
 
-    const visibleNavItems = useMemo(
-        () => filterNavItemsByPermission(navItems, withUserPermissions(user, permissions)),
-        [navItems, user, permissions],
-    );
+    const onPlatformHost = usePlatformHost() === true;
+    // enabled plan modules come from the brand bootstrap; absent until the backend provides them
+    const { data: bootstrap } = useGetBrandBootstrapQuery(undefined, { skip: !isAuthenticated || !user });
+
+    const visibleNavItems = useMemo(() => {
+        const permitted = filterNavItemsByPermission(navItems, withUserPermissions(user, permissions));
+        const inPlan = filterNavItemsByPlan(permitted, bootstrap?.plan_modules);
+        return onPlatformHost ? [...inPlan, ...PLATFORM_NAV_ITEMS] : inPlan;
+    }, [navItems, user, permissions, bootstrap, onPlatformHost]);
 
     // The most specific matching href wins, so /settings is not active on /settings/payments
     // when both are menu items, and "/" is only active on the dashboard itself.
