@@ -11,6 +11,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Toaster } from 'react-hot-toast';
 import { PreferencesProvider } from '@/contexts/PreferencesContext';
 import NavigationProgress from './NavigationProgress';
+import MfaStepUpDialog from './auth/MfaStepUpDialog';
 import config from '@/config';
 
 function AppProviders({ children }) {
@@ -20,6 +21,7 @@ function AppProviders({ children }) {
                 <SolarProvider value={{ weight: 'Bold', color: 'currentColor' }}>
                     <NavigationProgress />
                     {children}
+                    <MfaStepUpDialog />
                     <Toaster
                         position="top-right"
                         toastOptions={{

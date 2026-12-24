@@ -114,3 +114,13 @@ export async function logoutAllSessions(accessToken) {
     }
   );
 }
+
+/** `/auth/mfa/{verify,setup,enable}` with an explicit token. */
+export async function postMfa(path, body, accessToken) {
+  const headers = { "X-Client-App": "admin" };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  // Same brand resolution fallback as the RTK base query.
+  if (typeof window !== "undefined") headers["X-Forwarded-Host"] = window.location.host;
+  const { data } = await sessionClient.post(`/auth/mfa/${path}`, body, { headers });
+  return data;
+}

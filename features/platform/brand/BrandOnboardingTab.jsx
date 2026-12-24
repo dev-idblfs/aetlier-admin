@@ -10,6 +10,7 @@ import ApiErrorNotice from '@/components/platform/ApiErrorNotice';
 import { DOCUMENT_KIND_LABEL } from '@/features/platform/constants';
 import { formatDate, humanize } from '@/features/platform/format';
 import {
+  useDownloadPlatformDocumentMutation,
   useGetPlatformOnboardingQuery,
   useRejectPlatformGoLiveMutation,
   useResendPlatformInvitationMutation,
@@ -54,6 +55,21 @@ function DocumentRow({ brandId, document }) {
   const [review, { isLoading, error }] = useReviewPlatformDocumentMutation();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
+  const [fetchFile, { isLoading: downloading, error: downloadError }] = useDownloadPlatformDocumentMutation();
+
+  const download = async () => {
+    try {
+      const url = await fetchFile({ brandId, documentId: document.id }).unwrap();
+      const link = window.document.createElement('a');
+      link.href = url;
+      link.download = document.file_name || `${document.kind}-document`;
+      link.click();
+      // Revoking immediately can cancel the download in some browsers.
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      // shown inline from downloadError
+    }
+  };
 
   const submit = async (status) => {
     try {
@@ -81,6 +97,8 @@ function DocumentRow({ brandId, document }) {
         <StatusBadge status={DOC_BADGE[document.review_status] || document.review_status} label={humanize(document.review_status)} />
       </div>
       {document.reject_reason && <p className="text-xs text-danger-700">Rejected: {document.reject_reason}</p>}
+      <Button size="sm" variant="secondary" isLoading={downloading} onPress={download}>Download</Button>
+      <ApiErrorNotice error={downloadError} title="Document not downloaded" />
       {document.review_status !== 'approved' && (
         <div className="flex flex-wrap gap-2">
           <Button size="sm" color="primary" isLoading={isLoading && !rejecting} onPress={() => submit('approved')}>Approve</Button>

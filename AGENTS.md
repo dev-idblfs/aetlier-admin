@@ -67,6 +67,7 @@ constants/ config/ hooks/ contexts/
 
 - **Separate login + SSO:** see `aetlier-frontend/readme/SEPARATE_LOGIN_AND_SSO.md`. Admin `/login` has email/password sign-in plus silent refresh SSO; unauthenticated users see the form (no redirect to public `/login`). Dev uses `/auth/callback?token=` when cookies are not shared.
 - `AdminLayout` loads the profile + permissions and gates access to roles `admin | super_admin | superadmin`.
+- **MFA step-up:** 403 `mfa_verification_required` is handled centrally (`lib/mfaStepUp.js`, `MfaStepUpDialog` in Providers) for both RTK Query and axios: one prompt, then resend. Do not handle it per page. Call `/auth/mfa/*` only through `lib/mfaSession.js` (a wrong code is a 401 and must not trigger sign-out).
 - **Client-side permission checks** use `utils/permissions.js`: `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, `hasRole`, `isAdmin`, `isSuperAdmin`. Super admins bypass all checks.
 - Permission strings use the backend dot-notation in the `PERMISSIONS` object (e.g. `appointment.read.any`, `mobile.promotion.read.any`). **Action may contain dots** — keep strings aligned with backend seed / `permission_strings` parse rules. Add new permissions there, keeping them aligned with the backend.
 - Pattern: `const user = useSelector(s => s.auth.user)` → `hasPermission(user, PERMISSIONS.X)`; gate queries with `{ skip: !canView }`.

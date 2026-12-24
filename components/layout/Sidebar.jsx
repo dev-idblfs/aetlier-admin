@@ -60,10 +60,11 @@ import {
 } from '@/lib/icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '@/redux/slices/authSlice';
-import { useGetBrandBootstrapQuery, useGetNavigationQuery } from '@/redux/services/api';
+import { useGetBrandBootstrapQuery, useGetNavigationQuery, useGetOnboardingQuery } from '@/redux/services/api';
 import { filterNavItemsByPermission, filterNavItemsByPlan, withUserPermissions } from '@/utils/navAccess';
 import { usePlatformHost } from '@/lib/platformHost';
 import { PLATFORM_NAV_ITEMS } from '@/constants/platformNav';
+import { addSettingsNavItems, BRAND_NAV_ITEMS, SETUP_NAV_ITEM } from '@/constants/brandNav';
 import { getDisplayRole } from '@/utils/permissions';
 import { useSidebar } from './AdminLayout';
 
@@ -229,11 +230,21 @@ export default function Sidebar() {
     // enabled plan modules come from the brand bootstrap; absent until the backend provides them
     const { data: bootstrap } = useGetBrandBootstrapQuery(undefined, { skip: !isAuthenticated || !user });
 
+    // 404 for the default brand and 403 without onboarding access: no Setup item then.
+    const { data: onboarding, error: onboardingError } = useGetOnboardingQuery(undefined, { skip: !isAuthenticated || !user });
+    const hasSetup = Boolean(onboarding) && !onboardingError;
+
     const visibleNavItems = useMemo(() => {
-        const permitted = filterNavItemsByPermission(navItems, withUserPermissions(user, permissions));
+        const authUser = withUserPermissions(user, permissions);
+        const extras = hasSetup ? [SETUP_NAV_ITEM, ...BRAND_NAV_ITEMS] : BRAND_NAV_ITEMS;
+        const permitted = addSettingsNavItems(
+            filterNavItemsByPermission(navItems, authUser),
+            // wait for the server menu so these are not shown on their own while it loads
+            navItems.length ? filterNavItemsByPermission(extras, authUser) : [],
+        );
         const inPlan = filterNavItemsByPlan(permitted, bootstrap?.plan_modules);
         return onPlatformHost ? [...inPlan, ...PLATFORM_NAV_ITEMS] : inPlan;
-    }, [navItems, user, permissions, bootstrap, onPlatformHost]);
+    }, [navItems, user, permissions, bootstrap, onPlatformHost, hasSetup]);
 
     // The most specific matching href wins, so /settings is not active on /settings/payments
     // when both are menu items, and "/" is only active on the dashboard itself.

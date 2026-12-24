@@ -23,6 +23,11 @@ import {
 } from '@/components/ui';
 import { publishChecklist } from './serviceFormTabs';
 
+const GST_RATE_OPTIONS = [
+    { value: 'none', label: 'Not set' },
+    ...['0', '5', '12', '18'].map((rate) => ({ value: rate, label: `${rate}%` })),
+];
+
 export const FEE_FIELDS = [
     { key: 'name', label: 'Charge name', type: 'text', required: true },
     { key: 'amount', label: 'Amount', type: 'number', min: 0 },
@@ -175,6 +180,21 @@ export function PricingTab() {
                     addLabel="Add charge"
                     compact
                     inline
+                />
+            </div>
+            <div className="mt-4 pt-3 border-t border-gray-100 space-y-3">
+                <FormRow columns={2}>
+                    <FormSelect name="gst_rate" label="GST rate" description="Leave unset if invoices should not split GST for this service.">
+                        {GST_RATE_OPTIONS.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                        ))}
+                    </FormSelect>
+                    <FormInput name="sac_code" label="SAC code" placeholder="e.g. 999312" maxLength={16} />
+                </FormRow>
+                <FormSwitchRow
+                    name="is_tax_inclusive"
+                    label="Prices include GST"
+                    description="Turn off if GST is added on top of the selling price."
                 />
             </div>
         </FormSectionCard>

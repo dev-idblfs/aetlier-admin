@@ -22,7 +22,11 @@ export function setDynamicRouteRules(rules) {
 }
 
 function getActiveRouteRules() {
-  return dynamicRouteRules || ADMIN_ROUTE_RULES;
+  if (!dynamicRouteRules) return ADMIN_ROUTE_RULES;
+  // Pages the server presets do not list (e.g. /settings/integrations) keep their static rule
+  // instead of falling back to the parent section's permissions.
+  const listed = new Set(dynamicRouteRules.map((rule) => rule.prefix));
+  return [...dynamicRouteRules, ...ADMIN_ROUTE_RULES.filter((rule) => !listed.has(rule.prefix))];
 }
 
 export function resolveAdminRouteAccess(pathname, user) {

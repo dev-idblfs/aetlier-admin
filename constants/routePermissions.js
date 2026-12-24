@@ -27,6 +27,7 @@ export const ADMIN_ROUTE_RULES = [
   { prefix: '/settings/payments', any: [PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY] },
   { prefix: '/settings/integrations', any: [PERMISSIONS.INTEGRATION_READ_ANY] },
   { prefix: '/settings/api-keys', any: [PERMISSIONS.API_KEY_MANAGE_ANY] },
+  { prefix: '/settings/booking-hours', any: [PERMISSIONS.SETTINGS_READ] },
   { prefix: '/settings/features', any: [PERMISSIONS.SETTINGS_READ] },
   { prefix: '/settings/navigation', any: [PERMISSIONS.NAVIGATION_VIEW, PERMISSIONS.ROLE_UPDATE] },
   { prefix: '/settings/mobile-home', any: [PERMISSIONS.MOBILE_PROMOTION_READ, PERMISSIONS.SETTINGS_READ] },

@@ -5,9 +5,11 @@
 
 'use client';
 
-import { Spinner } from '@/lib/heroui';
+import { Button, Spinner } from '@/lib/heroui';
 import { Alert } from '@/components/ui';
 import ApiErrorNotice from './ApiErrorNotice';
+import MfaEnrollment from './MfaEnrollment';
+import { getErrorCode } from '@/lib/apiErrors';
 import { useGetPlatformPlansQuery } from '@/redux/services/api';
 import { usePlatformHost } from '@/lib/platformHost';
 
@@ -27,7 +29,16 @@ export default function PlatformGate({ children }) {
     return <div className="flex justify-center py-12"><Spinner /></div>;
   }
   if (probe.error) {
-    return <ApiErrorNotice error={probe.error} title="Platform console unavailable" />;
+    const code = getErrorCode(probe.error);
+    if (code === 'mfa_required') return <MfaEnrollment onEnabled={probe.refetch} />;
+    return (
+      <div className="space-y-3">
+        <ApiErrorNotice error={probe.error} title="Platform console unavailable" />
+        {code === 'mfa_verification_required' && (
+          <Button color="primary" isLoading={probe.isFetching} onPress={probe.refetch}>Enter code</Button>
+        )}
+      </div>
+    );
   }
   return children;
 }
