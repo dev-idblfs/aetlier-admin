@@ -8,12 +8,16 @@ import { Button } from '@/lib/heroui';
 import { Alert, SectionCard, StatusBadge } from '@/components/ui';
 import ApiErrorNotice from '@/components/platform/ApiErrorNotice';
 import { formatDateTime, humanize } from '@/features/platform/format';
-import { useGetPlatformProvisioningRunsQuery, useRetryPlatformProvisioningMutation } from '@/redux/services/api';
+import {
+  useGetPlatformProvisioningRunsQuery,
+  useRetryPlatformProvisioningMutation,
+  useUpdatePlatformBrandProfileMutation,
+} from '@/redux/services/api';
 import BrandProfileForm from './BrandProfileForm';
 
 const PROFILE_FIELDS = [
   ['Legal name', 'legal_name'], ['Trade name', 'trade_name'], ['Slug', 'slug'], ['Schema', 'schema_name'],
-  ['GSTIN', 'gstin'], ['PAN', 'pan'], ['State code', 'state_code'], ['Billing address', 'billing_address'],
+  ['GSTIN', 'gstin'], ['PAN', 'pan'], ['State code', 'state_code'], ['Business address', 'billing_address'],
   ['Billing email', 'billing_email'], ['Billing phone', 'billing_phone'], ['Admin email', 'admin_email'],
   ['Admin name', 'admin_name'],
 ];
@@ -24,6 +28,26 @@ export default function BrandOverviewTab({ brand }) {
   const { data: runs = [], error, isLoading } = useGetPlatformProvisioningRunsQuery(brand.id);
   const [editing, setEditing] = useState(false);
   const [retry, { isLoading: retrying, error: retryError }] = useRetryPlatformProvisioningMutation();
+  const [updateProfile, { isLoading: saving, error: saveError }] = useUpdatePlatformBrandProfileMutation();
+
+  const saveProfile = async (changed) => {
+    if (Object.keys(changed).length === 0) {
+      setEditing(false);
+      return;
+    }
+    try {
+      const saved = await updateProfile({ brandId: brand.id, ...changed }).unwrap();
+      // A backend without PAN on this endpoint ignores it silently; say so.
+      if ('pan' in changed && saved.pan !== changed.pan) {
+        toast.error('PAN was not saved. The API needs to be updated.');
+        return;
+      }
+      toast.success('Profile saved');
+      setEditing(false);
+    } catch {
+      // shown inline from saveError
+    }
+  };
 
   const handleRetry = async () => {
     try {
@@ -41,7 +65,13 @@ export default function BrandOverviewTab({ brand }) {
         headerAction={!editing && <Button size="sm" variant="secondary" onPress={() => setEditing(true)}>Edit profile</Button>}
       >
         {editing ? (
-          <BrandProfileForm brand={brand} onDone={() => setEditing(false)} />
+          <BrandProfileForm
+            profile={brand}
+            onSave={saveProfile}
+            onCancel={() => setEditing(false)}
+            isSaving={saving}
+            error={saveError}
+          />
         ) : (
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
           {PROFILE_FIELDS.map(([label, key]) => (

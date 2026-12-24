@@ -47,9 +47,12 @@ import {
     useUploadInvoiceLogoMutation,
     useGetUserPreferencesQuery,
     useUpdateUserPreferencesMutation,
+    useGetOnboardingQuery,
 } from '@/redux/services/api';
 
 const can = (user, perms) => perms.some((perm) => hasPermission(user, perm));
+
+const SETUP_HUB_LINK = { href: '/onboarding', title: 'Workspace setup', description: 'Checklist, agreements, documents and go-live' };
 
 /** Every settings sub-page / related admin area, shown only when the user may open it. */
 const HUB_LINKS = [
@@ -63,6 +66,8 @@ const HUB_LINKS = [
         perms: [PERMISSIONS.PAYMENT_PROVIDER_MANAGE_ANY] },
     { href: '/settings/integrations', title: 'Integrations', description: 'Email, SMS, storage, AI, video and Meta providers',
         perms: [PERMISSIONS.INTEGRATION_READ_ANY] },
+    { href: '/settings/api-keys', title: 'API keys', description: 'Publishable keys for your own website',
+        perms: [PERMISSIONS.API_KEY_MANAGE_ANY] },
     { href: '/settings/trends', title: 'Trends settings', description: 'Trend sources and topic configuration',
         perms: [PERMISSIONS.SETTINGS_READ] },
     { href: '/whatsapp', title: 'WhatsApp automation', description: 'Follow-ups, review requests, campaigns and conversations',
@@ -79,7 +84,12 @@ const HUB_LINKS = [
 export default function SettingsPage() {
     const { user } = useSelector((state) => state.auth);
     const [activeTab, setActiveTab] = useState('general');
-    const visibleHubLinks = HUB_LINKS.filter((item) => can(user, item.perms));
+    // Only brands with an onboarding record have a setup checklist.
+    const { data: onboarding, error: onboardingError } = useGetOnboardingQuery();
+    const visibleHubLinks = [
+        ...(onboarding && !onboardingError ? [SETUP_HUB_LINK] : []),
+        ...HUB_LINKS.filter((item) => can(user, item.perms)),
+    ];
 
     // API hooks
     const { data: invoiceSettings, isLoading: isLoadingInvoice, refetch: refetchInvoice } = useGetInvoiceSettingsQuery();

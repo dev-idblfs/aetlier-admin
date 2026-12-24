@@ -3,7 +3,7 @@
  * values point at pages that do not exist, so the frontend maps each step key to a real page here.
  */
 export const STEP_LINKS = {
-  business_tax: { href: '/settings', label: 'Open clinic and tax settings' },
+  business_tax: { href: '/onboarding#business-profile', label: 'Enter business details' },
   branding: { href: '/settings', label: 'Open clinic information' },
   locations_hours: { href: '/settings', label: 'Open clinic information' },
   staff_roles: { href: '/users', label: 'Manage staff' },

@@ -10,6 +10,7 @@ import { ListPageLayout, StatusBadge } from '@/components/ui';
 import ApiErrorNotice from '@/components/platform/ApiErrorNotice';
 import SetupStepsCard from '@/features/onboarding/components/SetupStepsCard';
 import AgreementsCard from '@/features/onboarding/components/AgreementsCard';
+import BusinessProfileCard from '@/features/onboarding/components/BusinessProfileCard';
 import BrandDocumentsCard from '@/features/onboarding/components/BrandDocumentsCard';
 import GoLiveCard from '@/features/onboarding/components/GoLiveCard';
 import { humanize } from '@/features/platform/format';
@@ -34,6 +35,7 @@ export default function OnboardingPage() {
           </div>
           <SetupStepsCard steps={data.steps} />
           <AgreementsCard agreements={data.agreements} />
+          <BusinessProfileCard />
           <BrandDocumentsCard />
           <GoLiveCard blockers={data.go_live_blockers} request={data.go_live_request} brandStatus={data.brand.status} />
         </div>

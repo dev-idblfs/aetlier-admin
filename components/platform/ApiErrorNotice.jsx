@@ -17,6 +17,11 @@ import {
 /** Human text for backend error codes. Unknown codes are shown as sent. */
 const ERROR_TEXT = {
   mfa_required: 'Turn on two-factor sign-in for your account to use the platform console.',
+  mfa_verification_required: 'Your authenticator code is needed. Repeat the action to be asked again.',
+  document_not_found: 'Document not found.',
+  document_download_failed: 'The file could not be read from storage. Try again.',
+  profile_locked: 'Business details can only be changed during onboarding.',
+  legal_name_required: 'Legal name is required.',
   not_a_platform_operator: 'Your account is not a platform operator.',
   insufficient_platform_role: 'Your platform role does not allow this action.',
   platform_not_available: 'The platform console is only available on the platform host.',

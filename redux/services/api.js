@@ -18,6 +18,8 @@ import {
   storeRefreshToken,
   usesCookieAuth,
 } from "@/services/sessionApi";
+import { mfaStepUp } from "@/lib/mfaSession";
+import { isMfaVerificationRequired, sendWithMfaStepUp } from "@/lib/mfaStepUp";
 
 const baseQuery = fetchBaseQuery({
   baseUrl: config.apiUrl,
@@ -93,9 +95,18 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
   return result;
 };
 
+// Platform calls need a TOTP-verified token: prompt once, then resend (FormData bodies included).
+// The refusal comes from the route guard, so nothing was written by the first attempt.
+const baseQueryWithMfa = (args, api, extraOptions) =>
+  sendWithMfaStepUp(
+    mfaStepUp,
+    () => baseQueryWithReauth(args, api, extraOptions),
+    (result) => isMfaVerificationRequired(result.error?.status, result.error?.data),
+  );
+
 export const api = createApi({
   reducerPath: "api",
-  baseQuery: baseQueryWithReauth,
+  baseQuery: baseQueryWithMfa,
   // Optimize cache behavior for smooth navigation without refetching
   refetchOnReconnect: true, // Refetch when internet connection is restored
   tagTypes: [
@@ -138,6 +149,7 @@ export const api = createApi({
     "PlatformGrant",
     "PlatformOnboarding",
     "Onboarding",
+    "BrandProfile",
     "BrandIntegration",
     "BrandDocument",
     "BrandBootstrap",
@@ -1321,6 +1333,16 @@ export const api = createApi({
       }),
       invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformOnboarding", id: brandId }],
     }),
+    // The file is an attachment behind auth, so fetch it and hand back an object URL.
+    downloadPlatformDocument: builder.mutation({
+      query: ({ brandId, documentId }) => ({
+        url: `/platform/brands/${brandId}/documents/${documentId}/content`,
+        responseHandler: async (response) =>
+          response.ok
+            ? URL.createObjectURL(await response.blob())
+            : response.json().catch(() => null),
+      }),
+    }),
     createPlatformPlan: builder.mutation({
       query: (body) => ({ url: "/platform/plans", method: "POST", body }),
       invalidatesTags: [{ type: "PlatformPlan", id: "LIST" }],
@@ -1358,6 +1380,15 @@ export const api = createApi({
     getOnboarding: builder.query({
       query: () => "/onboarding",
       providesTags: ["Onboarding"],
+    }),
+    getBusinessProfile: builder.query({
+      query: () => "/onboarding/business-profile",
+      providesTags: ["BrandProfile"],
+    }),
+    updateBusinessProfile: builder.mutation({
+      query: (body) => ({ url: "/onboarding/business-profile", method: "PATCH", body }),
+      // A new GSTIN sends an approved GST certificate back to review.
+      invalidatesTags: ["BrandProfile", "Onboarding", "BrandDocument"],
     }),
     updateOnboardingStep: builder.mutation({
       query: ({ stepKey, action }) => ({
@@ -2180,9 +2211,12 @@ export const {
   useGetPlatformOnboardingQuery,
   useResendPlatformInvitationMutation,
   useReviewPlatformDocumentMutation,
+  useDownloadPlatformDocumentMutation,
   useGetBrandBootstrapQuery,
   useGetOnboardingQuery,
   useUpdateOnboardingStepMutation,
+  useGetBusinessProfileQuery,
+  useUpdateBusinessProfileMutation,
   useAcceptOnboardingAgreementMutation,
   useRequestGoLiveMutation,
   useGetBrandDocumentsQuery,
