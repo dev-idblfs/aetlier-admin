@@ -23,7 +23,7 @@ export default function BusinessProfileCard() {
   };
 
   return (
-    <div id="business-profile">
+    <div id="business-profile" className="scroll-mt-16">
       <SectionCard title="Business details" description="Used on your invoices and checked before go-live.">
         {isLoading && <p className="text-sm text-gray-500">Loading…</p>}
         <ApiErrorNotice error={loadError} title="Business details unavailable" />

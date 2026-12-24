@@ -13,7 +13,7 @@ export const SERVICE_TABS = [
     {
         key: 'pricing',
         label: 'Pricing',
-        fields: ['base_price', 'selling_price', 'price', 'fees'],
+        fields: ['base_price', 'selling_price', 'price', 'fees', 'gst_rate', 'sac_code', 'is_tax_inclusive'],
     },
     {
         key: 'content',

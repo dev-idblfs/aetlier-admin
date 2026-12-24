@@ -115,6 +115,10 @@ export default function ServiceForm({
         is_published: initialData?.is_published ?? false,
         is_bookable_online: initialData?.is_bookable_online ?? true,
         prepay_required: initialData?.prepay_required ?? false,
+        // The API sends the rate as a decimal string such as "18.00".
+        gst_rate: initialData?.gst_rate != null ? String(Number(initialData.gst_rate)) : 'none',
+        sac_code: initialData?.sac_code || '',
+        is_tax_inclusive: initialData?.is_tax_inclusive ?? false,
     };
 
     const methods = useForm({
@@ -232,6 +236,8 @@ export default function ServiceForm({
             keywords: cleanList(data.keywords),
             highlights: cleanList(data.highlights),
             gallery: cleanList(data.gallery),
+            gst_rate: data.gst_rate === 'none' ? null : Number(data.gst_rate),
+            sac_code: blankToNull(data.sac_code),
             session_count: data.session_count === '' || data.session_count == null ? null : Number(data.session_count),
             sort_order: data.sort_order === '' || data.sort_order == null ? undefined : Number(data.sort_order),
             faqs: (data.faqs || [])

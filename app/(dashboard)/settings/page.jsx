@@ -60,6 +60,8 @@ const HUB_LINKS = [
         perms: [PERMISSIONS.NAVIGATION_VIEW, PERMISSIONS.ROLE_UPDATE] },
     { href: '/settings/mobile-home', title: 'Mobile home', description: 'Mobile app banners and promotions',
         perms: [PERMISSIONS.MOBILE_PROMOTION_READ, PERMISSIONS.SETTINGS_READ] },
+    { href: '/settings/booking-hours', title: 'Booking hours', description: 'Daily window in which online booking offers slots',
+        perms: [PERMISSIONS.SETTINGS_READ] },
     { href: '/settings/features', title: 'Feature switches', description: 'Turn verticals, online payments and pay-at-collection on or off per app',
         perms: [PERMISSIONS.SETTINGS_READ] },
     { href: '/settings/payments', title: 'Payment gateway', description: 'Active provider and credentials (keys are never shown back)',

@@ -150,6 +150,7 @@ export const api = createApi({
     "PlatformOnboarding",
     "Onboarding",
     "BrandProfile",
+    "BookingHours",
     "BrandIntegration",
     "BrandDocument",
     "BrandBootstrap",
@@ -1381,6 +1382,14 @@ export const api = createApi({
       query: () => "/onboarding",
       providesTags: ["Onboarding"],
     }),
+    getBookingHours: builder.query({
+      query: () => "/settings/booking-hours",
+      providesTags: ["BookingHours"],
+    }),
+    updateBookingHours: builder.mutation({
+      query: (body) => ({ url: "/settings/booking-hours", method: "PUT", body }),
+      invalidatesTags: ["BookingHours"],
+    }),
     getBusinessProfile: builder.query({
       query: () => "/onboarding/business-profile",
       providesTags: ["BrandProfile"],
@@ -2215,6 +2224,8 @@ export const {
   useGetBrandBootstrapQuery,
   useGetOnboardingQuery,
   useUpdateOnboardingStepMutation,
+  useGetBookingHoursQuery,
+  useUpdateBookingHoursMutation,
   useGetBusinessProfileQuery,
   useUpdateBusinessProfileMutation,
   useAcceptOnboardingAgreementMutation,

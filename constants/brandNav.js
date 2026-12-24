@@ -1,6 +1,6 @@
 /**
- * Brand admin pages the server menu does not list yet. The sidebar adds them to the Settings
- * section; an item the server already sends is not repeated.
+ * Brand admin pages the sidebar adds to the Settings section when the server menu does not send
+ * them (the default brand's menu does not). An item the server already sends is not repeated.
  */
 export const BRAND_NAV_ITEMS = [
   { label: 'Integrations', href: '/settings/integrations', icon: 'Plug' },
