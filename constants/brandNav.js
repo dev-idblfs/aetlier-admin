@@ -3,6 +3,7 @@
  * them (the default brand's menu does not). An item the server already sends is not repeated.
  */
 export const BRAND_NAV_ITEMS = [
+  { label: 'Features', href: '/settings/features', icon: 'Settings' },
   { label: 'Integrations', href: '/settings/integrations', icon: 'Plug' },
   { label: 'API keys', href: '/settings/api-keys', icon: 'Key' },
 ];

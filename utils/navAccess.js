@@ -4,6 +4,7 @@
 import { isSuperAdmin } from '@/utils/permissions';
 import { resolveAdminRouteAccess } from '@/utils/routeAccess';
 import { MODULE_BY_HREF } from '@/constants/planModules';
+import { filterNavTree } from '@/lib/features';
 
 export function canAccessNavHref(href, user) {
   if (!user || !href) return false;
@@ -69,16 +70,8 @@ export function filterNavItemsByPlan(items, planModules) {
     );
     return key ? MODULE_BY_HREF[key] : null;
   };
-  const result = [];
-  for (const item of items) {
-    const moduleKey = item.href ? moduleFor(item.href) : null;
-    const hidden = moduleKey !== null && !included.has(moduleKey);
-    const children = item.children?.length ? filterNavItemsByPlan(item.children, planModules) : [];
-    if (children.length > 0) {
-      result.push({ ...item, href: hidden ? null : item.href, children });
-    } else if (item.href && !hidden) {
-      result.push({ ...item, children: undefined });
-    }
-  }
-  return result;
+  return filterNavTree(items, (href) => {
+    const moduleKey = moduleFor(href);
+    return moduleKey !== null && !included.has(moduleKey);
+  });
 }

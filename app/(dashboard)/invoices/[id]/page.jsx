@@ -48,6 +48,7 @@ import {
 import { formatDate } from '@/utils/dateFormatters';
 import { resolveInvoiceBalance } from '@/utils/invoice/calculations';
 import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
+import useBrandFeatures from '@/hooks/useBrandFeatures';
 
 const ISSUE_CHANNELS = [
     { key: 'in_person', label: 'Handed over in person' },
@@ -65,7 +66,8 @@ export default function InvoiceDetailPage({ params }) {
     const canSend = hasPermission(user, PERMISSIONS.INVOICE_SEND);
     const canRecordPayment = hasPermission(user, PERMISSIONS.INVOICE_PAYMENT_RECORD);
     const canCancel = hasPermission(user, PERMISSIONS.INVOICE_DELETE);
-    const canViewWallet = hasPermission(user, PERMISSIONS.COIN_WALLET_READ_ANY);
+    const { isOn } = useBrandFeatures();
+    const canViewWallet = hasPermission(user, PERMISSIONS.COIN_WALLET_READ_ANY) && isOn('coins');
 
     const [cancelInvoice, { isLoading: isCancelling }] = useCancelInvoiceMutation();
     const [sendInvoice, { isLoading: isSending }] = useSendInvoiceMutation();

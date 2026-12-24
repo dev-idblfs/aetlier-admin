@@ -20,6 +20,7 @@ import {
 } from "@/services/sessionApi";
 import { mfaStepUp } from "@/lib/mfaSession";
 import { isMfaVerificationRequired, sendWithMfaStepUp } from "@/lib/mfaStepUp";
+import { withReadablePlanError } from "@/lib/apiErrors";
 
 const baseQuery = fetchBaseQuery({
   baseUrl: config.apiUrl,
@@ -97,11 +98,13 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
 
 // Platform calls need a TOTP-verified token: prompt once, then resend (FormData bodies included).
 // The refusal comes from the route guard, so nothing was written by the first attempt.
-const baseQueryWithMfa = (args, api, extraOptions) =>
-  sendWithMfaStepUp(
-    mfaStepUp,
-    () => baseQueryWithReauth(args, api, extraOptions),
-    (result) => isMfaVerificationRequired(result.error?.status, result.error?.data),
+const baseQueryWithMfa = async (args, api, extraOptions) =>
+  withReadablePlanError(
+    await sendWithMfaStepUp(
+      mfaStepUp,
+      () => baseQueryWithReauth(args, api, extraOptions),
+      (result) => isMfaVerificationRequired(result.error?.status, result.error?.data),
+    ),
   );
 
 export const api = createApi({
@@ -148,6 +151,9 @@ export const api = createApi({
     "PlatformUsage",
     "PlatformGrant",
     "PlatformOnboarding",
+    "PlatformFeatureLimit",
+    "BrandFeature",
+    "FeatureFlag",
     "Onboarding",
     "BrandProfile",
     "BookingHours",
@@ -1372,6 +1378,24 @@ export const api = createApi({
     }),
 
     // =========================================================================
+    // BRAND FEATURES (on/off + reward values) and the platform's limits on them
+    getBrandFeatures: builder.query({
+      query: () => "/settings/features",
+      providesTags: ["BrandFeature"],
+    }),
+    updateBrandFeature: builder.mutation({
+      query: ({ key, ...body }) => ({ url: `/settings/features/${key}`, method: "PATCH", body }),
+      invalidatesTags: ["BrandFeature", { type: "FeatureFlag", id: "LIST" }, "Onboarding", "Navigation"],
+    }),
+    getPlatformFeatureLimits: builder.query({
+      query: () => "/platform/feature-limits",
+      providesTags: ["PlatformFeatureLimit"],
+    }),
+    updatePlatformFeatureLimit: builder.mutation({
+      query: ({ key, ...body }) => ({ url: `/platform/feature-limits/${key}`, method: "PUT", body }),
+      invalidatesTags: ["PlatformFeatureLimit", "BrandFeature"],
+    }),
+
     // BRAND SETUP (brand admin; backend /api/onboarding, /api/documents, /api/integrations)
     // =========================================================================
     getBrandBootstrap: builder.query({
@@ -2223,6 +2247,10 @@ export const {
   useDownloadPlatformDocumentMutation,
   useGetBrandBootstrapQuery,
   useGetOnboardingQuery,
+  useGetBrandFeaturesQuery,
+  useUpdateBrandFeatureMutation,
+  useGetPlatformFeatureLimitsQuery,
+  useUpdatePlatformFeatureLimitMutation,
   useUpdateOnboardingStepMutation,
   useGetBookingHoursQuery,
   useUpdateBookingHoursMutation,

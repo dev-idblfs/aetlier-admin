@@ -62,6 +62,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '@/redux/slices/authSlice';
 import { useGetBrandBootstrapQuery, useGetNavigationQuery, useGetOnboardingQuery } from '@/redux/services/api';
 import { filterNavItemsByPermission, filterNavItemsByPlan, withUserPermissions } from '@/utils/navAccess';
+import { filterNavItemsByFeature } from '@/lib/features';
+import useBrandFeatures from '@/hooks/useBrandFeatures';
 import { usePlatformHost } from '@/lib/platformHost';
 import { PLATFORM_NAV_ITEMS } from '@/constants/platformNav';
 import { addSettingsNavItems, BRAND_NAV_ITEMS, SETUP_NAV_ITEM } from '@/constants/brandNav';
@@ -233,6 +235,7 @@ export default function Sidebar() {
     // 404 for the default brand and 403 without onboarding access: no Setup item then.
     const { data: onboarding, error: onboardingError } = useGetOnboardingQuery(undefined, { skip: !isAuthenticated || !user });
     const hasSetup = Boolean(onboarding) && !onboardingError;
+    const { features } = useBrandFeatures();
 
     const visibleNavItems = useMemo(() => {
         const authUser = withUserPermissions(user, permissions);
@@ -242,9 +245,9 @@ export default function Sidebar() {
             // wait for the server menu so these are not shown on their own while it loads
             navItems.length ? filterNavItemsByPermission(extras, authUser) : [],
         );
-        const inPlan = filterNavItemsByPlan(permitted, bootstrap?.plan_modules);
+        const inPlan = filterNavItemsByFeature(filterNavItemsByPlan(permitted, bootstrap?.plan_modules), features);
         return onPlatformHost ? [...inPlan, ...PLATFORM_NAV_ITEMS] : inPlan;
-    }, [navItems, user, permissions, bootstrap, onPlatformHost, hasSetup]);
+    }, [navItems, user, permissions, bootstrap, onPlatformHost, hasSetup, features]);
 
     // The most specific matching href wins, so /settings is not active on /settings/payments
     // when both are menu items, and "/" is only active on the dashboard itself.

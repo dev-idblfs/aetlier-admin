@@ -9,6 +9,7 @@ export const STEP_LINKS = {
   staff_roles: { href: '/users', label: 'Manage staff' },
   doctors: { href: '/doctors', label: 'Manage doctors' },
   services: { href: '/services', label: 'Manage services' },
+  features: { href: '/settings/features', label: 'Choose features' },
   integrations: { href: '/settings/integrations', label: 'Connect providers' },
   website_api: { href: '/settings/api-keys', label: 'Manage API keys' },
 };

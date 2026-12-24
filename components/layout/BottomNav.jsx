@@ -19,6 +19,8 @@ import {
 } from '@/lib/icons';
 import { useGetNavigationQuery } from '@/redux/services/api';
 import { filterNavItemsByPermission, withUserPermissions } from '@/utils/navAccess';
+import { filterNavItemsByFeature } from '@/lib/features';
+import useBrandFeatures from '@/hooks/useBrandFeatures';
 
 const ICON_MAP = {
     LayoutDashboard,
@@ -54,9 +56,14 @@ export default function BottomNav() {
         skip: !isAuthenticated || !user,
     });
 
+    const { features } = useBrandFeatures();
+
     const visibleNavItems = useMemo(
-        () => filterNavItemsByPermission(navItems, withUserPermissions(user, permissions)),
-        [navItems, user, permissions],
+        () => filterNavItemsByFeature(
+            filterNavItemsByPermission(navItems, withUserPermissions(user, permissions)),
+            features,
+        ),
+        [navItems, user, permissions, features],
     );
 
     const tabs = flattenNav(visibleNavItems).slice(0, 5);
