@@ -198,6 +198,7 @@ export const PERMISSIONS = {
   INTEGRATIONS_WHATSAPP_UPDATE: "integrations.whatsapp.update.any",
   INTEGRATION_READ_ANY: "integration.read.any",
   INTEGRATION_MANAGE_ANY: "integration.manage.any",
+  API_KEY_MANAGE_ANY: "api_key.manage.any",
   MOBILE_PROMOTION_READ: "mobile.promotion.read.any",
   MOBILE_PROMOTION_CREATE: "mobile.promotion.create.any",
   MOBILE_PROMOTION_UPDATE: "mobile.promotion.update.any",

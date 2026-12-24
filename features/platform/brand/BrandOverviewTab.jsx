@@ -2,12 +2,14 @@
 
 'use client';
 
+import { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/lib/heroui';
 import { Alert, SectionCard, StatusBadge } from '@/components/ui';
 import ApiErrorNotice from '@/components/platform/ApiErrorNotice';
 import { formatDateTime, humanize } from '@/features/platform/format';
 import { useGetPlatformProvisioningRunsQuery, useRetryPlatformProvisioningMutation } from '@/redux/services/api';
+import BrandProfileForm from './BrandProfileForm';
 
 const PROFILE_FIELDS = [
   ['Legal name', 'legal_name'], ['Trade name', 'trade_name'], ['Slug', 'slug'], ['Schema', 'schema_name'],
@@ -20,6 +22,7 @@ const RUN_BADGE = { succeeded: 'active', failed: 'cancelled', running: 'pending'
 
 export default function BrandOverviewTab({ brand }) {
   const { data: runs = [], error, isLoading } = useGetPlatformProvisioningRunsQuery(brand.id);
+  const [editing, setEditing] = useState(false);
   const [retry, { isLoading: retrying, error: retryError }] = useRetryPlatformProvisioningMutation();
 
   const handleRetry = async () => {
@@ -33,7 +36,13 @@ export default function BrandOverviewTab({ brand }) {
 
   return (
     <div className="space-y-4">
-      <SectionCard title="Profile">
+      <SectionCard
+        title="Profile"
+        headerAction={!editing && <Button size="sm" variant="secondary" onPress={() => setEditing(true)}>Edit profile</Button>}
+      >
+        {editing ? (
+          <BrandProfileForm brand={brand} onDone={() => setEditing(false)} />
+        ) : (
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
           {PROFILE_FIELDS.map(([label, key]) => (
             <div key={key}>
@@ -42,6 +51,7 @@ export default function BrandOverviewTab({ brand }) {
             </div>
           ))}
         </dl>
+        )}
       </SectionCard>
 
       <SectionCard

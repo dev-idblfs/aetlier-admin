@@ -137,12 +137,11 @@ export const api = createApi({
     "PlatformUsage",
     "PlatformGrant",
     "PlatformOnboarding",
-    "PlatformInvoice",
-    "PlatformSettings",
     "Onboarding",
     "BrandIntegration",
     "BrandDocument",
     "BrandBootstrap",
+    "BrandApiKey",
   ],
 
   endpoints: (builder) => ({
@@ -1322,49 +1321,31 @@ export const api = createApi({
       }),
       invalidatesTags: (_r, _e, { brandId }) => [{ type: "PlatformOnboarding", id: brandId }],
     }),
-    getPlatformInvoices: builder.query({
-      query: (params = {}) => ({ url: "/platform/invoices", params }),
-      providesTags: [{ type: "PlatformInvoice", id: "LIST" }],
+    createPlatformPlan: builder.mutation({
+      query: (body) => ({ url: "/platform/plans", method: "POST", body }),
+      invalidatesTags: [{ type: "PlatformPlan", id: "LIST" }],
     }),
-    getPlatformInvoice: builder.query({
-      query: (invoiceId) => `/platform/invoices/${invoiceId}`,
-      providesTags: (_r, _e, invoiceId) => [{ type: "PlatformInvoice", id: invoiceId }],
+    archivePlatformPlan: builder.mutation({
+      query: (planId) => ({ url: `/platform/plans/${planId}`, method: "DELETE" }),
+      invalidatesTags: [{ type: "PlatformPlan", id: "LIST" }],
     }),
-    recordPlatformPayment: builder.mutation({
-      query: ({ invoiceId, ...body }) => ({ url: `/platform/invoices/${invoiceId}/payments`, method: "POST", body }),
-      invalidatesTags: (_r, _e, { invoiceId }) => [
-        { type: "PlatformInvoice", id: invoiceId },
-        { type: "PlatformInvoice", id: "LIST" },
+    updatePlatformBrandProfile: builder.mutation({
+      query: ({ brandId, ...body }) => ({ url: `/platform/brands/${brandId}/profile`, method: "PATCH", body }),
+      invalidatesTags: (_r, _e, { brandId }) => [
+        { type: "PlatformBrand", id: brandId },
+        { type: "PlatformBrand", id: "LIST" },
       ],
     }),
-    createPlatformCreditNote: builder.mutation({
-      query: ({ invoiceId, ...body }) => ({ url: `/platform/invoices/${invoiceId}/credit-notes`, method: "POST", body }),
-      invalidatesTags: (_r, _e, { invoiceId }) => [
-        { type: "PlatformInvoice", id: invoiceId },
-        { type: "PlatformInvoice", id: "LIST" },
+    rejectPlatformGoLive: builder.mutation({
+      query: ({ brandId, reason }) => ({
+        url: `/platform/brands/${brandId}/go-live-rejections`,
+        method: "POST",
+        body: { reason },
+      }),
+      invalidatesTags: (_r, _e, { brandId }) => [
+        { type: "PlatformOnboarding", id: brandId },
+        { type: "PlatformBrand", id: brandId },
       ],
-    }),
-    getPlatformSettings: builder.query({
-      query: () => "/platform/settings",
-      providesTags: [{ type: "PlatformSettings", id: "SINGLE" }],
-    }),
-    putPlatformSettings: builder.mutation({
-      query: (body) => ({ url: "/platform/settings", method: "PUT", body }),
-      invalidatesTags: [{ type: "PlatformSettings", id: "SINGLE" }],
-    }),
-
-    // GET /platform/invoices/:id/pdf - blob URL for an inline PDF (lazy; open in a new tab)
-    getPlatformInvoicePdfUrl: builder.query({
-      query: (invoiceId) => `/platform/invoices/${invoiceId}/pdf`,
-      responseHandler: async (response) => {
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          return {
-            error: { status: response.status, data: { detail: errorData.detail || `HTTP ${response.status}` } },
-          };
-        }
-        return URL.createObjectURL(await response.blob());
-      },
     }),
 
     // =========================================================================
@@ -1401,6 +1382,21 @@ export const api = createApi({
     uploadBrandDocument: builder.mutation({
       query: (formData) => ({ url: "/documents", method: "POST", body: formData }),
       invalidatesTags: ["BrandDocument", "Onboarding"],
+    }),
+    getBrandApiKeys: builder.query({
+      query: () => "/api-keys",
+      providesTags: ["BrandApiKey"],
+    }),
+    issueBrandApiKey: builder.mutation({
+      query: (body) => ({ url: "/api-keys", method: "POST", body }),
+      invalidatesTags: ["BrandApiKey"],
+    }),
+    revokeBrandApiKey: builder.mutation({
+      query: (keyId) => ({ url: `/api-keys/${keyId}`, method: "DELETE" }),
+      invalidatesTags: ["BrandApiKey"],
+    }),
+    getBrandInvitation: builder.query({
+      query: (token) => `/invitations/${token}`,
     }),
     acceptBrandInvitation: builder.mutation({
       query: ({ token, ...body }) => ({ url: `/invitations/${token}/acceptance`, method: "POST", body }),
@@ -2184,13 +2180,6 @@ export const {
   useGetPlatformOnboardingQuery,
   useResendPlatformInvitationMutation,
   useReviewPlatformDocumentMutation,
-  useGetPlatformInvoicesQuery,
-  useGetPlatformInvoiceQuery,
-  useRecordPlatformPaymentMutation,
-  useCreatePlatformCreditNoteMutation,
-  useGetPlatformSettingsQuery,
-  usePutPlatformSettingsMutation,
-  useLazyGetPlatformInvoicePdfUrlQuery,
   useGetBrandBootstrapQuery,
   useGetOnboardingQuery,
   useUpdateOnboardingStepMutation,
@@ -2198,6 +2187,14 @@ export const {
   useRequestGoLiveMutation,
   useGetBrandDocumentsQuery,
   useUploadBrandDocumentMutation,
+  useCreatePlatformPlanMutation,
+  useArchivePlatformPlanMutation,
+  useUpdatePlatformBrandProfileMutation,
+  useRejectPlatformGoLiveMutation,
+  useGetBrandApiKeysQuery,
+  useIssueBrandApiKeyMutation,
+  useRevokeBrandApiKeyMutation,
+  useGetBrandInvitationQuery,
   useAcceptBrandInvitationMutation,
   useGetIntegrationsQuery,
   useGetIntegrationQuery,

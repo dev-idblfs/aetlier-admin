@@ -62,14 +62,3 @@ export const MODULE_KEYS = [
 export const LIMIT_KEYS = [
   'doctors', 'staff_users', 'locations', 'monthly_appointments', 'monthly_whatsapp_messages', 'storage_gb',
 ];
-
-export const SAAS_PAYMENT_MODE_OPTIONS = [
-  'bank_transfer', 'neft', 'rtgs', 'upi', 'cheque', 'card', 'cash', 'other',
-].map((value) => ({ value, label: value.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) }));
-
-export const SAAS_INVOICE_STATUS_OPTIONS = [
-  { value: 'issued', label: 'Issued' },
-  { value: 'partially_paid', label: 'Partially paid' },
-  { value: 'paid', label: 'Paid' },
-  { value: 'void', label: 'Void' },
-];

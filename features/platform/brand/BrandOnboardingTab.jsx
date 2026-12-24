@@ -11,9 +11,41 @@ import { DOCUMENT_KIND_LABEL } from '@/features/platform/constants';
 import { formatDate, humanize } from '@/features/platform/format';
 import {
   useGetPlatformOnboardingQuery,
+  useRejectPlatformGoLiveMutation,
   useResendPlatformInvitationMutation,
   useReviewPlatformDocumentMutation,
 } from '@/redux/services/api';
+
+function GoLiveRejectForm({ brandId }) {
+  const [reason, setReason] = useState('');
+  const [open, setOpen] = useState(false);
+  const [reject, { isLoading, error }] = useRejectPlatformGoLiveMutation();
+
+  const handleReject = async () => {
+    try {
+      await reject({ brandId, reason: reason.trim() }).unwrap();
+      toast.success('Go-live rejected. The brand has been returned to onboarding.');
+      setReason('');
+      setOpen(false);
+    } catch {
+      // shown inline from error
+    }
+  };
+
+  if (!open) {
+    return <Button size="sm" variant="secondary" color="danger" onPress={() => setOpen(true)}>Reject go-live</Button>;
+  }
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-end gap-2">
+        <Input label="Reason shown to the brand admin" value={reason} onValueChange={setReason} className="flex-1 min-w-60" />
+        <Button size="sm" color="danger" isLoading={isLoading} isDisabled={!reason.trim()} onPress={handleReject}>Confirm rejection</Button>
+        <Button size="sm" variant="secondary" onPress={() => setOpen(false)}>Cancel</Button>
+      </div>
+      <ApiErrorNotice error={error} title="Rejection not saved" />
+    </div>
+  );
+}
 
 const STEP_BADGE = { done: 'active', skipped: 'draft', blocked: 'cancelled', pending: 'pending' };
 const DOC_BADGE = { approved: 'active', rejected: 'cancelled', pending: 'pending' };
@@ -105,9 +137,13 @@ export default function BrandOnboardingTab({ brand }) {
     <div className="space-y-4">
       <SectionCard title="Go-live" description="A go-live request from the brand admin, and what still blocks it.">
         {request ? (
-          <p className="text-sm text-gray-700">
-            Request: <StatusBadge status={request.status === 'pending' ? 'pending' : 'active'} label={humanize(request.status)} /> · {formatDate(request.requested_at)}
-          </p>
+          <div className="space-y-2 text-sm text-gray-700">
+            <p>
+              Request: <StatusBadge status={request.status === 'pending' ? 'pending' : 'active'} label={humanize(request.status)} /> · {formatDate(request.requested_at)}
+            </p>
+            {request.reject_reason && <p className="text-xs text-danger-700">Last rejection: {request.reject_reason}</p>}
+            {request.status === 'pending' && <GoLiveRejectForm brandId={brand.id} />}
+          </div>
         ) : (
           <p className="text-sm text-gray-500">No go-live request yet.</p>
         )}

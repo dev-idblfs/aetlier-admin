@@ -10,12 +10,12 @@ export const STEP_LINKS = {
   doctors: { href: '/doctors', label: 'Manage doctors' },
   services: { href: '/services', label: 'Manage services' },
   integrations: { href: '/settings/integrations', label: 'Connect providers' },
-  website_api: null,
+  website_api: { href: '/settings/api-keys', label: 'Manage API keys' },
 };
 
-/** Shown instead of a link where no brand-side page exists yet. */
+/** Extra guidance shown under a step title. */
 export const STEP_NOTES = {
-  website_api: 'Aetlier issues your publishable key. Ask your account manager, then set the allowed origins.',
+  website_api: 'Issue a publishable key for your website and list the origins it may call from.',
 };
 
 export const DOCUMENT_KIND_OPTIONS = [
