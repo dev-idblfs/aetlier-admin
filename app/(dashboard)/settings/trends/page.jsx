@@ -35,7 +35,7 @@ const EMPTY = {
   approved_claims: '',
   instagram_hashtags: '',
   sources: Object.fromEntries(SOURCE_KEYS.map((k) => [k, { enabled: true, daily_cap: DEFAULT_CAP[k] }])),
-  schedule: { run_time_ist: '06:00', ideas_per_run: 3 },
+  schedule: { run_time_ist: '06:00', ideas_per_run: 6 },
   language: 'hinglish',
   video_prompt_template: '',
   approvers: '',
@@ -252,11 +252,11 @@ export default function TrendSettingsPage() {
             </label>
             <label className="block">
               <span className="text-sm font-medium text-default-800">Reel ideas per run</span>
-              <span className="block text-xs text-default-500">Between 3 and 5</span>
+              <span className="block text-xs text-default-500">Between 3 and 9, shared equally across the top 3 trends</span>
               <input
                 type="number"
                 min={3}
-                max={5}
+                max={9}
                 className="mt-1.5 block min-h-11 w-full min-w-0 rounded-lg border border-default-200 bg-content1 p-2.5"
                 value={form.schedule.ideas_per_run}
                 onChange={(e) => set('schedule', { ...form.schedule, ideas_per_run: Number(e.target.value) })}

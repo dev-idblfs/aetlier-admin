@@ -58,11 +58,11 @@ test('JSON text, fenced JSON and invalid JSON are handled', () => {
   assert.match(broken.errors[0], /^Invalid JSON/);
 });
 
-test('reel output needs between 3 and 5 ideas', () => {
+test('reel output needs between 3 and 9 ideas', () => {
   assert.equal(parseAgentJson({ ideas: [idea(), idea()] }, reelOutputSchema).ok, false);
   assert.equal(parseAgentJson({ ideas: [idea(), idea(), idea()] }, reelOutputSchema).ok, true);
   assert.equal(
-    parseAgentJson({ ideas: Array.from({ length: 6 }, () => idea()) }, reelOutputSchema).ok,
+    parseAgentJson({ ideas: Array.from({ length: 10 }, () => idea()) }, reelOutputSchema).ok,
     false,
   );
 });
