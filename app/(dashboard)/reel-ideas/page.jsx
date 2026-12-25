@@ -20,9 +20,10 @@ export default function ReelIdeasPage() {
   const [saveError, setSaveError] = useState('');
   const [sort, setSort] = useState('virality');
   const [onlyHigh, setOnlyHigh] = useState(false);
+  const [latestOnly, setLatestOnly] = useState(true);
 
   const { data, isLoading, error } = useGetReelIdeasQuery(
-    { status, sort, ...(onlyHigh ? { min_virality: 7 } : {}) },
+    { status, sort, latest_run: latestOnly, ...(onlyHigh ? { min_virality: 7 } : {}) },
     { skip: !canView },
   );
   const [updateIdea, { isLoading: isSaving }] = useUpdateReelIdeaMutation();
@@ -103,6 +104,15 @@ export default function ReelIdeasPage() {
               />
               <span>Virality 7+ only</span>
             </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-primary-600"
+                checked={latestOnly}
+                onChange={(e) => setLatestOnly(e.target.checked)}
+              />
+              <span>Latest run only</span>
+            </label>
           </div>
 
           <label className="flex items-start gap-2 text-sm text-default-700">
@@ -137,7 +147,9 @@ export default function ReelIdeasPage() {
             <p className="text-sm text-default-600">
               {blockedCount > 0 && !showBlocked
                 ? `All ${blockedCount} idea${blockedCount === 1 ? ' here is' : 's here are'} blocked by the claims policy. Tick "Show ideas blocked by the claims policy" to review them.`
-                : activeTab?.empty}
+                : latestOnly
+                  ? 'Nothing here from the latest run. Untick "Latest run only" to see older ideas.'
+                  : activeTab?.empty}
             </p>
           </div>
         )}
