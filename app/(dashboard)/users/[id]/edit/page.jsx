@@ -1,5 +1,6 @@
 'use client';
 
+import { bookingHref } from '@/features/appointments/bookingLink';
 import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -147,6 +148,9 @@ export default function EditUserPage() {
                       meta: 'List',
                   },
               ]
+            : []),
+        ...(user.user_type !== 'DOCTOR' && hasPermission(authUser, PERMISSIONS.APPOINTMENT_CREATE)
+            ? [{ label: 'Book appointment', href: bookingHref(userId), meta: 'Create' }]
             : []),
         ...(hasPermission(authUser, PERMISSIONS.INVOICE_CREATE)
             ? [{ label: 'New invoice', href: `/invoices/new?customer_id=${userId}`, meta: 'Create' }]

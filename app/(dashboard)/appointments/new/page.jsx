@@ -1,9 +1,10 @@
 'use client';
 
+import { readBookingDraft } from '@/features/appointments/bookingLink';
 import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 export const dynamic = 'force-dynamic';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { Save } from '@/lib/icons';
@@ -36,6 +37,8 @@ import {
   useGetDoctorServicesQuery,
   useGetAppointmentDateAvailabilityQuery,
   useLazySearchCustomersQuery,
+  useGetCustomerQuery,
+  useGetUserQuery,
   useCreateCustomerMutation,
 } from '@/redux/services/api';
 import {
@@ -139,6 +142,18 @@ export default function NewAppointmentPage() {
   );
   const createPatient = (data) => createCustomer(data).unwrap();
 
+  // "Book appointment" on a user, customer, lead or chat links here with ?patient_id=.
+  const patientId = searchParams.get('patient_id') || '';
+  const canViewCustomers = hasAnyPermission(authUser, [PERMISSIONS.CUSTOMER_VIEW_ANY]);
+  const canReadUsers = hasAnyPermission(authUser, [PERMISSIONS.USER_READ_ANY]);
+  const { data: customerRecord, isError: customerFailed } = useGetCustomerQuery(patientId, {
+    skip: !patientId || !canViewCustomers,
+  });
+  const { data: userRecord } = useGetUserQuery(patientId, {
+    skip: !patientId || !canReadUsers || (canViewCustomers && !customerFailed),
+  });
+  const prefilled = useRef(false);
+
   // New bookings: only doctors who can take appointments (backend enforces this too).
   const { data: doctorsData } = useGetDoctorsQuery({ is_active: true }, { skip: !canReadDoctors });
   const [createAppointment, { isLoading }] = useCreateAppointmentMutation();
@@ -233,6 +248,22 @@ export default function NewAppointmentPage() {
     setValue('patient_address', row.address || '');
     toast.success('Patient linked');
   };
+
+  useEffect(() => {
+    if (prefilled.current) return;
+    const record = customerRecord || (userRecord && { ...userRecord, display_name: userRecord.name });
+    if (record) {
+      prefilled.current = true;
+      handleSelectPatient(record);
+    } else if (searchParams.get('draft')) {
+      prefilled.current = true;
+      const draft = readBookingDraft();
+      if (!draft) return;
+      setValue('patient_name', draft.name || '');
+      setValue('patient_phone', draft.phone || '');
+      setValue('patient_email', draft.email || '');
+    }
+  });
 
   const handleClearPatient = () => {
     setLinkedPatient(null);

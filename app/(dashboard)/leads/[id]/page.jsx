@@ -7,6 +7,8 @@
 
 export const dynamic = 'force-dynamic';
 
+import { useEffect } from 'react';
+import { bookingHref, saveBookingDraft } from '@/features/appointments/bookingLink';
 import { useParams, useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -63,6 +65,12 @@ export default function LeadDetailPage() {
     const canCreateAppointment = hasPermission(user, PERMISSIONS.APPOINTMENT_CREATE);
 
     const { data: lead, isLoading, error } = useGetLeadQuery(id, { skip: !id || !canView });
+
+    // A lead without an account hands its details to the booking form.
+    useEffect(() => {
+        if (!lead || lead.user_id || lead.user?.id) return;
+        saveBookingDraft({ name: lead.user?.full_name || lead.user?.name, email: lead.user?.email, phone: lead.user?.phone });
+    }, [lead]);
 
     if (isLoading) {
         return (
@@ -141,7 +149,7 @@ export default function LeadDetailPage() {
                         }]
                         : []),
                     ...(canCreateAppointment
-                        ? [{ label: 'New appointment', href: '/appointments/new', meta: 'Create' }]
+                        ? [{ label: 'Book appointment', href: bookingHref(userId), meta: 'Create' }]
                         : []),
                     { label: 'All leads', href: '/leads', meta: 'List' },
                 ]}

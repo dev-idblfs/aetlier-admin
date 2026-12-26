@@ -1,5 +1,6 @@
 'use client';
 
+import { bookingHref } from '@/features/appointments/bookingLink';
 import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -217,6 +218,9 @@ export default function EditCustomerPage() {
     const relatedItems = [
         ...(canViewInvoices
             ? [{ label: 'Invoices', href: `/invoices?customer_id=${customerId}`, meta: 'List' }]
+            : []),
+        ...(hasPermission(authUser, PERMISSIONS.APPOINTMENT_CREATE)
+            ? [{ label: 'Book appointment', href: bookingHref(customer.user_id || customerId), meta: 'Create' }]
             : []),
         ...(canCreateInvoice
             ? [{ label: 'New invoice', href: `/invoices/new?customer_id=${customerId}`, meta: 'Create' }]

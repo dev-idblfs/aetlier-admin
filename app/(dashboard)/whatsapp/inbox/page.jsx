@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { bookingHref, saveBookingDraft } from '@/features/appointments/bookingLink';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
@@ -246,6 +247,20 @@ function BulkSaveContacts() {
   );
 }
 
+/** Book a visit for the person in this chat, with their details already filled in. */
+function BookButton({ conversation, access, className = '' }) {
+  const router = useRouter();
+  if (!hasPermission(access.user, PERMISSIONS.APPOINTMENT_CREATE)) return null;
+  const contactId = conversation.contact?.id;
+  const book = () => {
+    if (!contactId) saveBookingDraft({ name: conversation.display_name, phone: conversation.phone });
+    router.push(bookingHref(contactId));
+  };
+  return (
+    <Button size="sm" color="primary" className={`min-h-11 shrink-0 ${className}`} onPress={book}>Book appointment</Button>
+  );
+}
+
 function ContactPanel({ conversation, access }) {
   const [run, { isLoading }] = useWorkspaceAction();
   const [notes, setNotes] = useState(conversation.notes || '');
@@ -259,6 +274,7 @@ function ContactPanel({ conversation, access }) {
 
   return (
     <div className="space-y-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <BookButton conversation={conversation} access={access} className="w-full" />
       <div>
         <p className="font-semibold text-gray-900">{conversation.display_name || conversation.phone}</p>
         <p className="text-sm text-gray-500">{conversation.phone}</p>
@@ -343,6 +359,7 @@ function Thread({ id, access, onBack }) {
             <p className="truncate font-semibold text-gray-900">{conversation.display_name || conversation.phone}</p>
             <p className="flex flex-wrap items-center gap-2 text-xs text-gray-500"><StatusChip value={conversation.status} />{conversation.paused && <span className="text-amber-700">Automations paused</span>}</p>
           </div>
+          <BookButton conversation={conversation} access={access} className="xl:hidden" />
           <Button size="sm" variant="flat" className="min-h-11 shrink-0 xl:hidden" onPress={() => setShowContact((v) => !v)}>{showContact ? 'Chat' : 'Contact'}</Button>
         </div>
         {showContact

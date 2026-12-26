@@ -8,21 +8,10 @@
 // Force dynamic rendering - no SSR/static optimization needed for admin
 export const dynamic = 'force-dynamic';
 
+import { bookingHref } from '@/features/appointments/bookingLink';
 import { useState } from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
-import {
-    Contact,
-    Search,
-    Eye,
-    Edit,
-    Trash2,
-    Plus,
-    Building,
-    User,
-    Mail,
-    Phone,
-    Coins,
-} from '@/lib/icons';
+import { Contact, Search, Eye, Edit, Trash2, Plus, Building, User, Mail, Phone, Coins, Calendar } from '@/lib/icons';
 import {
     Button,
     Select,
@@ -107,6 +96,7 @@ export default function CustomersPage() {
     const canCreate = hasPermission(authUser, PERMISSIONS.CUSTOMER_CREATE);
     const canUpdate = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
     const canDelete = hasPermission(authUser, PERMISSIONS.CUSTOMER_DELETE);
+    const canBook = hasPermission(authUser, PERMISSIONS.APPOINTMENT_CREATE);
     const { isOn } = useBrandFeatures();
     const canViewWallet = hasPermission(authUser, PERMISSIONS.COIN_WALLET_READ_ANY) && isOn('coins');
     const canViewInvoices = hasPermission(authUser, PERMISSIONS.INVOICE_VIEW_ANY);
@@ -435,6 +425,7 @@ export default function CustomersPage() {
                 }}
                 actions={[
                     { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: handleViewCustomer },
+                    canBook && { label: 'Book appointment', icon: <Calendar className="w-4 h-4" />, onClick: (row) => router.push(bookingHref(row.id)) },
                     canUsePackages && { label: 'Packages and sittings', onClick: setPackagesCustomer },
                     canViewWallet && { label: 'Coin wallet', icon: <Coins className="w-4 h-4" />, onClick: handleViewWallet },
                     canUpdate && { label: 'Edit', icon: <Edit className="w-4 h-4" />, onClick: handleEditCustomer },
@@ -638,7 +629,13 @@ export default function CustomersPage() {
                 onOpenChange={onDetailOpenChange}
                 title="Customer Details"
                 actions={
-                    canUpdate ? (
+                    <>
+                    {canBook && selectedCustomer ? (
+                        <Button variant="flat" className="w-full sm:w-auto" startContent={<Calendar className="w-4 h-4" />} onPress={() => router.push(bookingHref(selectedCustomer.id))}>
+                            Book appointment
+                        </Button>
+                    ) : null}
+                    {canUpdate ? (
                         <Button
                             color="primary"
                             startContent={<Edit className="w-4 h-4" />}
@@ -647,7 +644,8 @@ export default function CustomersPage() {
                         >
                             Edit Customer
                         </Button>
-                    ) : null
+                    ) : null}
+                    </>
                 }
             >
                 {selectedCustomer && (

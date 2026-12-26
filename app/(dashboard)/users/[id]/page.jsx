@@ -4,11 +4,12 @@
  */
 'use client';
 
+import { bookingHref } from '@/features/appointments/bookingLink';
 import { Suspense, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { Avatar, Button, Spinner, Tab, Tabs } from '@/lib/heroui';
-import { Edit, Shield, User as UserIcon } from '@/lib/icons';
+import { Edit, Shield, User as UserIcon, Calendar } from '@/lib/icons';
 import {
     Alert,
     DetailRow,
@@ -78,7 +79,7 @@ function ProfileTab({ user, canViewAppointments, canViewInvoices, canCreateAppoi
                         {canCreateAppointment ? (
                             <div className="rounded-lg bg-gray-50 p-3">
                                 <p className="mb-1 text-xs text-gray-500">Book a visit</p>
-                                <EntityLink href="/appointments/new" className="text-sm">New appointment</EntityLink>
+                                <EntityLink href={bookingHref(user.id)} className="text-sm">Book appointment</EntityLink>
                             </div>
                         ) : null}
                     </div>
@@ -132,11 +133,20 @@ function UserDetail() {
             title={user.name || user.email}
             breadcrumbs={[{ label: 'Users', href: '/users' }, { label: user.name || user.email }]}
             cancelHref="/users"
-            actions={canEdit ? (
-                <Button size="sm" variant="flat" className="min-h-11" startContent={<Edit className="h-4 w-4" />} onPress={() => router.push(`/users/${id}/edit`)}>
-                    Edit profile
-                </Button>
-            ) : null}
+            actions={(
+                <>
+                    {canCreateAppointment && user.user_type !== 'DOCTOR' ? (
+                        <Button size="sm" color="primary" className="min-h-11" startContent={<Calendar className="h-4 w-4" />} onPress={() => router.push(bookingHref(user.id))}>
+                            Book appointment
+                        </Button>
+                    ) : null}
+                    {canEdit ? (
+                        <Button size="sm" variant="flat" className="min-h-11" startContent={<Edit className="h-4 w-4" />} onPress={() => router.push(`/users/${id}/edit`)}>
+                            Edit profile
+                        </Button>
+                    ) : null}
+                </>
+            )}
         >
             <div className="mb-4 flex items-center gap-3 sm:gap-4">
                 <Avatar src={user.picture || undefined} name={user.name || user.email} className="h-14 w-14 shrink-0" />

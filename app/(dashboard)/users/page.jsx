@@ -5,20 +5,11 @@
 
 'use client';
 
+import { bookingHref } from '@/features/appointments/bookingLink';
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import {
-    Shield,
-    Eye,
-    Edit,
-    Trash2,
-    UserPlus,
-    Key,
-    Download,
-    Upload,
-    Coins,
-} from '@/lib/icons';
+import { Shield, Eye, Edit, Trash2, UserPlus, Key, Download, Upload, Coins, Calendar } from '@/lib/icons';
 import {
     Button,
     Select,
@@ -76,6 +67,7 @@ export default function UsersPage() {
 
     const authUser = useSelector((s) => s.auth.user);
     const canDelete = hasPermission(authUser, PERMISSIONS.USER_DELETE);
+    const canBook = hasPermission(authUser, PERMISSIONS.APPOINTMENT_CREATE);
     const canCreate = hasPermission(authUser, PERMISSIONS.USER_CREATE);
     const canUpdate = hasPermission(authUser, PERMISSIONS.USER_UPDATE_ANY);
     const canView = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
@@ -425,6 +417,9 @@ export default function UsersPage() {
                 }}
                 actions={[
                     { key: 'view', label: 'View details', icon: <Eye className="w-4 h-4" />, onClick: handleViewDetails },
+                    ...(canBook
+                        ? [{ key: 'book', label: 'Book appointment', icon: <Calendar className="w-4 h-4" />, onClick: (row) => router.push(bookingHref(row.id)) }]
+                        : []),
                     ...(canViewWallet
                         ? [{ key: 'wallet', label: 'Coin wallet', icon: <Coins className="w-4 h-4" />, onClick: handleViewWallet }]
                         : []),
