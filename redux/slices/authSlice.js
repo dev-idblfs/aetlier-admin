@@ -4,9 +4,10 @@
 
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import apiClient from "@/lib/apiClient";
-import { setAccessTokenCookie, removeAccessTokenCookie } from "@/lib/authCookies";
+import { getAccessTokenCookie, setAccessTokenCookie, removeAccessTokenCookie } from "@/lib/authCookies";
 import {
   clearRefreshToken,
+  endSession,
   storeRefreshToken,
   usesCookieAuth,
 } from "@/services/sessionApi";
@@ -79,8 +80,7 @@ export const fetchUserProfile = createAsyncThunk(
 export const logout = createAsyncThunk(
   "auth/logout",
   async ({ returnPath } = {}, { dispatch }) => {
-    // Local admin logout only — do not revoke server sessions or the shared
-    // refresh cookie, so the user can re-enter admin via SSO from www.
+    await endSession(getAccessTokenCookie());
     removeAccessTokenCookie();
     clearRefreshToken();
     dispatch(clearAuth());

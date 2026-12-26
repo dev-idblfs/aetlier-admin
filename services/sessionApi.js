@@ -107,6 +107,29 @@ export async function fetchAuthSession(accessToken) {
   return data;
 }
 
+/**
+ * End this session on the server, which also clears the refresh cookie. Without it
+ * the login page signs straight back in. An expired access token is refreshed once.
+ */
+export async function endSession(accessToken) {
+  const revoke = (token) =>
+    sessionClient.post("/auth/logout", {}, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      timeout: 8000,
+    });
+  try {
+    try {
+      await revoke(accessToken);
+    } catch (error) {
+      if (error.response?.status !== 401) throw error;
+      const refreshed = await refreshAccessToken();
+      await revoke(refreshed?.tokens?.access_token);
+    }
+  } catch {
+    // Signing out here must not depend on the server answering.
+  }
+}
+
 export async function logoutAllSessions(accessToken) {
   await sessionClient.post(
     "/auth/logout/all",
