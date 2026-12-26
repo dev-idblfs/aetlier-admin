@@ -1,5 +1,6 @@
 import axios from "axios";
 import config from "@/config";
+import { clearBookingDraft } from "@/features/appointments/bookingLink";
 
 const sessionClient = axios.create({
   baseURL: config.apiUrl,
@@ -32,6 +33,8 @@ export function getRefreshToken() {
 }
 
 export function clearRefreshToken() {
+  // Every sign-out path comes through here.
+  clearBookingDraft();
   try {
     localStorage.removeItem(REFRESH_KEY);
   } catch {

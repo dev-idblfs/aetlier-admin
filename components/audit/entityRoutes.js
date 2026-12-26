@@ -60,6 +60,7 @@ export const AUDIT_ENTITY_TYPES = [
   { value: 'services', label: 'Services' },
   { value: 'categories', label: 'Categories' },
   { value: 'consultation_sessions', label: 'Consultation sessions' },
+  { value: 'calendar_connection', label: 'Calendar connections' },
   { value: 'roles', label: 'Roles' },
   { value: 'commerce_order', label: 'Lab orders' },
   { value: 'payment', label: 'Payments' },

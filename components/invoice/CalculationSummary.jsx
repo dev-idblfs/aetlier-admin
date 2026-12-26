@@ -31,15 +31,18 @@ export default function CalculationSummary({
     });
 
     // What is being typed into "Final price"; null shows the calculated total.
-    const [finalDraft, setFinalDraft] = useState(null);
+    // `type` is the discount type from before typing: half-typed prices may switch it.
+    const [draft, setFinalDraft] = useState(null);
+    const finalDraft = draft?.text ?? null;
     const changeFinalPrice = (text) => {
-        setFinalDraft(text);
+        const type = draft?.type ?? discountType;
+        setFinalDraft({ text, type });
         if (text === '') return;
         const next = discountForTotal({
             lineItems,
             coinsRedeemed,
             finalTotal: Number(text),
-            preferredType: discountType,
+            preferredType: type,
         });
         if (!next) return;
         if (next.type !== discountType) onDiscountTypeChange(next.type);
@@ -116,7 +119,7 @@ export default function CalculationSummary({
                                 label="Value"
                                 value={discountValue}
                                 onChange={(e) =>
-                                    onDiscountValueChange(parseFloat(e.target.value) || 0)
+                                    onDiscountValueChange(Math.max(0, parseFloat(e.target.value) || 0))
                                 }
                                 min="0"
                                 step={discountType === 'PERCENTAGE' ? '1' : '0.01'}

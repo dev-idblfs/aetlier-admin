@@ -122,7 +122,8 @@ const toTwoDecimals = (value) => Math.round(value * 100) / 100;
 /**
  * The discount that makes the invoice total equal `finalTotal` (the reverse of
  * calculateInvoiceTotal). Stays a percentage when two decimals are exact enough,
- * otherwise a fixed amount. Returns null when there is nothing to discount.
+ * otherwise a fixed amount. Returns null when there is nothing to discount or the
+ * price is negative.
  */
 export const discountForTotal = ({
   lineItems = [],
@@ -132,10 +133,10 @@ export const discountForTotal = ({
 }) => {
   const items = Array.isArray(lineItems) ? lineItems.filter(Boolean) : [];
   const subtotal = calculateSubtotal(items);
-  if (subtotal <= 0) return null;
+  if (subtotal <= 0 || Number(finalTotal) < 0) return null;
   // Tax shrinks in proportion with the discount, so one factor covers every line.
   const factor = 1 + calculateTotalTax(items) / subtotal;
-  const target = Math.max(0, Number(finalTotal) || 0) + (Number(coinsRedeemed) || 0);
+  const target = (Number(finalTotal) || 0) + (Number(coinsRedeemed) || 0);
   const amount = toTwoDecimals(Math.min(subtotal, Math.max(0, subtotal - target / factor)));
 
   if (preferredType === "PERCENTAGE") {

@@ -23,14 +23,17 @@ import { getApiErrorMessage } from '@/lib/apiErrors';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 
 const hhmm = (value) => String(value || '').slice(0, 5);
+// The API's limit for one booking request (MAX_SITTINGS).
+const MAX_SITTINGS = 60;
 
 function ScheduleContent({ credit, onClose }) {
     const authUser = useSelector((s) => s.auth.user);
     const remaining = credit.sessions_remaining;
+    const bookable = Math.min(remaining, MAX_SITTINGS);
     const [form, setForm] = useState({
         doctor_id: '',
         consultation_mode: 'in_person',
-        count: String(remaining),
+        count: String(bookable),
         start_date: '',
         time: '',
         interval_days: '7',
@@ -73,7 +76,7 @@ function ScheduleContent({ credit, onClose }) {
     const count = Number(form.count);
     const interval = Number(form.interval_days);
     const patternReady = form.doctor_id && form.start_date && form.time
-        && Number.isInteger(count) && count >= 1 && count <= remaining
+        && Number.isInteger(count) && count >= 1 && count <= bookable
         && Number.isInteger(interval) && interval >= 1;
     const readyToBook = sittings && !edited && sittings.every((s) => s.available);
 
@@ -147,7 +150,7 @@ function ScheduleContent({ credit, onClose }) {
                         <SelectItem key="in_person">In-clinic</SelectItem>
                         <SelectItem key="online">Online</SelectItem>
                     </Select>
-                    <Input label="Sittings" type="number" min={1} max={remaining} value={form.count} onValueChange={(v) => update({ count: v })} />
+                    <Input label="Sittings" type="number" min={1} max={bookable} value={form.count} onValueChange={(v) => update({ count: v })} />
                     <Input label="First date" type="date" value={form.start_date} onValueChange={(v) => update({ start_date: v })} />
                     <Input label="Every (days)" type="number" min={1} value={form.interval_days} onValueChange={(v) => update({ interval_days: v })} />
                     <Input label="Time" type="time" value={form.time} onValueChange={(v) => update({ time: v })} />

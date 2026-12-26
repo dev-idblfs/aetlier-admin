@@ -22,3 +22,12 @@ export function readBookingDraft() {
         return null;
     }
 }
+
+/** Patient details must not outlive the booking or the signed-in session. */
+export function clearBookingDraft() {
+    try {
+        window.sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+        // ignore
+    }
+}
