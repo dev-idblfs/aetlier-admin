@@ -7,7 +7,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Button, Input } from '@/lib/heroui';
 import { SectionCard } from '@/components/ui';
 import ApiErrorNotice from './ApiErrorNotice';
-import { enableMfa, startMfaSetup } from '@/lib/mfaSession';
+import { enablePlatformMfa, startPlatformMfaSetup } from '@/services/platformSession';
 
 export default function MfaEnrollment({ onEnabled }) {
   const [setup, setSetup] = useState(null);
@@ -27,19 +27,19 @@ export default function MfaEnrollment({ onEnabled }) {
     }
   };
 
-  const start = () => run(async () => setSetup(await startMfaSetup()));
+  const start = () => run(async () => setSetup(await startPlatformMfaSetup()));
 
   const confirm = (event) => {
     event.preventDefault();
     if (code.length < 6 || busy) return;
     run(async () => {
-      await enableMfa(code);
+      await enablePlatformMfa(code);
       onEnabled();
     });
   };
 
   return (
-    <SectionCard title="Set up two-factor sign-in" description="The platform console needs an authenticator app on your account.">
+    <SectionCard title="Set up two-factor sign-in" description="The platform console needs an authenticator app on your account. Without it, nothing here opens.">
       <ApiErrorNotice error={error} title="Setup not completed" className="mb-3" />
       {!setup ? (
         <Button color="primary" isLoading={busy} onPress={start}>Set up authenticator</Button>

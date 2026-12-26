@@ -64,8 +64,6 @@ import { useGetBrandBootstrapQuery, useGetNavigationQuery, useGetOnboardingQuery
 import { filterNavItemsByPermission, filterNavItemsByPlan, withUserPermissions } from '@/utils/navAccess';
 import { filterNavItemsByFeature } from '@/lib/features';
 import useBrandFeatures from '@/hooks/useBrandFeatures';
-import { usePlatformHost } from '@/lib/platformHost';
-import { PLATFORM_NAV_ITEMS } from '@/constants/platformNav';
 import { addSettingsNavItems, BRAND_NAV_ITEMS, SETUP_NAV_ITEM } from '@/constants/brandNav';
 import { getDisplayRole } from '@/utils/permissions';
 import { useSidebar } from './AdminLayout';
@@ -229,7 +227,6 @@ export default function Sidebar() {
         skip: !isAuthenticated || !user,
     });
 
-    const onPlatformHost = usePlatformHost() === true;
     // enabled plan modules come from the brand bootstrap; absent until the backend provides them
     const { data: bootstrap } = useGetBrandBootstrapQuery(undefined, { skip: !isAuthenticated || !user });
 
@@ -247,8 +244,8 @@ export default function Sidebar() {
             navItems.length ? filterNavItemsByPermission(extras, authUser) : [],
         );
         const inPlan = filterNavItemsByFeature(filterNavItemsByPlan(permitted, bootstrap?.plan_modules), features);
-        return onPlatformHost ? [...inPlan, ...PLATFORM_NAV_ITEMS] : inPlan;
-    }, [navItems, user, permissions, bootstrap, onPlatformHost, hasSetup, features]);
+        return inPlan;
+    }, [navItems, user, permissions, bootstrap, hasSetup, features]);
 
     // The most specific matching href wins, so /settings is not active on /settings/payments
     // when both are menu items, and "/" is only active on the dashboard itself.

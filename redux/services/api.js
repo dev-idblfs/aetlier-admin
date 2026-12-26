@@ -19,6 +19,11 @@ import {
   usesCookieAuth,
 } from "@/services/sessionApi";
 import { mfaStepUp } from "@/lib/mfaSession";
+import {
+  clearPlatformSession,
+  getPlatformToken,
+  refreshPlatformSession,
+} from "@/services/platformSession";
 import { isMfaVerificationRequired, sendWithMfaStepUp } from "@/lib/mfaStepUp";
 import { withReadablePlanError } from "@/lib/apiErrors";
 
@@ -40,10 +45,42 @@ const baseQuery = fetchBaseQuery({
   },
 });
 
+// The platform console signs in separately: its own token, refresh and no clinic redirect.
+const platformBaseQuery = fetchBaseQuery({
+  baseUrl: config.apiUrl,
+  credentials: "include",
+  prepareHeaders: (headers) => {
+    const token = getPlatformToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    headers.set("X-Client-App", "admin");
+    return headers;
+  },
+});
+
+async function platformQueryWithReauth(args, api, extraOptions) {
+  const result = await platformBaseQuery(args, api, extraOptions);
+  if (result.error?.status !== 401) return result;
+  try {
+    await refreshPlatformSession();
+  } catch (error) {
+    if (error.response?.status === 401) {
+      clearPlatformSession();
+      window.location.reload(); // back to the console sign-in
+    }
+    return result;
+  }
+  return platformBaseQuery(args, api, extraOptions);
+}
+
 let refreshPromise = null;
 
 // Refresh on 401, then retry once — never hard-reload while already on /login.
 const baseQueryWithReauth = async (args, api, extraOptions) => {
+  const url = typeof args === "string" ? args : args.url;
+  if (url.startsWith("/platform/")) {
+    return platformQueryWithReauth(args, api, extraOptions);
+  }
+
   let result = await baseQuery(args, api, extraOptions);
 
   if (result.error?.status !== 401) {
