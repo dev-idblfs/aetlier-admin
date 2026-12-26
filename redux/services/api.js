@@ -182,6 +182,7 @@ export const api = createApi({
     "ReelIdea",
     "TrendSettings",
     "PlatformBrand",
+    "PlatformSignup",
     "PlatformDomain",
     "PlatformApiKey",
     "PlatformPlan",
@@ -1254,6 +1255,36 @@ export const api = createApi({
     getPlatformBrand: builder.query({
       query: (brandId) => `/platform/brands/${brandId}`,
       providesTags: (_r, _e, brandId) => [{ type: "PlatformBrand", id: brandId }],
+    }),
+    getPlatformSignups: builder.query({
+      query: (params = {}) => ({ url: "/platform/signups", params }),
+      providesTags: [{ type: "PlatformSignup", id: "LIST" }],
+    }),
+    createSignupLink: builder.mutation({
+      query: (body) => ({ url: "/platform/signups", method: "POST", body }),
+      invalidatesTags: [{ type: "PlatformSignup", id: "LIST" }],
+    }),
+    revokeSignupLink: builder.mutation({
+      query: (signupId) => ({ url: `/platform/signups/${signupId}`, method: "DELETE" }),
+      invalidatesTags: [{ type: "PlatformSignup", id: "LIST" }],
+    }),
+    approveSignup: builder.mutation({
+      query: (signupId) => ({ url: `/platform/signups/${signupId}/approval`, method: "POST" }),
+      invalidatesTags: [{ type: "PlatformSignup", id: "LIST" }, { type: "PlatformBrand", id: "LIST" }],
+    }),
+    rejectSignup: builder.mutation({
+      query: ({ signupId, reason }) => ({ url: `/platform/signups/${signupId}/rejection`, method: "POST", body: { reason } }),
+      invalidatesTags: [{ type: "PlatformSignup", id: "LIST" }],
+    }),
+    getClinicSignup: builder.query({
+      query: (token) => `/signups/${token}`,
+    }),
+    checkSignupSlug: builder.query({
+      query: ({ token, slug }) => ({ url: `/signups/${token}/slug-availability`, params: { slug } }),
+      keepUnusedDataFor: 0,
+    }),
+    submitClinicSignup: builder.mutation({
+      query: ({ token, ...body }) => ({ url: `/signups/${token}/submission`, method: "POST", body }),
     }),
     createPlatformBrand: builder.mutation({
       query: (body) => ({ url: "/platform/brands", method: "POST", body }),
@@ -2365,6 +2396,14 @@ export const {
   useIssueBrandApiKeyMutation,
   useRevokeBrandApiKeyMutation,
   useGetBrandInvitationQuery,
+  useGetPlatformSignupsQuery,
+  useCreateSignupLinkMutation,
+  useRevokeSignupLinkMutation,
+  useApproveSignupMutation,
+  useRejectSignupMutation,
+  useGetClinicSignupQuery,
+  useCheckSignupSlugQuery,
+  useSubmitClinicSignupMutation,
   useAcceptBrandInvitationMutation,
   useGetIntegrationsQuery,
   useGetIntegrationQuery,

@@ -32,6 +32,9 @@ const ERROR_TEXT = {
   invalid_step_action: 'That action is not valid for this step.',
   subscription_not_found: 'This brand has no subscription yet.',
   step_not_found: 'Unknown setup step.',
+  brand_slug_taken: 'That web address name is taken. Choose another.',
+  signup_not_awaiting_approval: 'This signup is no longer waiting for approval. Reload the page.',
+  signup_status_changed: 'This signup has changed. Reload the page.',
 };
 
 export default function ApiErrorNotice({ error, title = 'Something went wrong', className = '' }) {
