@@ -33,6 +33,13 @@ const nextConfig = {
   // dashboard merged into "/". Keep old links and bookmarks working.
   async redirects() {
     return [
+      // Aetlier's admin moved to aetlier.peqla.com. Temporary (307), so it can be undone.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "admin.aetlier.com" }],
+        destination: "https://aetlier.peqla.com/:path*",
+        permanent: false,
+      },
       { source: "/finance", destination: "/", permanent: true },
       { source: "/finance/:path*", destination: "/:path*", permanent: true },
       // The calendar page is now a view of Appointments.
