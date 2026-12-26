@@ -14,6 +14,7 @@ import {
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { formatInstant } from '@/features/marketplace/format';
 import { copyText } from '@/features/appointments/utils';
+import { connectionState } from './connectionState';
 
 const CONFIRMATIONS = {
   disconnect: {
@@ -41,8 +42,10 @@ export default function ConnectionCard({ owner, title, description, connection, 
   const [createFeed, createState] = useCreateCalendarFeedMutation();
   const [deleteFeed, deleteState] = useDeleteCalendarFeedMutation();
 
-  const connected = Boolean(connection?.google_connected);
-  const needsReconnect = connection?.status === 'reconnect_required';
+  const {
+    connected, needsReconnect, removalPending, ownerUnrecorded, canConnect,
+    connectLabel, connectedBy, showRemovalWarning,
+  } = connectionState(owner, connection);
   const feedUrl = connection?.feed_url;
 
   const run = async (action, success) => {
@@ -79,7 +82,9 @@ export default function ConnectionCard({ owner, title, description, connection, 
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold text-gray-900">Google Calendar</h3>
-            {needsReconnect ? (
+            {removalPending ? (
+              <StatusBadge status="pending" label="Removal pending" />
+            ) : needsReconnect ? (
               <StatusBadge status="pending" label="Reconnect needed" />
             ) : connection?.status === 'error' ? (
               <StatusBadge status="failed" label="Sync failing" />
@@ -88,17 +93,30 @@ export default function ConnectionCard({ owner, title, description, connection, 
             )}
           </div>
           {connection?.google_email && <p className="break-all text-sm text-gray-600">{connection.google_email}</p>}
-          {connection?.last_synced_at && (
+          {connectedBy && <p className="text-sm text-gray-600">Connected by {connectedBy}</p>}
+          {connection?.last_synced_at && !removalPending && (
             <p className="text-xs text-gray-500">
               Last synced {formatInstant(connection.last_synced_at)}
             </p>
           )}
           {connection?.last_error && <p role="alert" className="break-words text-sm text-danger-700">{connection.last_error}</p>}
+          {removalPending && (
+            <p className="text-sm text-gray-600">Appointments are no longer synced. Removal is retried automatically.</p>
+          )}
+          {ownerUnrecorded && (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              Reconnect Google and create a new link so this is removed automatically if that person leaves.
+              Existing subscribers must re-add the new link.
+            </p>
+          )}
+          {showRemovalWarning && (
+            <p className="text-sm text-gray-500">The clinic calendar is removed if the admin who connects it loses access.</p>
+          )}
           {!googleAvailable && <p className="text-sm text-gray-500">Google sign-in is not set up for this workspace.</p>}
           <div className="flex flex-wrap gap-2">
-            {(!connected || needsReconnect) && (
+            {canConnect && (
               <Button color="primary" size="sm" isDisabled={!googleAvailable} isLoading={connectState.isLoading} onPress={handleConnect}>
-                {needsReconnect ? 'Reconnect Google' : 'Connect Google'}
+                {connectLabel}
               </Button>
             )}
             {connected && (
@@ -156,6 +174,9 @@ export default function ConnectionCard({ owner, title, description, connection, 
         type="danger"
         isLoading={disconnectState.isLoading || createState.isLoading || deleteState.isLoading}
         {...(confirming ? CONFIRMATIONS[confirming] : {})}
+        {...(confirming === 'disconnect' && removalPending
+          ? { message: 'Removal is already in progress. If Google still cannot be reached, it will keep being retried.' }
+          : {})}
       />
     </SectionCard>
   );

@@ -5,7 +5,7 @@
  * (canAccessNavHref → nav_permission_presets): a section shows only when its
  * user can open the page it summarises, and its queries are skipped otherwise.
  *   Appointments stats/list   → /appointments
- *   Upcoming visits           → /calendar
+ *   Upcoming visits           → /appointments
  *   Users / Doctors counts    → /users, /doctors
  *   Finance overview          → /reports   (reports.view.any)
  *   Recent invoices           → /invoices  (invoice.view.any)

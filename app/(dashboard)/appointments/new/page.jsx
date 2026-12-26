@@ -1,6 +1,6 @@
 'use client';
 
-import { readBookingDraft } from '@/features/appointments/bookingLink';
+import { clearBookingDraft, readBookingDraft } from '@/features/appointments/bookingLink';
 import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 export const dynamic = 'force-dynamic';
 
@@ -290,6 +290,7 @@ export default function NewAppointmentPage() {
     }
     try {
       await createAppointment(buildCreatePayload(data)).unwrap();
+      clearBookingDraft();
       toast.success('Appointment created successfully');
       router.push(`/appointments?date=${data.preferred_date}`);
     } catch (error) {
