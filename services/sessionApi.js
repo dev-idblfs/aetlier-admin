@@ -1,5 +1,6 @@
 import axios from "axios";
 import config from "@/config";
+import { usesSharedCookie } from "@/lib/domains";
 import { clearBookingDraft } from "@/features/appointments/bookingLink";
 
 const sessionClient = axios.create({
@@ -9,7 +10,7 @@ const sessionClient = axios.create({
 
 export function usesCookieAuth() {
   if (typeof window === "undefined") return false;
-  return (process.env.NEXT_PUBLIC_API_URL || "").includes("aetlier.com");
+  return usesSharedCookie(new URL(config.apiUrl, window.location.origin).hostname);
 }
 
 const REFRESH_KEY = "aetlier_refresh_token";
@@ -44,7 +45,7 @@ export function clearRefreshToken() {
 
 /** True when a refresh request can succeed (shared cookie or stored token). */
 export function canRefreshSession() {
-  // Shared cookie auth only applies on real aetlier.com hosts — not when a
+  // Shared cookie auth only applies on real production hosts — not when a
   // local admin points NEXT_PUBLIC_API_URL at production (that caused endless
   // refresh attempts with no cookie).
   if (usesCookieAuth() && typeof window !== "undefined") {
