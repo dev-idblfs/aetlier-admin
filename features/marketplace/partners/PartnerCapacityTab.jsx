@@ -130,6 +130,11 @@ export default function PartnerCapacityTab({ partner, canManage }) {
                     data={sortedTemplates}
                     isLoading={isLoading}
                     emptyState={{ icon: 'inbox', title: 'No capacity', description: 'Without capacity windows no slots are offered.' }}
+                    bulkActions={canManage ? [{
+                        key: 'delete', label: 'Delete', danger: true,
+                        run: (row) => deleteTemplate({ partnerId, templateId: row.id }).unwrap(),
+                        confirm: 'No slots are offered in the deleted windows.',
+                    }] : []}
                     actions={canManage ? [
                         {
                             label: 'Edit',

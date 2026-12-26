@@ -179,6 +179,12 @@ export default function VouchersPage() {
                         : canManage ? { onAction: create.onOpen, actionLabel: 'New voucher' } : {}),
                 }}
                 actions={actions}
+                bulkActions={canManage ? [{
+                    key: 'revoke', label: 'Revoke', danger: true,
+                    isEligible: (row) => row.status !== 'revoked',
+                    run: (row) => revokeVoucher({ id: row.id }).unwrap(),
+                    confirm: 'These claim links stop working. Coins already claimed stay in wallets.',
+                }] : []}
             />
 
             {totalPages > 1 && (

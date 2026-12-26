@@ -60,6 +60,9 @@ export default function WhatsAppAudiencesPage() {
           { key: 'cached_count', label: 'Contacts', render: (row) => row.cached_count ?? '—' },
           { key: 'refreshed_at', label: 'Counted', hideBelow: 'xl', render: (row) => dateTime(row.refreshed_at) },
         ]}
+        bulkActions={access.audienceManage ? [{ key: 'archive', label: 'Archive', danger: true,
+          run: (row) => run({ resource: `audiences/${row.id}`, method: 'DELETE' }, null, { quiet: true }),
+          confirm: 'Scheduled campaigns that use them keep their recipients; they disappear from pickers.' }] : []}
         actions={(row) => [
           ...(access.campaignEdit ? [{ key: 'campaign', label: 'Use in a campaign', onClick: () => router.push(`/whatsapp/campaigns?new=1&audience_id=${row.id}`) }] : []),
           { key: 'view', label: row.kind === 'static' ? 'Members and import' : 'Who matches', onClick: () => setViewing(row) },

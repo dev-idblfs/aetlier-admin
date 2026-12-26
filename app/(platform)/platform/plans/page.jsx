@@ -74,7 +74,9 @@ export default function PlatformPlansPage() {
       />
       <ApiErrorNotice error={error} title="Plans unavailable" />
       <ApiErrorNotice error={archiveState.error} title="Plan not archived" />
-      <DataTable columns={columns} data={plans} isLoading={isLoading} emptyMessage="No plans yet." />
+      <DataTable columns={columns} data={plans} isLoading={isLoading} emptyMessage="No plans yet." searchable
+        bulkActions={[{ key: 'archive', label: 'Archive', danger: true, isEligible: (row) => row.is_active,
+          run: (row) => archivePlan(row.id).unwrap(), confirm: 'Archived plans can no longer be chosen for a brand.' }]} />
 
       <CreatePlanModal isOpen={createOpen} onClose={() => setCreateOpen(false)} />
       <ConfirmModal

@@ -25,6 +25,8 @@ import {
 } from '@/lib/heroui'
 import { ChevronDown, ChevronUp, MoreVertical } from '@/lib/icons'
 import EmptyState from './EmptyState'
+import SearchInput from './SearchInput'
+import { ColumnPicker, TableBulkBar, compareValues, isPlainValue, rowText, useHiddenColumns } from './TableTools'
 import { cn } from '@/utils/cn'
 
 const toIdString = (id) => String(id)
@@ -279,8 +281,8 @@ export default function DataTable({
   emptyState,
   className = '',
   selectable = false,
-  selectedIds = [],
-  onSelectionChange,
+  selectedIds: controlledIds,
+  onSelectionChange: onControlledSelection,
   rowClassName,
   isRowSelectable,
   actions = [],
@@ -288,9 +290,40 @@ export default function DataTable({
   error = null,
   onRetry,
   cardBelow = 'lg',
+  bulkActions,
+  searchable = false,
+  searchPlaceholder = 'Search this list',
+  columnPicker = true,
 }) {
-  const canSelectRow = isRowSelectable || (() => true)
-  const resolvedColumns = useMemo(() => resolveColumns(columns), [columns])
+  // With `bulkActions` and no selection of its own, the table keeps the selection.
+  const hasBulk = Boolean(bulkActions?.length)
+  const managed = hasBulk && !onControlledSelection
+  // The own selection belongs to the rows it was made on, so new data clears it.
+  const rowIdsKey = data.map((row) => row.id).join('|')
+  const [own, setOwn] = useState({ key: '', ids: [] })
+  const setOwnIds = (ids) => setOwn({ key: rowIdsKey, ids })
+  const selectedIds = managed ? (own.key === rowIdsKey ? own.ids : []) : controlledIds || []
+  const onSelectionChange = managed ? setOwnIds : onControlledSelection
+  if (managed) selectable = true
+  const canSelectRow = (row) =>
+    (isRowSelectable?.(row) ?? true) &&
+    (!managed || bulkActions.some((action) => action.isEligible?.(row) ?? true))
+  const allColumns = useMemo(() => resolveColumns(columns), [columns])
+  // Column choice is remembered per table, identified by its set of columns.
+  const storageKey = `table-columns:${columns.map((c) => c.key).join(',')}`
+  const pickable = allColumns.filter((c) => c.label && c.priority !== 'primary' && c.priority !== 'actions')
+  const [hidden, toggleColumn] = useHiddenColumns(storageKey)
+  const resolvedColumns = useMemo(
+    () => allColumns
+      .filter((c) => !hidden.has(c.key))
+      // Plain values sort by default, but only when every row is on this page.
+      .map((c) => ({
+        ...c,
+        sortable: c.sortable ?? (totalPages <= 1 && data.some((row) => c.sortValue || isPlainValue(row[c.key]))),
+      })),
+    [allColumns, hidden, totalPages, data]
+  )
+  const [query, setQuery] = useState('')
   const contentColumns = useMemo(
     () => resolvedColumns.filter((c) => c.priority !== 'actions'),
     [resolvedColumns]
@@ -303,7 +336,13 @@ export default function DataTable({
     () => new Set((selectedIds || []).map(toIdString)),
     [selectedIds]
   )
-  const selectableRows = data.filter(canSelectRow)
+  const needle = query.trim().toLowerCase()
+  const matching = useMemo(
+    () => (needle ? data.filter((row) => rowText(row).includes(needle)) : data),
+    [data, needle]
+  )
+  const selectableRows = matching.filter(canSelectRow)
+  const selectedRows = data.filter((row) => selectedIdSet.has(toIdString(row.id)))
   const allPageSelected =
     selectableRows.length > 0 &&
     selectableRows.every((row) => selectedIdSet.has(toIdString(row.id)))
@@ -313,7 +352,7 @@ export default function DataTable({
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
 
   const handleSort = (key) => {
-    if (!columns.find((col) => col.key === key)?.sortable) return
+    if (!resolvedColumns.find((col) => col.key === key)?.sortable) return
     setSortConfig((prev) => ({
       key,
       direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
@@ -321,18 +360,13 @@ export default function DataTable({
   }
 
   const sortedData = useMemo(() => {
-    if (!sortConfig.key) return data
-    return [...data].sort((a, b) => {
-      const aVal = a[sortConfig.key]
-      const bVal = b[sortConfig.key]
-      if (aVal == null && bVal == null) return 0
-      if (aVal == null) return 1
-      if (bVal == null) return -1
-      if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1
-      if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1
-      return 0
-    })
-  }, [data, sortConfig])
+    const column = resolvedColumns.find((c) => c.key === sortConfig.key)
+    if (!column) return matching
+    const valueOf = column.sortValue || ((row) => row[column.key])
+    const sign = sortConfig.direction === 'asc' ? 1 : -1
+    return [...matching].sort((x, y) => sign * compareValues(valueOf(x), valueOf(y)))
+  }, [matching, resolvedColumns, sortConfig])
+  const sortableColumns = resolvedColumns.filter((c) => c.sortable && c.label)
 
   const handleSelectAll = (selected) => {
     if (!onSelectionChange) return
@@ -414,7 +448,7 @@ export default function DataTable({
             <Skeleton key={i} className="h-12 w-full rounded-lg" />
           ))}
         </div>
-        <div className={cn(cardsVisibleClass, 'space-y-3')}>
+        <div className={cn(cardsVisibleClass, 'grid gap-3 md:grid-cols-2')}>
           {[...Array(4)].map((_, i) => (
             <Skeleton key={i} className="h-28 w-full rounded-xl" />
           ))}
@@ -447,8 +481,45 @@ export default function DataTable({
     )
   }
 
+  const showPicker = columnPicker && pickable.length >= 3
+  const showSearch = searchable && (data.length > 5 || Boolean(query))
+
   return (
-    <div className={cn('min-w-0 w-full', className)}>
+    <div className={cn('min-w-0 w-full space-y-2', className)}>
+      {showSearch || showPicker || sortableColumns.length ? (
+        <div className={cn('flex flex-wrap items-center justify-end gap-2', !showSearch && !showPicker && cardsVisibleClass)}>
+          {showSearch ? (
+            <SearchInput value={query} onChange={setQuery} placeholder={searchPlaceholder} className="w-full sm:me-auto sm:w-72" />
+          ) : null}
+          {sortableColumns.length ? (
+            <select
+              aria-label="Sort by"
+              className={cn('min-h-11 rounded-lg border border-gray-200 bg-white px-2 text-sm text-gray-700', cardsVisibleClass)}
+              value={sortConfig.key ? `${sortConfig.key}|${sortConfig.direction}` : ''}
+              onChange={(event) => {
+                const [key, direction = 'asc'] = event.target.value.split('|')
+                setSortConfig({ key: key || null, direction })
+              }}
+            >
+              <option value="">Default order</option>
+              {sortableColumns.flatMap((c) => [
+                <option key={`${c.key}|asc`} value={`${c.key}|asc`}>{c.label} ↑</option>,
+                <option key={`${c.key}|desc`} value={`${c.key}|desc`}>{c.label} ↓</option>,
+              ])}
+            </select>
+          ) : null}
+          {showPicker ? (
+            // Custom cards choose their own fields, so the picker is for the table only there.
+            <div className={cn(renderMobileCard && cardHiddenClass)}>
+              <ColumnPicker columns={pickable} hidden={hidden} onToggle={toggleColumn} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {managed ? <TableBulkBar actions={bulkActions} rows={selectedRows} onClear={() => setOwnIds([])} /> : null}
+      {needle && !matching.length ? (
+        <p className="rounded-xl border border-gray-100 bg-white p-6 text-center text-sm text-gray-500">Nothing matches “{query}”.</p>
+      ) : null}
       <div
         className={cn(
           cardHiddenClass,
@@ -593,9 +664,9 @@ export default function DataTable({
         {pagination}
       </div>
 
-      <div className={cn(cardsVisibleClass, 'space-y-3')}>
+      <div className={cn(cardsVisibleClass, 'grid content-start gap-3 md:grid-cols-2')}>
         {selectable && selectableRows.length > 0 ? (
-          <div className="flex min-h-11 items-center px-1">
+          <div className="flex min-h-11 items-center px-1 md:col-span-2">
             <Checkbox
               isSelected={allPageSelected}
               isIndeterminate={somePageSelected}
@@ -637,7 +708,7 @@ export default function DataTable({
             </div>
           )
         })}
-        {pagination}
+        {pagination ? <div className="md:col-span-2">{pagination}</div> : null}
       </div>
     </div>
   )

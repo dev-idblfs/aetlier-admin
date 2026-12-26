@@ -189,6 +189,12 @@ export default function PartnerCoverageTab({ partner, canManage }) {
                 <ResponsiveTable
                     columns={areaColumns}
                     data={areas}
+                    searchable
+                    bulkActions={canManage ? [{
+                        key: 'remove', label: 'Remove', danger: true,
+                        run: (row) => deleteArea({ partnerId: partner.id, areaId: row.id }).unwrap(),
+                        confirm: 'This lab stops serving the removed PIN codes.',
+                    }] : []}
                     isLoading={areasLoading}
                     emptyState={{ icon: 'inbox', title: 'No service areas', description: 'Add PIN codes to make this lab serviceable.' }}
                     actions={canManage ? [{

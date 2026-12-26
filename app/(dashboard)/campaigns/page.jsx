@@ -149,6 +149,12 @@ export default function CampaignsPage() {
                         : canManage ? { onAction: openCreate, actionLabel: 'New campaign' } : {}),
                 }}
                 actions={actions}
+                bulkActions={canManage ? [{
+                    key: 'archive', label: 'Archive', danger: true,
+                    isEligible: (row) => row.status !== 'archived',
+                    run: (row) => archiveCampaign(row.id).unwrap(),
+                    confirm: 'They are hidden from the list. Links and reports are kept.',
+                }] : []}
             />
 
             {totalPages > 1 && (

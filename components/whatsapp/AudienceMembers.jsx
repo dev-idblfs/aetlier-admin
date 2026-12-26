@@ -123,6 +123,9 @@ export default function AudienceMembers({ audience, canManage }) {
           { key: 'user_type', label: 'Type', render: (row) => <span className="capitalize">{String(row.user_type || '').toLowerCase()}</span> },
           { key: 'eligibility', label: 'Can receive', render: (row) => row.eligibility === 'eligible' ? <span className="text-emerald-700">Yes</span> : <span className="text-gray-500">{row.eligibility}</span> },
         ]}
+        bulkActions={isStatic && canManage ? [{ key: 'remove', label: 'Remove from list', danger: true,
+          run: (row) => run({ resource: `audiences/${audience.id}/members/${row.id}`, method: 'DELETE' }, null, { quiet: true }),
+          confirm: 'They stay as contacts but leave this list.' }] : []}
         actions={(row) => isStatic && canManage ? [{ key: 'remove', label: 'Remove from list', color: 'danger',
           onClick: () => run({ resource: `audiences/${audience.id}/members/${row.id}`, method: 'DELETE' }, 'Removed').catch(() => {}) }] : []} />
     </div>

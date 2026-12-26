@@ -106,7 +106,10 @@ export default function WhatsAppAutomationsPage() {
         <SectionHeader eyebrow="Instant answers" title="Keyword auto-replies"
           description="Answer common questions straight away when a message matches a keyword. Contacts a staff member has taken over in the inbox never get auto-replies. AI replies will plug in here later."
           actions={access.automationEdit && <Button variant="flat" startContent={<Plus className="h-4 w-4" />} onPress={() => setReplyForm({})}>New auto-reply</Button>} />
-        <DataTable data={replies.data?.items || []} isLoading={replies.isFetching && !replies.data} error={replies.error} onRetry={replies.refetch} emptyMessage="No auto-replies yet"
+        <DataTable data={replies.data?.items || []} isLoading={replies.isFetching && !replies.data} error={replies.error} onRetry={replies.refetch} emptyMessage="No auto-replies yet" searchable
+          bulkActions={access.automationEdit ? [{ key: 'delete', label: 'Delete', danger: true,
+            run: (row) => run({ resource: `auto-replies/${row.id}`, method: 'DELETE' }, null, { quiet: true }),
+            confirm: 'These auto-replies stop answering and cannot be restored.' }] : []}
           columns={[
             { key: 'name', label: 'Name', priority: 'primary' },
             { key: 'keywords', label: 'Keywords', render: (r) => (r.keywords || []).join(', ') },

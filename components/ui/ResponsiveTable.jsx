@@ -7,70 +7,14 @@
 
 import DataTable from './DataTable'
 
-export default function ResponsiveTable({
-  columns = [],
-  data = [],
-  isLoading = false,
-  emptyState = {},
-  onRowClick,
-  actions = [],
-  selectable = false,
-  selectedIds = [],
-  onSelectionChange,
-  sortable = false,
-  sortConfig,
-  onSort,
-  renderMobileCard,
-  className = '',
-  page,
-  totalPages,
-  onPageChange,
-  isRowSelectable,
-  rowClassName,
-  error,
-  onRetry,
-  cardBelow = 'lg',
-}) {
-  // Map legacy sortable flag onto columns when parent controlled sort isn't used
-  const mappedColumns = columns.map((col) => ({
-    ...col,
-    sortable:
-      col.sortable !== undefined
-        ? col.sortable
-        : Boolean(sortable && onSort == null),
-  }))
-
-  // Controlled sort from parent: keep desktop visual via column click → onSort
-  const columnsWithSortHandler =
-    sortable && onSort
-      ? mappedColumns.map((col) => ({
-          ...col,
-          sortable: col.sortable !== false,
-        }))
-      : mappedColumns
-
+export default function ResponsiveTable({ columns = [], emptyState = {}, sortable = false, sortConfig, onSort, ...props }) {
+  const mapped = sortable ? columns.map((col) => ({ ...col, sortable: col.sortable !== false })) : columns
   return (
     <DataTable
-      columns={columnsWithSortHandler}
-      data={data}
-      isLoading={isLoading}
+      {...props}
+      columns={mapped}
       emptyState={emptyState}
       emptyMessage={emptyState?.title || 'No data found'}
-      onRowClick={onRowClick}
-      actions={actions}
-      selectable={selectable}
-      selectedIds={selectedIds}
-      onSelectionChange={onSelectionChange}
-      renderMobileCard={renderMobileCard}
-      className={className}
-      page={page}
-      totalPages={totalPages}
-      onPageChange={onPageChange}
-      isRowSelectable={isRowSelectable}
-      rowClassName={rowClassName}
-      error={error}
-      onRetry={onRetry}
-      cardBelow={cardBelow}
     />
   )
 }

@@ -33,6 +33,9 @@ export default function WhatsAppTemplatesPage() {
         </>} />
       <div className="max-w-sm"><Input aria-label="Search templates" placeholder="Search templates" value={search} onValueChange={setSearch} /></div>
       <DataTable data={items} isLoading={templates.isFetching} error={templates.error} onRetry={templates.refetch}
+        bulkActions={access.templateManage ? [{ key: 'delete', label: 'Delete', danger: true,
+          run: (row) => run({ resource: `templates/${row.id}`, method: 'DELETE' }, null, { quiet: true }),
+          confirm: 'Each template is deleted in Meta for every language. Campaigns and automations using it will stop sending it.' }] : []}
         emptyMessage="No templates yet. Create one, or sync the ones already in Meta."
         columns={[
           { key: 'name', label: 'Template', priority: 'primary', render: (row) => <span className="font-medium">{row.name} <span className="text-xs text-gray-500">{row.language}</span></span> },

@@ -185,6 +185,12 @@ export default function CampaignDetailPage() {
                                 data={linkItems}
                                 isLoading={links.isLoading}
                                 actions={linkActions}
+                                searchable
+                                bulkActions={canManage ? [{
+                                    key: 'delete', label: 'Delete', danger: true,
+                                    run: (row) => deleteLink({ id: row.id, campaignId: id }).unwrap(),
+                                    confirm: 'These links stop working for anyone who has them.',
+                                }] : []}
                                 emptyState={{
                                     icon: 'inbox',
                                     title: 'No links yet',

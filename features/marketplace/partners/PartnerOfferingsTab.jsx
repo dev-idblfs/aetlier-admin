@@ -132,7 +132,7 @@ export default function PartnerOfferingsTab({ partner, canManage }) {
                                         {r.dry_run ? 'Preview: ' : ''}{r.created} new · {r.updated} updated · {r.unchanged} unchanged
                                         {r.errors ? ` · ${r.errors} errors` : ''}
                                     </p>
-                                    <div className="max-h-64 overflow-y-auto">
+                                    <div className="max-h-64 overflow-auto">
                                         <table className="w-full text-xs">
                                             <thead className="text-left text-gray-500">
                                                 <tr><th className="py-1 pr-2">Line</th><th className="pr-2">Item</th><th className="pr-2">Action</th><th>Changes / error</th></tr>
