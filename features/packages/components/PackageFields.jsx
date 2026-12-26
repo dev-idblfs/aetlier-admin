@@ -90,21 +90,22 @@ export function usePackageForm(pkg, defaults) {
 }
 
 export default function PackageFields({ methods, services, compact = false }) {
-    const { control, setValue, formState: { errors, dirtyFields } } = methods;
+    const { control, setValue, formState: { errors } } = methods;
     const { fields, append, remove } = useFieldArray({ control, name: 'services' });
     const rows = useWatch({ control, name: 'services' });
     const price = useWatch({ control, name: 'final_price' });
     const validity = useWatch({ control, name: 'valid_for_days' });
-    const [priceTouched, setPriceTouched] = useState(false);
+    // A saved price stays put; a new one follows the list total until staff set their own.
+    // (RHF's dirtyFields can't tell: editing a service row marks every changed field dirty.)
+    const [priceTouched, setPriceTouched] = useState(() => Boolean(methods.formState.defaultValues?.final_price));
     const [uploadImage, { isLoading: isUploading }] = useUploadCatalogImageMutation();
 
     const total = listTotal(rows, services);
     const items = useMemo(() => serviceOptions(services), [services]);
-    const followsTotal = !priceTouched && !dirtyFields.final_price && !methods.formState.defaultValues?.final_price;
 
     useEffect(() => {
-        if (followsTotal && total > 0) setValue('final_price', String(total));
-    }, [followsTotal, total, setValue]);
+        if (!priceTouched && total > 0) setValue('final_price', String(total));
+    }, [priceTouched, total, setValue]);
 
     const handleImage = useCallback(async (file) => {
         if (!file) return;
@@ -162,8 +163,10 @@ export default function PackageFields({ methods, services, compact = false }) {
                                     isDisabled={quantity <= 1} onPress={() => setQuantity(quantity - 1)}>
                                     <Minus className="h-4 w-4" />
                                 </Button>
-                                <Field control={control} name={`services.${index}.quantity`} type="number" min={1}
-                                    aria-label="Number of sittings" className="w-16 shrink-0" />
+                                <div className="w-16 shrink-0">
+                                    <Field control={control} name={`services.${index}.quantity`} type="number" min={1}
+                                        aria-label="Number of sittings" />
+                                </div>
                                 <Button isIconOnly size="sm" type="button" variant="flat" aria-label="One sitting more"
                                     onPress={() => setQuantity(quantity + 1)}>
                                     <Plus className="h-4 w-4" />
@@ -194,7 +197,7 @@ export default function PackageFields({ methods, services, compact = false }) {
                 </div>
             </Section>
 
-            <Section title="2. Price and validity" hint={total > 0 ? `List price ${formatInr(total)} for ${sittings} sittings` : 'Pick a service to see the list price.'}>
+            <Section title="2. Price and validity" hint={total > 0 ? `List price ${formatInr(total)} for ${sittings} sitting${sittings === 1 ? '' : 's'}` : 'Pick a service to see the list price.'}>
                 <div className="flex flex-wrap gap-2">
                     {DISCOUNTS.map((off) => (
                         <Choice key={off} isSelected={total > 0 && Number(price) === Math.round(total * (100 - off) / 100)}
@@ -214,7 +217,10 @@ export default function PackageFields({ methods, services, compact = false }) {
                             step="0.01"
                             isRequired
                             value={String(field.value ?? '')}
-                            onValueChange={(v) => { setPriceTouched(true); field.onChange(v); }}
+                            onValueChange={(v) => {
+                                if (v !== String(field.value ?? '')) setPriceTouched(true);
+                                field.onChange(v);
+                            }}
                             errorMessage={fieldState.error?.message}
                             isInvalid={Boolean(fieldState.error)}
                             description={Number(price) > 0 && sittings > 0
