@@ -1,6 +1,6 @@
 /**
  * Package form fields, shared by the create/edit pages and the "Custom package" drawer.
- * The price follows the list total until the user types their own.
+ * The price follows the list total, less the chosen discount, until the user types their own.
  */
 
 'use client';
@@ -95,17 +95,18 @@ export default function PackageFields({ methods, services, compact = false }) {
     const rows = useWatch({ control, name: 'services' });
     const price = useWatch({ control, name: 'final_price' });
     const validity = useWatch({ control, name: 'valid_for_days' });
-    // A saved price stays put; a new one follows the list total until staff set their own.
-    // (RHF's dirtyFields can't tell: editing a service row marks every changed field dirty.)
-    const [priceTouched, setPriceTouched] = useState(() => Boolean(methods.formState.defaultValues?.final_price));
+    // The discount the price follows as services and sittings change (0 = list price), or
+    // null for a fixed price: one typed by staff, or already saved on the package.
+    const [discount, setDiscount] = useState(() => (methods.formState.defaultValues?.final_price ? null : 0));
     const [uploadImage, { isLoading: isUploading }] = useUploadCatalogImageMutation();
 
     const total = listTotal(rows, services);
     const items = useMemo(() => serviceOptions(services), [services]);
 
     useEffect(() => {
-        if (!priceTouched && total > 0) setValue('final_price', String(total));
-    }, [priceTouched, total, setValue]);
+        if (discount === null || total <= 0) return;
+        setValue('final_price', String(Math.round(total * (100 - discount) / 100)), { shouldDirty: true, shouldValidate: true });
+    }, [discount, total, setValue]);
 
     const handleImage = useCallback(async (file) => {
         if (!file) return;
@@ -120,10 +121,6 @@ export default function PackageFields({ methods, services, compact = false }) {
     const saving = percentOff(total, price);
     const sittings = sittingCount(rows);
     const byId = useMemo(() => new Map(services.map((svc) => [String(svc.id), svc])), [services]);
-    const setPrice = (value) => {
-        setPriceTouched(true);
-        setValue('final_price', String(value), { shouldDirty: true, shouldValidate: true });
-    };
     const servicesError = errors.services?.root?.message || errors.services?.message;
 
     return (
@@ -200,8 +197,9 @@ export default function PackageFields({ methods, services, compact = false }) {
             <Section title="2. Price and validity" hint={total > 0 ? `List price ${formatInr(total)} for ${sittings} sitting${sittings === 1 ? '' : 's'}` : 'Pick a service to see the list price.'}>
                 <div className="flex flex-wrap gap-2">
                     {DISCOUNTS.map((off) => (
-                        <Choice key={off} isSelected={total > 0 && Number(price) === Math.round(total * (100 - off) / 100)}
-                            onClick={() => total > 0 && setPrice(Math.round(total * (100 - off) / 100))}>
+                        <Choice key={off}
+                            isSelected={discount === off || (discount === null && total > 0 && Number(price) === Math.round(total * (100 - off) / 100))}
+                            onClick={() => setDiscount(off)}>
                             {off ? `${off}% off` : 'List price'}
                         </Choice>
                     ))}
@@ -218,7 +216,7 @@ export default function PackageFields({ methods, services, compact = false }) {
                             isRequired
                             value={String(field.value ?? '')}
                             onValueChange={(v) => {
-                                if (v !== String(field.value ?? '')) setPriceTouched(true);
+                                if (v !== String(field.value ?? '')) setDiscount(null);
                                 field.onChange(v);
                             }}
                             errorMessage={fieldState.error?.message}
