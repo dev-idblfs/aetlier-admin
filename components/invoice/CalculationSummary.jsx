@@ -4,8 +4,9 @@
  */
 'use client';
 
+import { useState } from 'react';
 import { Card, CardBody, Divider, Input, Select, SelectItem } from '@/lib/heroui';
-import { calculateInvoiceTotal } from '@/utils/invoice/calculations';
+import { calculateInvoiceTotal, discountForTotal } from '@/utils/invoice/calculations';
 import { formatCurrency } from '@/utils/dateFormatters';
 import { Percent, Coins, Calculator } from '@/lib/icons';
 
@@ -28,6 +29,26 @@ export default function CalculationSummary({
         discountValue,
         coinsRedeemed,
     });
+
+    // What is being typed into "Final price"; null shows the calculated total.
+    const [finalDraft, setFinalDraft] = useState(null);
+    const changeFinalPrice = (text) => {
+        setFinalDraft(text);
+        if (text === '') return;
+        const next = discountForTotal({
+            lineItems,
+            coinsRedeemed,
+            finalTotal: Number(text),
+            preferredType: discountType,
+        });
+        if (!next) return;
+        if (next.type !== discountType) onDiscountTypeChange(next.type);
+        onDiscountValueChange(next.value);
+    };
+    const percentOff = calculations.subtotal > 0
+        ? Math.round((calculations.discount / calculations.subtotal) * 10000) / 100
+        : 0;
+    const fullPrice = calculateInvoiceTotal({ lineItems, discountValue: 0, coinsRedeemed }).total;
 
     const discountTypes = [
         { key: 'PERCENTAGE', label: 'Percentage' },
@@ -117,8 +138,27 @@ export default function CalculationSummary({
                         </div>
                     )}
 
+                    {!readonly ? (
+                        <Input
+                            type="number"
+                            size="sm"
+                            label="Or set the final price (₹)"
+                            value={finalDraft ?? String(calculations.total || 0)}
+                            onValueChange={changeFinalPrice}
+                            onBlur={() => setFinalDraft(null)}
+                            min="0"
+                            step="1"
+                            isDisabled={!(calculations.subtotal > 0)}
+                            description={finalDraft !== null && Number(finalDraft) > fullPrice
+                                ? `Without a discount this invoice is ${formatCurrency(fullPrice)}. Raise a line price to charge more.`
+                                : 'The discount is worked out for you.'}
+                        />
+                    ) : null}
+
                     <div className="flex justify-between items-center pt-2 border-t border-green-200">
-                        <span className="text-sm text-green-700">Discount Amount</span>
+                        <span className="text-sm text-green-700">
+                            Discount Amount{percentOff > 0 ? ` (${percentOff}%)` : ''}
+                        </span>
                         <span className="text-lg font-bold text-green-700">
                             -{formatCurrency(calculations.discount || 0)}
                         </span>
