@@ -18,7 +18,6 @@ export const ADMIN_ROUTE_RULES = [
   { prefix: '/customers', any: [PERMISSIONS.CUSTOMER_VIEW_ANY] },
   { prefix: '/reports', any: [PERMISSIONS.REPORTS_VIEW] },
   { prefix: '/appointments', any: [PERMISSIONS.APPOINTMENT_READ_ANY, PERMISSIONS.APPOINTMENT_READ_ASSIGNED, PERMISSIONS.APPOINTMENT_READ_OWN] },
-  { prefix: '/calendar', any: [PERMISSIONS.APPOINTMENT_READ_ANY, PERMISSIONS.APPOINTMENT_READ_ASSIGNED, PERMISSIONS.APPOINTMENT_READ_OWN] },
   { prefix: '/doctors', any: [PERMISSIONS.DOCTOR_READ_ANY] },
   { prefix: '/users', any: [PERMISSIONS.USER_READ_ANY] },
   { prefix: '/verification', any: [PERMISSIONS.VERIFICATION_VERIFY_ANY] },

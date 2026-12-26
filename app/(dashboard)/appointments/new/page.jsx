@@ -291,7 +291,7 @@ export default function NewAppointmentPage() {
     try {
       await createAppointment(buildCreatePayload(data)).unwrap();
       toast.success('Appointment created successfully');
-      router.push('/appointments');
+      router.push(`/appointments?date=${data.preferred_date}`);
     } catch (error) {
       const detail = error?.data?.detail;
       toast.error(

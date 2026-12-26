@@ -9,7 +9,9 @@ import {
   describeItem,
   formatClock,
   gridBounds,
+  highlightStyle,
   layoutDay,
+  minutesOf,
   statusStyle,
   timeOf,
   toYmd,
@@ -21,10 +23,11 @@ const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowR
 /**
  * Week and day views. Empty slots are one tab stop; arrow keys move between them.
  */
-export default function TimeGrid({ days, items, itemsByDate, today, onOpenDay, onBook }) {
+export default function TimeGrid({ days, items, itemsByDate, today, now, nextId, onOpenDay, onBook }) {
   const [cursor, setCursor] = useState({ day: 0, row: 0 });
   const { start, end } = gridBounds(items);
   const rows = Array.from({ length: (end - start) / SLOT_MINUTES }, (_, index) => start + index * SLOT_MINUTES);
+  const nowMinutes = minutesOf(now.slice(11));
   const firstBookable = days.findIndex((day) => toYmd(day) >= today);
   // The cursor can point outside a new range or at a past day; fall back to the first bookable day.
   const active = days[cursor.day] && toYmd(days[cursor.day]) >= today && cursor.row < rows.length
@@ -77,7 +80,14 @@ export default function TimeGrid({ days, items, itemsByDate, today, onOpenDay, o
             const ymd = toYmd(day);
             const canBook = Boolean(onBook) && ymd >= today;
             return (
-              <div key={ymd} className="relative min-w-0 border-l border-gray-200">
+              <div key={ymd} className={cn('relative min-w-0 border-l border-gray-200', ymd === today && 'bg-primary-50/40')}>
+                {ymd === today && nowMinutes >= start && nowMinutes < end ? (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 z-20 border-t-2 border-red-500"
+                    style={{ top: ((nowMinutes - start) / SLOT_MINUTES) * SLOT_PX }}
+                  />
+                ) : null}
                 {rows.map((minutes, row) => {
                   const time = timeOf(minutes);
                   const line = cn('block w-full border-b', minutes % 60 === 0 ? 'border-gray-100' : 'border-gray-200');
@@ -104,7 +114,7 @@ export default function TimeGrid({ days, items, itemsByDate, today, onOpenDay, o
                     href={`/appointments/${item.id}`}
                     aria-label={describeItem(item)}
                     title={describeItem(item)}
-                    className={cn('absolute z-10 overflow-hidden rounded-md border border-white border-l-4 px-1 py-0.5 text-[11px] leading-tight shadow-sm focus-visible:z-20', statusStyle(item.status))}
+                    className={cn('absolute z-10 overflow-hidden rounded-md border border-white border-l-4 px-1 py-0.5 text-[11px] leading-tight shadow-sm focus-visible:z-20', statusStyle(item.status), highlightStyle(item, { nextId, now }))}
                     style={{
                       top: ((from - start) / SLOT_MINUTES) * SLOT_PX,
                       height: Math.max(((to - from) / SLOT_MINUTES) * SLOT_PX, 22),

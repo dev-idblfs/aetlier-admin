@@ -4,7 +4,6 @@
  */
 export const MODULE_BY_HREF = {
   '/appointments': 'appointments',
-  '/calendar': 'appointments',
   '/settings/calendar': 'appointments',
   '/whatsapp': 'whatsapp',
   '/campaigns': 'campaigns',

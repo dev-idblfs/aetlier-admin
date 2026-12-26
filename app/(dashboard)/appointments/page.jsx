@@ -26,6 +26,10 @@ import {
     AlertCircle,
     Copy,
 } from '@/lib/icons';
+import AppointmentCalendar from '@/features/calendar/AppointmentCalendar';
+import ViewSwitch from '@/features/calendar/ViewSwitch';
+import { VIEWS, bookingHref, parseYmd, todayYmd as clinicToday, toYmd } from '@/features/calendar/utils';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
     Button,
     Input,
@@ -37,7 +41,7 @@ import {
     Chip,
 } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { ListPageLayout, DataTable, StatusBadge, FilterBar, FormModal, ConfirmModal, ExportModal, BulkActionBar, Alert, EntityLink } from '@/components/ui';
 import {
@@ -86,6 +90,8 @@ import AppointmentListCard from '@/features/appointments/components/AppointmentL
 import { doctorOptions } from '@/utils/pickerOptions';
 
 const ALL_DOCTORS = 'all-doctors';
+// A link carrying any of these (without ?view=) opens the list, which is what they filter.
+const LIST_PARAMS = ['q', 'status', 'doctor_id', 'patient_id', 'service_id', 'consultation_mode', 'source', 'date_from', 'date_to'];
 
 export default function AppointmentsPage() {
     const router = useRouter();
@@ -110,6 +116,22 @@ export default function AppointmentsPage() {
     }));
     const debouncedQ = useDebounce(filters.q, 350);
     const [onlineTodayOnly, setOnlineTodayOnly] = useState(false);
+
+    // View and date live in the URL, so "back" from an appointment returns to the same place.
+    const pathname = usePathname();
+    const isCompact = useMediaQuery('(max-width: 639px)');
+    const requestedView = searchParams.get('view');
+    const view = VIEWS.some((v) => v.key === requestedView)
+        ? requestedView
+        : LIST_PARAMS.some((key) => searchParams.get(key))
+            ? 'list'
+            : isCompact ? 'day' : 'week';
+    const isList = view === 'list';
+    const anchorDate = parseYmd(searchParams.get('date')) || parseYmd(clinicToday());
+    const navigate = (nextView, nextDate) => {
+        const params = new URLSearchParams({ view: nextView, date: nextDate });
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    };
 
     // Modal states
     const { isOpen: isCancelOpen, onOpen: onCancelOpen, onOpenChange: onCancelOpenChange } = useDisclosure();
@@ -138,7 +160,7 @@ export default function AppointmentsPage() {
             sort: filters.sort || 'date_desc',
             ...(appointmentListScope ? { scope: appointmentListScope } : {}),
         },
-        { skip: !canViewAppointments },
+        { skip: !canViewAppointments || !isList },
     );
 
     const canReadServices = hasAnyPermission(authUser, [PERMISSIONS.SERVICE_READ_ANY]);
@@ -607,6 +629,8 @@ export default function AppointmentsPage() {
                             <span className="hidden sm:inline">Quick Visit QR</span>
                         </Button>
                     )}
+                    {isList && (
+                    <>
                     <Button
                         variant="flat"
                         size="sm"
@@ -628,9 +652,27 @@ export default function AppointmentsPage() {
                             {exportsSelection ? `Export (${exportCount})` : 'Export all'}
                         </span>
                     </Button>
+                    </>
+                    )}
                 </div>
             }
         >
+            {canViewAppointments && <ViewSwitch view={view} onChange={(next) => navigate(next, toYmd(anchorDate))} />}
+
+            {canViewAppointments && !isList ? (
+                <AppointmentCalendar
+                    view={view}
+                    date={anchorDate}
+                    filters={filters}
+                    onFilterChange={handleFilterChange}
+                    onNavigate={navigate}
+                    onBook={canCreate
+                        ? (ymd, time) => router.push(bookingHref({ date: ymd, time, doctorId: filters.doctor_id }))
+                        : undefined}
+                    canFilterDoctors={canReadDoctors && hasAnyPermission(authUser, [PERMISSIONS.APPOINTMENT_READ_ANY])}
+                />
+            ) : (
+            <>
             <div className="text-sm text-gray-500 flex flex-wrap items-center gap-3">
                 <span>
                     {totalCount} total appointment{totalCount !== 1 ? 's' : ''}
@@ -959,6 +1001,9 @@ export default function AppointmentsPage() {
                     />
                 )}
             />
+
+            </>
+            )}
 
             {/* Cancel Modal */}
             <FormModal

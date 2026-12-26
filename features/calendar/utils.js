@@ -19,11 +19,13 @@ import { APP_TIME_ZONE, formatLocalDateYmd } from '@/utils/dateFormatters';
 export const VIEWS = [
   { key: 'month', label: 'Month' },
   { key: 'week', label: 'Week' },
+  { key: 'workweek', label: 'Work week' },
   { key: 'day', label: 'Day' },
-  { key: 'agenda', label: 'Agenda' },
+  { key: 'list', label: 'List' },
 ];
 
-export const AGENDA_DAYS = 30;
+/** Clinic opening days as `Date#getDay` values: Tuesday to Sunday, closed Mondays. */
+export const WORKING_DAYS = [2, 3, 4, 5, 6, 0];
 export const SLOT_MINUTES = 30;
 
 const WEEK = { weekStartsOn: 1 };
@@ -51,22 +53,19 @@ export const nowTime = () =>
 /** Days shown by a view around `date` (inclusive). */
 export function getViewDays(view, date) {
   if (view === 'day') return [date];
-  if (view === 'week') {
-    return eachDayOfInterval({ start: startOfWeek(date, WEEK), end: endOfWeek(date, WEEK) });
-  }
   if (view === 'month') {
     return eachDayOfInterval({
       start: startOfWeek(startOfMonth(date), WEEK),
       end: endOfWeek(endOfMonth(date), WEEK),
     });
   }
-  return eachDayOfInterval({ start: date, end: addDays(date, AGENDA_DAYS - 1) });
+  const week = eachDayOfInterval({ start: startOfWeek(date, WEEK), end: endOfWeek(date, WEEK) });
+  return view === 'workweek' ? week.filter((day) => WORKING_DAYS.includes(day.getDay())) : week;
 }
 
 export function shiftDate(view, date, direction) {
   if (view === 'month') return addMonths(date, direction);
-  const days = { day: 1, week: 7, agenda: AGENDA_DAYS }[view];
-  return addDays(date, days * direction);
+  return addDays(date, (view === 'day' ? 1 : 7) * direction);
 }
 
 export function rangeTitle(view, days, date) {
@@ -150,6 +149,33 @@ const STATUS_STYLES = {
 export const statusStyle = (status) =>
   STATUS_STYLES[status] || 'border-gray-400 bg-gray-50 text-gray-800';
 
+const FINISHED = ['cancelled', 'completed', 'no_show', 'invoiced'];
+const NEW_BOOKING_MS = 24 * 60 * 60 * 1000;
+
+export const isFinished = (status) => FINISHED.includes(status);
+
+const startKey = (item) => `${item.date} ${item.time}`;
+
+/** Open visits starting at or after `now` ("YYYY-MM-DD HH:MM"), soonest first. */
+export const upcomingFrom = (items, now) =>
+  items
+    .filter((item) => !isFinished(item.status) && startKey(item) >= now)
+    .sort((a, b) => startKey(a).localeCompare(startKey(b)));
+
+/** Booked in the last 24 hours. `created_at` is a naive UTC instant. */
+export function isNewBooking(item) {
+  if (!item.created_at || isFinished(item.status)) return false;
+  const value = /[zZ]|[+-]\d\d:\d\d$/.test(item.created_at) ? item.created_at : `${item.created_at}Z`;
+  return Date.now() - Date.parse(value) < NEW_BOOKING_MS;
+}
+
+/** Emphasis on top of the status colour: the next visit, new bookings, past visits. */
+export const highlightStyle = (item, { nextId, now }) => {
+  if (item.id === nextId) return 'ring-2 ring-amber-500';
+  if (isNewBooking(item)) return 'ring-2 ring-primary-400';
+  return startKey(item) < now ? 'opacity-60' : '';
+};
+
 /** Spoken summary of an appointment, so status is never colour-only. */
 export const describeItem = (item) =>
   [
@@ -158,6 +184,7 @@ export const describeItem = (item) =>
     item.service_name,
     item.doctor_name && `with ${item.doctor_name}`,
     String(item.status || '').replace(/_/g, ' '),
+    isNewBooking(item) && 'new booking',
   ]
     .filter(Boolean)
     .join(', ');

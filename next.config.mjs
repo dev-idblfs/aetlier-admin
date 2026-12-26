@@ -35,6 +35,8 @@ const nextConfig = {
     return [
       { source: "/finance", destination: "/", permanent: true },
       { source: "/finance/:path*", destination: "/:path*", permanent: true },
+      // The calendar page is now a view of Appointments.
+      { source: "/calendar", destination: "/appointments", permanent: false },
     ];
   },
 

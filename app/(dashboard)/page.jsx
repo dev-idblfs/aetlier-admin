@@ -109,7 +109,6 @@ export default function DashboardPage() {
     const can = (href) => canAccessNavHref(href, authUser);
 
     const canViewAppointments = can('/appointments');
-    const canViewCalendar = can('/calendar');
     const canViewUsers = can('/users');
     const canViewDoctors = can('/doctors');
     const canViewReports = can('/reports');
@@ -133,7 +132,7 @@ export default function DashboardPage() {
     const pageLinks = PAGE_LINKS.filter((l) => can(l.gateHref || l.href));
     const hasQuickActions = createActions.length + pageLinks.length > 0;
     const hasStats = canViewAppointments || canViewUsers || canViewDoctors;
-    const hasAnything = hasStats || canViewCalendar || canViewReports || canViewInvoices || canViewExpenses || hasQuickActions;
+    const hasAnything = hasStats || canViewReports || canViewInvoices || canViewExpenses || hasQuickActions;
 
     return (
         <ListPageLayout
@@ -160,7 +159,7 @@ export default function DashboardPage() {
                     </div>
                 ) : null}
 
-                {canViewCalendar ? <UpcomingAppointments /> : null}
+                {canViewAppointments ? <UpcomingAppointments /> : null}
 
                 {canViewReports ? <FinanceOverview canOpenInvoices={canViewInvoices} canOpenExpenses={canViewExpenses} /> : null}
 
@@ -170,7 +169,7 @@ export default function DashboardPage() {
                             <RecentListCard
                                 className="lg:col-span-2"
                                 title="Recent appointments"
-                                viewAllHref="/appointments"
+                                viewAllHref="/appointments?view=list"
                                 items={appointments.data?.appointments || []}
                                 isLoading={appointments.isLoading}
                                 isError={appointments.isError}

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { format, isSameMonth } from 'date-fns';
 import { cn } from '@/utils/cn';
-import { describeItem, statusStyle, toYmd } from './utils';
+import { describeItem, highlightStyle, statusStyle, toYmd } from './utils';
 
 const MAX_CHIPS = 3;
 
@@ -11,7 +11,7 @@ const MAX_CHIPS = 3;
  * Month grid. On phones a day shows its appointment count and tapping it opens the
  * day view; on wider screens empty space in a day books that date.
  */
-export default function MonthView({ date, days, itemsByDate, today, isCompact, onOpenDay, onBook }) {
+export default function MonthView({ date, days, itemsByDate, today, now, nextId, isCompact, onOpenDay, onBook }) {
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
       <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50" aria-hidden="true">
@@ -33,7 +33,7 @@ export default function MonthView({ date, days, itemsByDate, today, isCompact, o
               key={ymd}
               className={cn(
                 'relative min-h-16 min-w-0 p-1 sm:min-h-28',
-                isSameMonth(day, date) ? 'bg-white' : 'bg-gray-50',
+                ymd === today ? 'bg-primary-50' : isSameMonth(day, date) ? 'bg-white' : 'bg-gray-50',
               )}
             >
               <button
@@ -76,7 +76,7 @@ export default function MonthView({ date, days, itemsByDate, today, isCompact, o
                       href={`/appointments/${item.id}`}
                       aria-label={describeItem(item)}
                       title={describeItem(item)}
-                      className={cn('pointer-events-auto block truncate rounded border-l-2 px-1 py-0.5 text-[11px]', statusStyle(item.status))}
+                      className={cn('pointer-events-auto block truncate rounded border-l-2 px-1 py-0.5 text-[11px]', statusStyle(item.status), highlightStyle(item, { nextId, now }))}
                     >
                       {item.time} {item.patient_name}
                     </Link>
