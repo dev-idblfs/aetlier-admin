@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
 
 import { Suspense, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { removeAccessTokenCookie } from '@/lib/authCookies';
-import { clearRefreshToken } from '@/services/sessionApi';
+import { getAccessTokenCookie, removeAccessTokenCookie } from '@/lib/authCookies';
+import { clearRefreshToken, endSession } from '@/services/sessionApi';
 import { Spinner } from '@/lib/heroui';
 
 function getFrontendUrl() {
@@ -36,12 +36,13 @@ function LogoutContent() {
     const searchParams = useSearchParams();
 
     useEffect(() => {
-        removeAccessTokenCookie();
-        clearRefreshToken();
-
         const requested = searchParams.get('redirect');
         const redirect = isSafeRedirect(requested) ? requested : getFrontendUrl();
-        window.location.replace(redirect);
+        endSession(getAccessTokenCookie()).finally(() => {
+            removeAccessTokenCookie();
+            clearRefreshToken();
+            window.location.replace(redirect);
+        });
     }, [searchParams]);
 
     return (
