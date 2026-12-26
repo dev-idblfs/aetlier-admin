@@ -155,11 +155,11 @@ export default function CalculationSummary({
                         />
                     ) : null}
 
-                    <div className="flex justify-between items-center pt-2 border-t border-green-200">
-                        <span className="text-sm text-green-700">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 pt-2 border-t border-green-200">
+                        <span className="whitespace-nowrap text-sm text-green-700">
                             Discount Amount{percentOff > 0 ? ` (${percentOff}%)` : ''}
                         </span>
-                        <span className="text-lg font-bold text-green-700">
+                        <span className="ml-auto whitespace-nowrap text-lg font-bold tabular-nums text-green-700">
                             -{formatCurrency(calculations.discount || 0)}
                         </span>
                     </div>
