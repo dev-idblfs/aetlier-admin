@@ -53,6 +53,9 @@ import useBrandFeatures from '@/hooks/useBrandFeatures';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 import { WalletSummaryModal } from '@/components/wallet/WalletSummary';
+import SideDrawer from '@/components/ui/SideDrawer';
+import CustomerPackages from '@/features/packages/components/CustomerPackages';
+import { PACKAGE_FEATURE } from '@/features/packages/packageUtils';
 import { toCoinNumber } from '@/utils/wallet';
 
 const customerTypeOptions = [
@@ -72,6 +75,7 @@ export default function CustomersPage() {
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [formMode, setFormMode] = useState('create'); // 'create' or 'edit'
     const [walletCustomer, setWalletCustomer] = useState(null);
+    const [packagesCustomer, setPackagesCustomer] = useState(null);
 
     const { isOpen: isFormOpen, onOpen: onFormOpen, onOpenChange: onFormOpenChange, onClose: onFormClose } = useDisclosure();
     const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange, onClose: onDeleteClose } = useDisclosure();
@@ -109,6 +113,8 @@ export default function CustomersPage() {
     const canCreateInvoice = hasPermission(authUser, PERMISSIONS.INVOICE_CREATE);
     const canViewUsers = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
     const canViewAppointments = canReadAppointments(authUser);
+    const canUsePackages = isOn(PACKAGE_FEATURE)
+        && (hasPermission(authUser, PERMISSIONS.PAYMENT_RECORD_ANY) || hasPermission(authUser, PERMISSIONS.APPOINTMENT_CREATE));
 
     const { data, isLoading, isError, error, refetch } = useGetCustomersQuery({
         page,
@@ -429,6 +435,7 @@ export default function CustomersPage() {
                 }}
                 actions={[
                     { label: 'View Details', icon: <Eye className="w-4 h-4" />, onClick: handleViewCustomer },
+                    canUsePackages && { label: 'Packages and sittings', onClick: setPackagesCustomer },
                     canViewWallet && { label: 'Coin wallet', icon: <Coins className="w-4 h-4" />, onClick: handleViewWallet },
                     canUpdate && { label: 'Edit', icon: <Edit className="w-4 h-4" />, onClick: handleEditCustomer },
                     canDelete && { label: 'Delete', icon: <Trash2 className="w-4 h-4" />, onClick: handleDeleteClick, danger: true },
@@ -450,6 +457,16 @@ export default function CustomersPage() {
                     />
                 </div>
             )}
+
+            <SideDrawer
+                isOpen={Boolean(packagesCustomer)}
+                onOpenChange={(open) => !open && setPackagesCustomer(null)}
+                title={packagesCustomer?.display_name || 'Packages'}
+            >
+                {packagesCustomer ? (
+                    <CustomerPackages customerId={packagesCustomer.id} customerName={packagesCustomer.display_name} />
+                ) : null}
+            </SideDrawer>
 
             {/* Create/Edit Form Modal */}
             <FormModal

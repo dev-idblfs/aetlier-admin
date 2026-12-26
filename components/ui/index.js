@@ -66,3 +66,4 @@ export { default as FormRepeater } from "./FormRepeater";
 export { default as ServiceThumbnail } from "./ServiceThumbnail";
 export { default as SeoSnippetPreview, lengthHint } from "./SeoSnippetPreview";
 export { default as MedicalReviewPanel } from "./MedicalReviewPanel";
+export { default as SideDrawer } from "./SideDrawer";

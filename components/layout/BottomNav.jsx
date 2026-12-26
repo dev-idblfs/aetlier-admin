@@ -25,6 +25,7 @@ import useBrandFeatures from '@/hooks/useBrandFeatures';
 const ICON_MAP = {
     LayoutDashboard,
     Calendar,
+    CalendarDays: Calendar,
     UserCog,
     Wallet,
     Target,

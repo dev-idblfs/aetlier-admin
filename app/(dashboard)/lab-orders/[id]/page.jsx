@@ -14,6 +14,7 @@ import { toast } from 'react-hot-toast';
 import { Button, Input, Spinner, Textarea, useDisclosure } from '@/lib/heroui';
 import { Alert, EntityLink, FormModal, ListPageLayout, RelatedLinks, SectionCard, StatusBadge } from '@/components/ui';
 import { auditHistoryHref } from '@/components/audit/entityRoutes';
+import useEntityHref from '@/hooks/useEntityHref';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import {
     useCancelLabOrderMutation,
@@ -26,12 +27,16 @@ import SimpleSelect from '@/features/marketplace/components/SimpleSelect';
 import BookingPanel from '@/features/marketplace/orders/BookingPanel';
 import StatusTimeline from '@/features/marketplace/orders/StatusTimeline';
 import { OFFLINE_PAYMENT_METHODS, ORDER_CANCEL_REASONS } from '@/features/marketplace/constants';
-import { apiError, formatInstant, humanize, money, toOptions } from '@/features/marketplace/format';
+import { apiError, formatInstant, formatSlot, humanize, money, toOptions } from '@/features/marketplace/format';
+
+// Clinic orders share this page: their lines point at a service or a session package.
+const ITEM_ENTITY = { clinic_service: 'services', clinic_package: 'packages' };
 
 const REFUND_REASONS = ['customer_request', 'order_cancelled', 'service_issue', 'duplicate_payment', 'goodwill', 'other'];
 
 export default function LabOrderDetailPage() {
     const { id } = useParams();
+    const hrefFor = useEntityHref();
     const user = useSelector((state) => state.auth.user);
     const can = (perm) => hasPermission(user, perm);
     const canManageOrder = can(PERMISSIONS.ORDER_MANAGE_ANY);
@@ -115,6 +120,10 @@ export default function LabOrderDetailPage() {
                                     ? [{ label: 'Invoice', href: `/invoices/${order.invoice_id}` }] : []),
                                 ...(order.user_id && can(PERMISSIONS.USER_READ_ANY)
                                     ? [{ label: order.billing_name || 'Customer', meta: 'Customer', href: `/users/${order.user_id}` }] : []),
+                                ...(order.visits || []).map((v) => ({
+                                    label: v.service_name || 'Visit', meta: `Visit · ${formatSlot(v.slot_start_at)}`,
+                                    href: hrefFor('appointments', v.appointment_id),
+                                })).filter((item) => item.href),
                                 ...(can(PERMISSIONS.PARTNER_READ_ANY)
                                     ? Array.from(new Map((order.bookings || []).map((b) => [b.partner_id, b.partner_name])))
                                         .map(([pid, name]) => ({ label: name, meta: 'Lab', href: `/partners/${pid}` })) : []),
@@ -144,7 +153,7 @@ export default function LabOrderDetailPage() {
                                 <tbody>
                                     {order.items.map((i) => (
                                         <tr key={i.id} className="border-t border-gray-100">
-                                            <td className="py-2">{i.name}{i.quantity > 1 ? ` × ${i.quantity}` : ''}</td>
+                                            <td className="py-2"><EntityLink href={hrefFor(ITEM_ENTITY[i.item_type], i.item_ref_id)}>{i.name}</EntityLink>{i.quantity > 1 ? ` × ${i.quantity}` : ''}</td>
                                             <td>{i.beneficiary_name}</td>
                                             <td className="text-right text-gray-400 line-through">{Number(i.mrp) > Number(i.unit_price) ? money(i.mrp) : ''}</td>
                                             <td className="text-right">{money(i.line_total)}</td>

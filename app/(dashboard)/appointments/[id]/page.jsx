@@ -22,6 +22,7 @@ import {
 } from '@/lib/icons'
 import { FormPageLayout, ConfirmModal, RelatedLinks } from '@/components/ui'
 import AccessDenied from '@/components/AccessDenied'
+import useEntityHref from '@/hooks/useEntityHref'
 import AppointmentDetailBody from '@/features/appointments/components/AppointmentDetailBody'
 import ConsultationJoinButton from '@/components/consultation/ConsultationJoinButton'
 import {
@@ -48,6 +49,7 @@ export default function AppointmentDetailPage() {
   const params = useParams()
   const router = useRouter()
   const appointmentId = params.id
+  const hrefFor = useEntityHref()
   const { user, permissions } = useSelector((state) => state.auth)
   const authUser = withUserPermissions(user, permissions)
 
@@ -74,9 +76,6 @@ export default function AppointmentDetailPage() {
     PERMISSIONS.APPOINTMENT_CHANGE_STATUS,
     PERMISSIONS.INVOICE_CREATE,
   ])
-  const canLinkUsers = hasAnyPermission(authUser, [PERMISSIONS.USER_READ_ANY])
-  const canLinkDoctors = hasAnyPermission(authUser, [PERMISSIONS.DOCTOR_READ_ANY])
-  const canLinkServices = hasAnyPermission(authUser, [PERMISSIONS.SERVICE_READ_ANY])
   const canViewInvoice = hasAnyPermission(authUser, [PERMISSIONS.INVOICE_VIEW_ANY])
   const canPrescribe = hasAnyPermission(authUser, [
     PERMISSIONS.PRESCRIPTION_CREATE_OWN,
@@ -129,19 +128,17 @@ export default function AppointmentDetailPage() {
   const isOnline = isOnlineConsultation(appointment)
   const doctorId = appointment.doctor_user_id || appointment.doctor_id || appointment.doctor?.user_id || appointment.doctor?.id
   const serviceId = appointment.service_id || appointment.service?.id
+  const related = (type, id, label, meta) => {
+    const href = hrefFor(type, id)
+    return href ? { href, label, meta } : null
+  }
   const relatedItems = [
-    patientId && canLinkUsers
-      ? { label: patientName, href: `/users/${patientId}`, meta: 'Patient' }
-      : null,
-    doctorId && canLinkDoctors
-      ? { label: getDoctorName(appointment) || 'Doctor', href: `/doctors/${doctorId}/edit`, meta: 'Doctor' }
-      : null,
-    serviceId && canLinkServices
-      ? { label: serviceName || 'Service', href: `/services/${serviceId}/edit`, meta: 'Service' }
-      : null,
-    appointment.invoice_id && canViewInvoice
-      ? { label: appointment.invoice_number || 'Invoice', href: `/invoices/${appointment.invoice_id}`, meta: 'Invoice' }
-      : null,
+    related('users', patientId, patientName, 'Patient'),
+    related('doctor_profiles', doctorId, getDoctorName(appointment) || 'Doctor', 'Doctor'),
+    related('services', serviceId, serviceName || 'Service', 'Service'),
+    related('invoices', appointment.invoice_id, appointment.invoice_number || 'Invoice', 'Invoice'),
+    related('commerce_order', appointment.order_id, appointment.order_number || 'Order', 'Order'),
+    related('packages', appointment.package_id, appointment.package_name || 'Package', 'Package'),
   ].filter(Boolean)
 
   const handleConfirm = async () => {
@@ -208,7 +205,7 @@ export default function AppointmentDetailPage() {
           {isOnline ? (
             <ConsultationJoinButton appointment={appointment} size="md" />
           ) : null}
-          {patientId && canLinkUsers ? (
+          {hrefFor('users', patientId) ? (
             <Button
               size="sm"
               variant="flat"

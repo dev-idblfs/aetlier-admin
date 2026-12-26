@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast'
 import { DetailRow, EntityLink, StatusBadge } from '@/components/ui'
 import ConsultationJoinCard from '@/components/consultation/ConsultationJoinCard'
 import { useGetConsultationQuery } from '@/redux/services/api'
+import useEntityHref from '@/hooks/useEntityHref'
 import { formatDate, formatTime } from '@/utils/dateFormatters'
 import { isOnlineConsultation } from '@/utils/consultationJoinWindow'
 import {
@@ -40,6 +41,7 @@ function ConsultationJoinCardSection({ appointment }) {
  * Shared appointment detail body for hub page (and optional modals).
  */
 export default function AppointmentDetailBody({ appointment }) {
+  const hrefFor = useEntityHref()
   if (!appointment) return null
 
   const patientName = getPatientName(appointment) || '—'
@@ -77,7 +79,7 @@ export default function AppointmentDetailBody({ appointment }) {
             icon={<User className="h-4 w-4" />}
             label="Name"
             value={
-              <EntityLink href={patientId ? `/users/${patientId}/edit` : null}>
+              <EntityLink href={hrefFor('users', patientId)}>
                 {patientName}
               </EntityLink>
             }
@@ -135,7 +137,7 @@ export default function AppointmentDetailBody({ appointment }) {
           <DetailRow
             label="Service"
             value={
-              <EntityLink href={serviceId ? `/services/${serviceId}/edit` : null}>
+              <EntityLink href={hrefFor('services', serviceId)}>
                 {getServiceName(appointment) || '—'}
               </EntityLink>
             }
@@ -143,7 +145,7 @@ export default function AppointmentDetailBody({ appointment }) {
           <DetailRow
             label="Doctor"
             value={
-              <EntityLink href={doctorId ? `/doctors/${doctorId}/edit` : null}>
+              <EntityLink href={hrefFor('doctor_profiles', doctorId)}>
                 {getDoctorName(appointment) || '—'}
               </EntityLink>
             }
@@ -163,7 +165,7 @@ export default function AppointmentDetailBody({ appointment }) {
           label="Status"
           value={
             appointment.invoice_number ? (
-              <EntityLink href={invoiceId ? `/invoices/${invoiceId}` : null}>
+              <EntityLink href={hrefFor('invoices', invoiceId)}>
                 {getPaymentSummary(appointment)}
                 {appointment.invoice_status
                   ? ` · ${appointment.invoice_status}`

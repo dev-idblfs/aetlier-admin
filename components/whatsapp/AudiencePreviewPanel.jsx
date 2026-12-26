@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Button, Input, Select, SelectItem } from '@/lib/heroui';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { useDebounce } from '@/hooks/useDebounce';
+import { EntityLink } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 import { useWorkspaceAction } from './shared';
 
 const PAGE_SIZE = 25;
@@ -35,6 +37,7 @@ function Count({ label, value, tone }) {
  * same eligibility checks a send uses, so the numbers match what would be sent.
  */
 export default function AudiencePreviewPanel({ audienceId, filter, limit, order = 'newest', enabled = true, onCounts, hint }) {
+  const hrefFor = useEntityHref();
   const [status, setStatus] = useState('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -149,7 +152,7 @@ export default function AudiencePreviewPanel({ audienceId, filter, limit, order 
                     const chip = STATUS_CHIP[member.status] || STATUS_CHIP.excluded;
                     return (
                       <tr key={member.id}>
-                        <td className="px-3 py-2 text-gray-900">{member.name || 'No name'}</td>
+                        <td className="px-3 py-2"><EntityLink href={hrefFor('users', member.id)}>{member.name || 'No name'}</EntityLink></td>
                         <td className="px-3 py-2 font-mono text-xs text-gray-600">{member.phone || '—'}</td>
                         <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${chip.className}`}>{chip.label}</span></td>
                         <td className="px-3 py-2 text-gray-600">{member.reason || '—'}</td>

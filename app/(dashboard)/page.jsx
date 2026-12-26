@@ -5,6 +5,7 @@
  * (canAccessNavHref → nav_permission_presets): a section shows only when its
  * user can open the page it summarises, and its queries are skipped otherwise.
  *   Appointments stats/list   → /appointments
+ *   Upcoming visits           → /calendar
  *   Users / Doctors counts    → /users, /doctors
  *   Finance overview          → /reports   (reports.view.any)
  *   Recent invoices           → /invoices  (invoice.view.any)
@@ -35,6 +36,7 @@ import {
 import { ListPageLayout, SectionCard, StatsCard, StatusBadge } from '@/components/ui';
 import FinanceOverview from '@/features/dashboard/FinanceOverview';
 import RecentListCard from '@/features/dashboard/RecentListCard';
+import UpcomingAppointments from '@/features/dashboard/UpcomingAppointments';
 import {
     useGetAppointmentsQuery,
     useGetDoctorsQuery,
@@ -107,6 +109,7 @@ export default function DashboardPage() {
     const can = (href) => canAccessNavHref(href, authUser);
 
     const canViewAppointments = can('/appointments');
+    const canViewCalendar = can('/calendar');
     const canViewUsers = can('/users');
     const canViewDoctors = can('/doctors');
     const canViewReports = can('/reports');
@@ -130,7 +133,7 @@ export default function DashboardPage() {
     const pageLinks = PAGE_LINKS.filter((l) => can(l.gateHref || l.href));
     const hasQuickActions = createActions.length + pageLinks.length > 0;
     const hasStats = canViewAppointments || canViewUsers || canViewDoctors;
-    const hasAnything = hasStats || canViewReports || canViewInvoices || canViewExpenses || hasQuickActions;
+    const hasAnything = hasStats || canViewCalendar || canViewReports || canViewInvoices || canViewExpenses || hasQuickActions;
 
     return (
         <ListPageLayout
@@ -156,6 +159,8 @@ export default function DashboardPage() {
                         ) : null}
                     </div>
                 ) : null}
+
+                {canViewCalendar ? <UpcomingAppointments /> : null}
 
                 {canViewReports ? <FinanceOverview canOpenInvoices={canViewInvoices} canOpenExpenses={canViewExpenses} /> : null}
 

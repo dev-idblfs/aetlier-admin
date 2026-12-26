@@ -5,7 +5,8 @@ export const dynamic = 'force-dynamic';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Input, Select, SelectItem } from '@/lib/heroui';
-import { DataTable } from '@/components/ui';
+import { DataTable, EntityLink } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
 import { MiniBars, NoAccess, SectionHeader, StatusChip, dateTime, label, useWhatsAppAccess, useWorkspaceAction } from '@/components/whatsapp/shared';
@@ -14,6 +15,7 @@ const SOURCES = [['', 'All messages'], ['campaign', 'Campaigns'], ['automation',
 const STATUSES = [['', 'Any status'], ['sent', 'Sent'], ['delivered', 'Delivered'], ['read', 'Read'], ['failed', 'Failed']];
 
 function Problems({ access }) {
+  const hrefFor = useEntityHref();
   const [page, setPage] = useState(1);
   const problems = useGetWhatsAppWorkspaceQuery({ resource: 'jobs/problems', page, page_size: 10 }, { pollingInterval: 60000 });
   const [run] = useWorkspaceAction();
@@ -28,7 +30,7 @@ function Problems({ access }) {
       </div>
       <DataTable data={problems.data.items} page={page} totalPages={Math.max(1, Math.ceil(total / 10))} onPageChange={setPage}
         columns={[
-          { key: 'contact', label: 'Contact', priority: 'primary', render: (j) => <div><p className="font-medium">{j.contact?.name || 'Unknown'}</p><p className="text-xs text-gray-500">{j.contact?.phone}</p></div> },
+          { key: 'contact', label: 'Contact', priority: 'primary', render: (j) => <div><EntityLink href={hrefFor('users', j.contact?.id)} className="font-medium">{j.contact?.name || 'Unknown'}</EntityLink><p className="text-xs text-gray-500">{j.contact?.phone}</p></div> },
           { key: 'template_name', label: 'Template', hideBelow: 'lg' },
           { key: 'status', label: 'Status', render: (j) => <StatusChip value={j.status} /> },
           { key: 'reason', label: 'What happened', render: (j) => j.reason || j.error || '—' },

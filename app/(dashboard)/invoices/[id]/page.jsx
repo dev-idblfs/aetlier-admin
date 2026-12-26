@@ -27,6 +27,7 @@ import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
 import { ConfirmModal, FormModal, InvoiceSection, InvoiceAlert, RelatedLinks } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 import {
     InvoiceLayout,
     LineItemsTable,
@@ -61,6 +62,7 @@ export default function InvoiceDetailPage({ params }) {
     const unwrappedParams = use(params);
     const router = useRouter();
     const user = useSelector((state) => state.auth.user);
+    const hrefFor = useEntityHref();
     const canView = hasPermission(user, PERMISSIONS.INVOICE_VIEW_ANY);
     const canEdit = hasPermission(user, PERMISSIONS.INVOICE_UPDATE);
     const canSend = hasPermission(user, PERMISSIONS.INVOICE_SEND);
@@ -351,6 +353,12 @@ export default function InvoiceDetailPage({ params }) {
                         : []),
                     ...(invoice.user_id && hasPermission(user, PERMISSIONS.USER_READ_ANY)
                         ? [{ label: invoice.customer_name || 'User account', href: `/users/${invoice.user_id}`, meta: 'User' }]
+                        : []),
+                    ...(hrefFor('customers', invoice.customer_id)
+                        ? [{ label: invoice.customer_name || 'Customer', href: hrefFor('customers', invoice.customer_id), meta: 'Customer' }]
+                        : []),
+                    ...(hrefFor('commerce_order', invoice.commerce_order_id)
+                        ? [{ label: 'Order and packages', href: hrefFor('commerce_order', invoice.commerce_order_id), meta: 'Order' }]
                         : []),
                     { label: 'All invoices', href: '/invoices', meta: 'List' },
                 ]}

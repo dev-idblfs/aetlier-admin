@@ -3,7 +3,8 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
-import { DataTable } from '@/components/ui';
+import { DataTable, EntityLink } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
 import { KeyValue, NoAccess, SectionHeader, dateTime, label, useWhatsAppAccess } from '@/components/whatsapp/shared';
 
@@ -27,6 +28,7 @@ function Figure({ title, value, hint, tone }) {
 
 export default function WhatsAppConsentPage() {
   const access = useWhatsAppAccess();
+  const hrefFor = useEntityHref();
   const [page, setPage] = useState(1);
   const summary = useGetWhatsAppWorkspaceQuery({ resource: 'consent/summary', days: 30 }, { skip: !access.audienceRead });
   const events = useGetWhatsAppWorkspaceQuery({ resource: 'consent/events', page, page_size: PAGE_SIZE }, { skip: !access.audienceRead });
@@ -79,7 +81,7 @@ export default function WhatsAppConsentPage() {
           emptyMessage="No consent changes recorded yet"
           columns={[
             { key: 'created_at', label: 'When', priority: 'primary', render: (row) => dateTime(row.created_at) },
-            { key: 'phone', label: 'Number', render: (row) => <span className="font-mono text-xs">{row.phone || '—'}</span> },
+            { key: 'phone', label: 'Number', render: (row) => <EntityLink href={hrefFor('users', row.user_id)} mono>{row.phone || '—'}</EntityLink> },
             { key: 'kind', label: 'Change', render: (row) => KIND_LABELS[row.kind] || label(row.kind) },
             { key: 'source', label: 'From', render: (row) => label(row.source) },
             { key: 'wording_version', label: 'Wording', render: (row) => row.wording_version || '—' },

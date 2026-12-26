@@ -86,6 +86,7 @@ const ICON_MAP = {
     MessageSquare,
     LayoutDashboard,
     Calendar,
+    CalendarDays: Calendar,
     Users,
     UserCog,
     Briefcase,

@@ -1,18 +1,23 @@
 /**
- * Audit entity_type -> admin route + permission needed to open it.
- * Only types that have an admin detail page are listed; others render as plain text.
+ * Entity type -> admin route + permission needed to open it (used by audit logs and by every
+ * linked table cell / RelatedLinks). `perm` is one permission or a list (any of them).
+ * Only types that have an admin page are listed; others render as plain text.
  */
-import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { getEntityHref } from '@/components/ui/EntityLink';
 
 export const AUDIT_ENTITY_ROUTES = {
-  appointments: { href: (id) => `/appointments/${id}`, perm: PERMISSIONS.APPOINTMENT_READ_ANY },
+  appointments: {
+    href: (id) => `/appointments/${id}`,
+    perm: [PERMISSIONS.APPOINTMENT_READ_ANY, PERMISSIONS.APPOINTMENT_READ_ASSIGNED, PERMISSIONS.APPOINTMENT_READ_OWN],
+  },
   users: { href: (id) => `/users/${id}`, perm: PERMISSIONS.USER_READ_ANY },
   invoices: { href: (id) => `/invoices/${id}`, perm: PERMISSIONS.INVOICE_READ_ANY },
-  doctor_profiles: { href: (id) => `/doctors/${id}/edit`, perm: PERMISSIONS.DOCTOR_READ_ANY },
+  doctor_profiles: { href: (id) => `/doctors/${id}/edit`, perm: PERMISSIONS.DOCTOR_UPDATE },
   doctor_verifications: { href: (id) => `/verification/${id}`, perm: PERMISSIONS.VERIFICATION_VERIFY_ANY },
   leads: { href: (id) => `/leads/${id}`, perm: PERMISSIONS.LEAD_READ_ANY },
-  services: { href: (id) => `/services/${id}/edit`, perm: PERMISSIONS.SERVICE_READ_ANY },
+  services: { href: (id) => `/services/${id}/edit`, perm: PERMISSIONS.SERVICE_UPDATE },
+  packages: { href: (id) => `/packages/${id}`, perm: [PERMISSIONS.PACKAGE_CREATE, PERMISSIONS.PACKAGE_UPDATE] },
   categories: { href: (id) => `/services/categories/${id}/edit`, perm: PERMISSIONS.CATEGORY_READ_ANY },
   roles: { href: (id) => `/roles/${id}`, perm: PERMISSIONS.ROLE_READ },
   partner: { href: (id) => `/partners/${id}`, perm: PERMISSIONS.PARTNER_READ_ANY },
@@ -22,7 +27,7 @@ export const AUDIT_ENTITY_ROUTES = {
     href: (id) => `/whatsapp/inbox?conversation=${id}`,
     perm: PERMISSIONS.WHATSAPP_CONVERSATION_READ,
   },
-  customers: { href: (id) => `/customers/${id}/edit`, perm: PERMISSIONS.CUSTOMER_READ_ANY },
+  customers: { href: (id) => `/customers/${id}/edit`, perm: PERMISSIONS.CUSTOMER_UPDATE },
   vouchers: { href: (id) => `/vouchers/${id}`, perm: PERMISSIONS.VOUCHER_READ_ANY },
   dx_catalog_item: { href: (id) => `/lab-catalog/${id}`, perm: PERMISSIONS.DX_CATALOG_READ_ANY },
   whatsapp_campaigns: { href: (id) => `/whatsapp/campaigns/${id}`, perm: PERMISSIONS.WHATSAPP_READ },
@@ -79,13 +84,15 @@ export const AUDIT_ENTITY_TYPES = [
 ];
 
 /** Returns the href when the type is routable and the user may open it, else null. */
-export function auditEntityHref(user, entityType, entityId) {
+export function entityHref(user, entityType, entityId) {
   const route = AUDIT_ENTITY_ROUTES[entityType];
   if (!route || !entityId) return null;
-  if (!hasPermission(user, route.perm)) return null;
+  if (!hasAnyPermission(user, [route.perm].flat())) return null;
   // Shared mapping first (single source of truth), local fallback for list-only targets.
   return getEntityHref(entityType, entityId) || route.href(entityId);
 }
+
+export const auditEntityHref = entityHref;
 
 /** Link to the audit explorer pre-filtered for an entity (null without audit access). */
 export function auditHistoryHref(user, entityType, entityId) {

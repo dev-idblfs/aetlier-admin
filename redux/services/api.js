@@ -161,6 +161,8 @@ export const api = createApi({
     "BrandDocument",
     "BrandBootstrap",
     "BrandApiKey",
+    "Package",
+    "ServiceCredit",
   ],
 
   endpoints: (builder) => ({
@@ -1634,6 +1636,64 @@ export const api = createApi({
     }),
 
     // =========================================================================
+    // SERVICE PACKAGES, DESK SALES AND SITTINGS
+    // =========================================================================
+
+    // GET /packages - List packages (signed-in staff with package.update.any also see one-offs)
+    getPackages: builder.query({
+      query: (params) => ({ url: "/packages", params }),
+      providesTags: ["Package"],
+    }),
+
+    getPackage: builder.query({
+      query: (id) => `/packages/${id}`,
+      providesTags: (result, error, id) => [{ type: "Package", id }],
+    }),
+
+    createPackage: builder.mutation({
+      query: (body) => ({ url: "/packages", method: "POST", body }),
+      invalidatesTags: ["Package"],
+    }),
+
+    updatePackage: builder.mutation({
+      query: ({ id, ...body }) => ({ url: `/packages/${id}`, method: "PATCH", body }),
+      invalidatesTags: ["Package"],
+    }),
+
+    // DELETE /packages/:id - Soft delete (deactivate)
+    deletePackage: builder.mutation({
+      query: (id) => ({ url: `/packages/${id}`, method: "DELETE" }),
+      invalidatesTags: ["Package"],
+    }),
+
+    // POST /admin/package-sales - Record a desk sale paid in full
+    sellPackage: builder.mutation({
+      query: ({ idempotencyKey, ...body }) => ({
+        url: "/admin/package-sales",
+        method: "POST",
+        headers: { "Idempotency-Key": idempotencyKey },
+        body,
+      }),
+      invalidatesTags: ["ServiceCredit", "Invoice"],
+    }),
+
+    getCustomerServiceCredits: builder.query({
+      query: (customerId) => `/admin/customers/${customerId}/service-credits`,
+      providesTags: ["ServiceCredit"],
+    }),
+
+    // POST /admin/service-credits/:id/appointments - preview, or book every sitting or none
+    bookSittings: builder.mutation({
+      query: ({ creditId, ...body }) => ({
+        url: `/admin/service-credits/${creditId}/appointments`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (result) =>
+        result?.booked ? ["ServiceCredit", "Appointment"] : [],
+    }),
+
+    // =========================================================================
     // CUSTOMER ENDPOINTS
     // =========================================================================
 
@@ -2274,6 +2334,15 @@ export const {
   useSaveIntegrationMutation,
   useRemoveIntegrationMutation,
   useTestIntegrationMutation,
+  // Service packages
+  useGetPackagesQuery,
+  useGetPackageQuery,
+  useCreatePackageMutation,
+  useUpdatePackageMutation,
+  useDeletePackageMutation,
+  useSellPackageMutation,
+  useGetCustomerServiceCreditsQuery,
+  useBookSittingsMutation,
   // List exports
   useExportListCsvMutation,
 } = api;

@@ -14,6 +14,7 @@ import {
 } from '@/lib/heroui'
 import { MoreVertical } from '@/lib/icons'
 import { EntityLink, StatusBadge } from '@/components/ui'
+import useEntityHref from '@/hooks/useEntityHref'
 import { formatDate, formatTime } from '@/utils/dateFormatters'
 import {
   getDoctorName,
@@ -32,6 +33,7 @@ export default function AppointmentListCard({
   onSelect,
 }) {
   const apt = appointment
+  const hrefFor = useEntityHref()
   const canSelect = selectable
   const patientId = apt.user_id || apt.user?.id
   const doctorId = apt.doctor_id || apt.doctor?.id || apt.doctor_user_id
@@ -51,7 +53,7 @@ export default function AppointmentListCard({
           ) : null}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <EntityLink href={patientId ? `/users/${patientId}/edit` : null}>
+              <EntityLink href={hrefFor('users', patientId)}>
                 {apt.patient_info?.full_name || apt.user?.name || 'N/A'}
               </EntityLink>
               <StatusBadge status={apt.status} />
@@ -96,13 +98,13 @@ export default function AppointmentListCard({
         <div className="grid grid-cols-1 gap-3 text-sm min-[420px]:grid-cols-2 [&>div]:min-w-0">
           <div>
             <p className="text-gray-500">Service</p>
-            <p className="font-medium text-gray-900 truncate">
+            <EntityLink href={hrefFor('services', apt.service_id || apt.service?.id)}>
               {apt.service_name || apt.service?.name || 'N/A'}
-            </p>
+            </EntityLink>
           </div>
           <div>
             <p className="text-gray-500">Doctor</p>
-            <EntityLink href={doctorId ? `/doctors/${doctorId}/edit` : null}>
+            <EntityLink href={hrefFor('doctor_profiles', doctorId)}>
               {getDoctorName(apt) || '—'}
             </EntityLink>
           </div>

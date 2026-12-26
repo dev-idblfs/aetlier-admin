@@ -4,6 +4,7 @@
  */
 export const BRAND_NAV_ITEMS = [
   { label: 'Features', href: '/settings/features', icon: 'Settings' },
+  { label: 'Calendar sync', href: '/settings/calendar', icon: 'Calendar' },
   { label: 'Integrations', href: '/settings/integrations', icon: 'Plug' },
   { label: 'API keys', href: '/settings/api-keys', icon: 'Key' },
 ];

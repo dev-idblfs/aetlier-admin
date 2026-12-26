@@ -62,6 +62,8 @@ const HUB_LINKS = [
         perms: [PERMISSIONS.MOBILE_PROMOTION_READ, PERMISSIONS.SETTINGS_READ] },
     { href: '/settings/booking-hours', title: 'Booking hours', description: 'Daily window in which online booking offers slots',
         perms: [PERMISSIONS.SETTINGS_READ] },
+    { href: '/settings/calendar', title: 'Calendar sync', description: 'Google and Apple calendars for appointments',
+        perms: [PERMISSIONS.APPOINTMENT_READ_ANY, PERMISSIONS.APPOINTMENT_READ_ASSIGNED, PERMISSIONS.INTEGRATIONS_CALENDAR_MANAGE_ANY] },
     { href: '/settings/features', title: 'Features', description: 'Turn features on or off, set reward values and per-app switches',
         perms: [PERMISSIONS.SETTINGS_READ] },
     { href: '/settings/payments', title: 'Payment gateway', description: 'Active provider and credentials (keys are never shown back)',

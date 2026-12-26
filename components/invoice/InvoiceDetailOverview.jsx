@@ -6,12 +6,14 @@ import { formatDate } from '@/utils/dateFormatters';
 import { formatCoins } from '@/utils/invoice/coinCalculations';
 import { toCoinNumber } from '@/utils/wallet';
 import { InvoiceSection, EntityLink } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 
 /**
  * Compact customer + dates overview for invoice detail view.
  */
 export default function InvoiceDetailOverview({ invoice, isOverdue = false, coinBalance }) {
   const authUser = useSelector((st) => st.auth.user);
+  const hrefFor = useEntityHref();
   if (!invoice) return null;
   const canEditCustomer = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
   const canViewUser = hasPermission(authUser, PERMISSIONS.USER_READ_ANY);
@@ -68,7 +70,9 @@ export default function InvoiceDetailOverview({ invoice, isOverdue = false, coin
         {doctorName && (
           <div className="min-w-0">
             <p className="text-xs text-gray-500 uppercase tracking-wide">Attending doctor</p>
-            <p className="font-medium truncate">{doctorName}</p>
+            <EntityLink href={hrefFor('doctor_profiles', invoice.doctor_user_id)} className="font-medium truncate block">
+              {doctorName}
+            </EntityLink>
             {doctorSpecializations && (
               <p className="text-xs text-gray-600 truncate">{doctorSpecializations}</p>
             )}

@@ -153,6 +153,10 @@ export const PERMISSIONS = {
   SERVICE_UPDATE: "service.update.any",
   SERVICE_DELETE: "service.delete.any",
 
+  // Session packages
+  PACKAGE_CREATE: "package.create.any",
+  PACKAGE_UPDATE: "package.update.any",
+
   // === USER MANAGEMENT ===
   // Users
   USER_READ_ANY: "user.read.any",
@@ -198,6 +202,7 @@ export const PERMISSIONS = {
   INTEGRATIONS_WHATSAPP_UPDATE: "integrations.whatsapp.update.any",
   INTEGRATION_READ_ANY: "integration.read.any",
   INTEGRATION_MANAGE_ANY: "integration.manage.any",
+  INTEGRATIONS_CALENDAR_MANAGE_ANY: "integrations.calendar.manage.any",
   API_KEY_MANAGE_ANY: "api_key.manage.any",
   MOBILE_PROMOTION_READ: "mobile.promotion.read.any",
   MOBILE_PROMOTION_CREATE: "mobile.promotion.create.any",

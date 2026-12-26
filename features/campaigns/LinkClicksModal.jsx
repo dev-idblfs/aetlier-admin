@@ -3,7 +3,8 @@
 /** Paginated click log of a link: who clicked (signed in or anonymous), where, and where they landed. */
 import { useState } from 'react';
 import { Button, Chip, Spinner } from '@/lib/heroui';
-import { Alert, DetailModal } from '@/components/ui';
+import { Alert, DetailModal, EntityLink } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 import { useSelector } from 'react-redux';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 import { useGetLinkClicksQuery } from '@/redux/services/campaignsApi';
@@ -12,6 +13,7 @@ import { apiError, formatInstant } from '@/features/marketplace/format';
 const PAGE_SIZE = 50;
 
 function ClicksBody({ link }) {
+    const hrefFor = useEntityHref();
     const user = useSelector((state) => state.auth.user);
     const canView = hasPermission(user, PERMISSIONS.CAMPAIGN_READ_ANY);
     const [offset, setOffset] = useState(0);
@@ -47,7 +49,9 @@ function ClicksBody({ link }) {
                                 <tr key={c.id} className="border-t border-gray-100 align-top">
                                     <td className="whitespace-nowrap py-2 pr-3">{formatInstant(c.created_at)}</td>
                                     <td className="py-2 pr-3">
-                                        {c.user_name || <span className="text-gray-400">Anonymous</span>}
+                                        {c.user_name
+                                            ? <EntityLink href={hrefFor('users', c.user_id)}>{c.user_name}</EntityLink>
+                                            : <span className="text-gray-400">Anonymous</span>}
                                         {c.is_unique && <Chip size="sm" color="success" variant="flat" className="ml-2">Unique</Chip>}
                                     </td>
                                     <td className="py-2 pr-3">{[c.region, c.country].filter(Boolean).join(', ') || '—'}</td>

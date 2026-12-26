@@ -16,6 +16,7 @@ import {
     RelatedLinks,
     StatusBadge,
 } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 import PrescriptionPanel from '@/components/prescription/PrescriptionPanel';
 import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import AccessDenied from '@/components/AccessDenied';
@@ -70,6 +71,7 @@ export default function EditAppointmentPage() {
     const params = useParams();
     const searchParams = useSearchParams();
     const appointmentId = params.id;
+    const hrefFor = useEntityHref();
     const prescribeMode = searchParams.get('prescribe') === '1';
 
     const { user, permissions } = useSelector((state) => state.auth);
@@ -89,10 +91,6 @@ export default function EditAppointmentPage() {
         PERMISSIONS.PRESCRIPTION_CREATE_OWN,
         PERMISSIONS.PRESCRIPTION_READ_ANY,
     ]);
-    const canLinkUsers = hasAnyPermission(authUser, [PERMISSIONS.USER_READ_ANY]);
-    const canLinkDoctors = hasAnyPermission(authUser, [PERMISSIONS.DOCTOR_READ_ANY]);
-    const canLinkServices = hasAnyPermission(authUser, [PERMISSIONS.SERVICE_READ_ANY]);
-    const canLinkInvoices = hasAnyPermission(authUser, [PERMISSIONS.INVOICE_VIEW_ANY]);
     const canLinkAppointments = canReadAppointments(authUser);
     const canAccessPage = canEdit || canChangeStatus || canPrescribe;
 
@@ -196,30 +194,16 @@ export default function EditAppointmentPage() {
           : 'Pay at clinic';
 
     const relatedItems = [
-        {
-            label: patientName,
-            href: patientUserId && canLinkUsers ? `/users/${patientUserId}/edit` : null,
-            meta: 'Patient',
-        },
-        {
-            label: doctorName,
-            href: doctorUserId && canLinkDoctors ? `/doctors/${doctorUserId}/edit` : null,
-            meta: 'Doctor',
-        },
-        {
-            label: serviceName,
-            href: serviceId && canLinkServices ? `/services/${serviceId}/edit` : null,
-            meta: 'Service',
-        },
-        ...(appointment.invoice_id && canLinkInvoices
-            ? [
-                  {
-                      label: appointment.invoice_number || 'Invoice',
-                      href: `/invoices/${appointment.invoice_id}`,
-                      meta: 'Invoice',
-                  },
-              ]
-            : []),
+        { label: patientName, href: hrefFor('users', patientUserId), meta: 'Patient' },
+        { label: doctorName, href: hrefFor('doctor_profiles', doctorUserId), meta: 'Doctor' },
+        { label: serviceName, href: hrefFor('services', serviceId), meta: 'Service' },
+        ...[
+            ['invoices', appointment.invoice_id, appointment.invoice_number, 'Invoice'],
+            ['commerce_order', appointment.order_id, appointment.order_number, 'Order'],
+            ['packages', appointment.package_id, appointment.package_name, 'Package'],
+        ]
+            .map(([type, id, label, meta]) => ({ label: label || meta, href: hrefFor(type, id), meta }))
+            .filter((item) => item.href),
         ...(canLinkAppointments
             ? [{
                   label: 'View appointment',

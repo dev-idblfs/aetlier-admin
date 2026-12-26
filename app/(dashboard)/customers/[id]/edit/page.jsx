@@ -8,7 +8,7 @@ import { Button, SelectItem, Spinner } from '@/lib/heroui';
 import { toast } from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 import AccessDenied from '@/components/AccessDenied';
-import { canReadAppointments, hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { canReadAppointments, hasPermission, PERMISSIONS, hasAnyPermission } from '@/utils/permissions';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { calculateAge } from '@/lib/age';
@@ -23,8 +23,12 @@ import {
 } from '@/components/ui';
 import { IndiaStateCityFields } from '@/components/ui/IndiaStateCityFields';
 import { FormPageLayout, FormSectionCard, FormActions, FormCompactCard, RelatedLinks } from '@/components/ui';
-import { useGetCustomerQuery, useUpdateCustomerMutation } from '@/redux/services/api';
+import { useGetCustomerQuery, useGetCustomerServiceCreditsQuery, useUpdateCustomerMutation } from '@/redux/services/api';
+import useEntityHref from '@/hooks/useEntityHref';
+import useBrandFeatures from '@/hooks/useBrandFeatures';
+import { PACKAGE_FEATURE } from '@/features/packages/packageUtils';
 import { useFormSubmit } from '@/hooks/useFormSubmit';
+import CustomerPackages from '@/features/packages/components/CustomerPackages';
 
 const CUSTOMER_TYPES = [
     { key: 'individual', label: 'Individual' },
@@ -53,6 +57,14 @@ export default function EditCustomerPage() {
     const canViewAppointments = canReadAppointments(authUser);
     const { data: customer, isLoading: isLoadingCustomer } = useGetCustomerQuery(customerId, { skip: !canEditCustomer });
     const [updateCustomer, { isLoading: isUpdating }] = useUpdateCustomerMutation();
+    const hrefFor = useEntityHref();
+    const { isOn } = useBrandFeatures();
+    // Same access as the sittings list on the user page (CustomerPackages).
+    const canViewCredits = isOn(PACKAGE_FEATURE)
+        && hasAnyPermission(authUser, [PERMISSIONS.PAYMENT_RECORD_ANY, PERMISSIONS.APPOINTMENT_CREATE]);
+    const { data: credits = [] } = useGetCustomerServiceCreditsQuery(customer?.user_id, {
+        skip: !canViewCredits || !customer?.user_id,
+    });
 
     const methods = useForm({
         ...DEFAULT_FORM_OPTIONS,
@@ -221,6 +233,9 @@ export default function EditCustomerPage() {
         ...(canViewUsers && customer.user_id
             ? [{ label: 'User account', href: `/users/${customer.user_id}`, meta: 'User' }]
             : []),
+        // One entry per package bought (a package has one credit per service).
+        ...Array.from(new Map(credits.filter((c) => c.package_id).map((c) => [c.package_id, c.package_name])))
+            .map(([id, name]) => ({ label: name, href: hrefFor('packages', id), meta: 'Package' })),
     ];
 
     return (
@@ -361,6 +376,7 @@ export default function EditCustomerPage() {
                     </FormSectionCard>
                 </FormCompactCard>
             </Form>
+            <CustomerPackages customerId={customerId} customerName={displayName} className="mt-3" />
         </FormPageLayout>
     );
 }

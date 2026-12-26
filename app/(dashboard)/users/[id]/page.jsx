@@ -19,6 +19,7 @@ import {
 } from '@/components/ui';
 import AccessDenied from '@/components/AccessDenied';
 import UserAccessPanel from '@/features/users/UserAccessPanel';
+import CustomerPackages from '@/features/packages/components/CustomerPackages';
 import { useGetUserQuery } from '@/redux/services/api';
 import { formatDate } from '@/utils/dateFormatters';
 import { canReadAppointments, hasAnyPermission, hasPermission, PERMISSIONS } from '@/utils/permissions';
@@ -42,6 +43,7 @@ function ProfileTab({ user, canViewAppointments, canViewInvoices, canCreateAppoi
                     />
                 </div>
             </SectionCard>
+            {user.user_type === 'DOCTOR' ? null : <CustomerPackages customerId={user.id} customerName={user.name} />}
             {showRelated ? (
                 <SectionCard title="Related records">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

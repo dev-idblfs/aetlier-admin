@@ -9,6 +9,7 @@ import { Select, SelectItem, Pagination } from '@/lib/heroui';
 import { ListPageLayout, ResponsiveTable, StatusBadge, EntityLink, FilterBar, Alert } from '@/components/ui';
 import { useGetPendingVerificationsQuery } from '@/redux/services/api';
 import { useSelector } from 'react-redux';
+import useEntityHref from '@/hooks/useEntityHref';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
 
 const STATUS_FILTERS = [
@@ -27,7 +28,7 @@ export default function VerificationQueuePage() {
   // Deep links: /verification?status_filter=pending&q=<doctor name|email>
   const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status_filter') || '');
   const [search, setSearch] = useState(() => searchParams.get('q') || '');
-  const canViewDoctors = hasPermission(user, PERMISSIONS.DOCTOR_READ_ANY);
+  const hrefFor = useEntityHref();
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
@@ -75,9 +76,9 @@ export default function VerificationQueuePage() {
         <div>
           <EntityLink href={`/verification/${row.id}`} label={row.doctor_name || '—'} />
           <p className="text-xs text-gray-500">{row.specializations?.join(', ')}</p>
-          {canViewDoctors && row.doctor_user_id ? (
+          {hrefFor('doctor_profiles', row.doctor_user_id) ? (
             <p className="text-xs">
-              <EntityLink href={`/doctors/${row.doctor_user_id}/edit`} label="Doctor profile" />
+              <EntityLink href={hrefFor('doctor_profiles', row.doctor_user_id)} label="Doctor profile" />
             </p>
           ) : null}
         </div>

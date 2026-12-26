@@ -4,7 +4,7 @@ import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 export const dynamic = 'force-dynamic';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { Save } from '@/lib/icons';
 import { Button, SelectItem, Chip } from '@/lib/heroui';
@@ -45,6 +45,7 @@ import {
 import { withUserPermissions } from '@/utils/navAccess';
 import AccessDenied from '@/components/AccessDenied';
 import SlotPicker from '@/features/appointments/components/SlotPicker';
+import CustomerPackages from '@/features/packages/components/CustomerPackages';
 import { doctorOptions, serviceOptions } from '@/utils/pickerOptions';
 import { normalizeApiList } from '@/utils/normalizeApiList';
 
@@ -117,6 +118,9 @@ const buildCreatePayload = (data) => {
 
 export default function NewAppointmentPage() {
   const router = useRouter();
+  // The calendar links here with ?date=&time=&doctor_id= for the clicked slot.
+  const searchParams = useSearchParams();
+  const slotDate = searchParams.get('date') || '';
   const { user, permissions } = useSelector((state) => state.auth);
   const authUser = withUserPermissions(user, permissions);
   const canCreate = hasAnyPermission(authUser, [
@@ -142,7 +146,12 @@ export default function NewAppointmentPage() {
 
   const methods = useForm({
     resolver: zodResolver(appointmentSchema),
-    defaultValues: emptyDefaults,
+    defaultValues: {
+      ...emptyDefaults,
+      preferred_date: slotDate,
+      preferred_time: searchParams.get('time') || '',
+      doctor_id: searchParams.get('doctor_id') || '',
+    },
     mode: 'onTouched',
   });
   useUnsavedChangesGuard(methods.formState.isDirty);
@@ -177,6 +186,14 @@ export default function NewAppointmentPage() {
     const list = Array.isArray(slots) ? slots : [];
     return list.filter((s) => s.is_available !== false);
   }, [slots]);
+
+  // A time prefilled from the calendar (or left over from another date) must be an open slot.
+  useEffect(() => {
+    if (!slots || loadingSlots || !preferredTime) return;
+    if (!availableSlots.some((slot) => toTimeInput(slot.start_time) === preferredTime)) {
+      setValue('preferred_time', '');
+    }
+  }, [slots, loadingSlots, availableSlots, preferredTime, setValue]);
 
   const selectedService = serviceList.find((s) => String(s.service_id) === String(serviceId));
   const selectedDoctor = normalizeApiList(doctorsData).find((d) => String(d.user_id || d.id) === String(doctorId));
@@ -275,6 +292,15 @@ export default function NewAppointmentPage() {
       cancelHref="/appointments"
       maxWidth="md"
     >
+      {/* Outside the booking form: the package drawers must not submit it. */}
+      {linkedPatient ? (
+        <CustomerPackages
+          key={linkedPatient.id}
+          customerId={linkedPatient.id}
+          customerName={linkedPatient.display_name}
+          className="mb-3"
+        />
+      ) : null}
       <Form methods={methods} onSubmit={onSubmit}>
         <FormCompactCard
           footer={(

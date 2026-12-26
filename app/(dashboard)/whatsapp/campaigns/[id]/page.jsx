@@ -7,7 +7,8 @@ import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { Button, Select, SelectItem } from '@/lib/heroui';
-import { DataTable, FormModal } from '@/components/ui';
+import { DataTable, EntityLink, FormModal } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 import { ArrowLeft, Download } from '@/lib/icons';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { downloadTextFile } from '@/utils/fileDownload';
@@ -66,6 +67,7 @@ export default function WhatsAppCampaignDetailPage() {
   const { id } = useParams();
   const params = useSearchParams();
   const access = useWhatsAppAccess();
+  const hrefFor = useEntityHref();
   const [stage, setStage] = useState('');
   const [page, setPage] = useState(1);
   const live = { skip: !access.read, pollingInterval: 30000 };
@@ -160,7 +162,7 @@ export default function WhatsAppCampaignDetailPage() {
           page={page} totalPages={Math.max(1, Math.ceil((recipients.data?.total || 0) / 25))} onPageChange={setPage}
           emptyMessage={`No recipients in “${stageLabel}”`}
           columns={[
-            { key: 'name', label: 'Contact', priority: 'primary', render: (row) => <div><p className="font-medium">{row.name || 'Unknown'}</p><p className="text-xs text-gray-500">{row.phone}</p></div> },
+            { key: 'name', label: 'Contact', priority: 'primary', render: (row) => <div><EntityLink href={hrefFor('users', row.user_id)} className="font-medium">{row.name || 'Unknown'}</EntityLink><p className="text-xs text-gray-500">{row.phone}</p></div> },
             { key: 'stage', label: 'Reached', render: (row) => <span className="inline-flex items-center gap-1"><StatusChip value={row.stage} />{row.opted_out && <StatusChip value="opted out" color="danger" />}</span> },
             { key: 'sent_at', label: 'Sent', hideBelow: 'lg', render: (row) => dateTime(row.sent_at) },
             { key: 'read_at', label: 'Read', hideBelow: 'xl', render: (row) => dateTime(row.read_at) },

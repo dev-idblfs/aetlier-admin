@@ -15,6 +15,7 @@ import {
   Chip as HeroChip,
   ComboBox as HeroComboBox,
   Description,
+  Drawer,
   Dropdown as HeroDropdown,
   FieldError,
   Input as HeroInput,
@@ -42,6 +43,7 @@ import { cn } from '@/utils/cn';
 export {
   CheckboxGroup,
   Description,
+  Drawer,
   FieldError,
   InputGroup,
   Label,

@@ -6,7 +6,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Button, Select, SelectItem, Switch } from '@/lib/heroui';
-import { ConfirmModal, DataTable } from '@/components/ui';
+import { ConfirmModal, DataTable, EntityLink } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 import { ArrowLeft } from '@/lib/icons';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
@@ -51,6 +52,7 @@ export default function WhatsAppAutomationPage() {
   const params = useSearchParams();
   const router = useRouter();
   const access = useWhatsAppAccess();
+  const hrefFor = useEntityHref();
   const isNew = id === 'new';
   const workflow = useGetWhatsAppWorkspaceQuery({ resource: `workflows/${id}` }, { skip: isNew || !access.read });
   const stats = useGetWhatsAppWorkspaceQuery({ resource: `workflows/${id}/stats` }, { skip: isNew || !access.read, pollingInterval: 60000 });
@@ -128,7 +130,7 @@ export default function WhatsAppAutomationPage() {
           <DataTable data={enrollments.data?.items || []} isLoading={enrollments.isFetching && !enrollments.data} error={enrollments.error} onRetry={enrollments.refetch}
             page={page} totalPages={Math.max(1, Math.ceil((enrollments.data?.total || 0) / 25))} onPageChange={setPage} emptyMessage="Nobody has entered yet"
             columns={[
-              { key: 'contact', label: 'Contact', priority: 'primary', render: (e) => <div><p className="font-medium">{e.contact?.name || 'Unknown'}</p><p className="text-xs text-gray-500">{e.contact?.phone}</p></div> },
+              { key: 'contact', label: 'Contact', priority: 'primary', render: (e) => <div><EntityLink href={hrefFor('users', e.contact?.id)} className="font-medium">{e.contact?.name || 'Unknown'}</EntityLink><p className="text-xs text-gray-500">{e.contact?.phone}</p></div> },
               { key: 'status', label: 'Status', render: (e) => <StatusChip value={e.status} /> },
               { key: 'current_node_id', label: 'At step', hideBelow: 'lg', render: (e) => (e.current_node_id ? label(e.current_node_id.replace(/_[a-z0-9]+$/, '')) : '—') },
               { key: 'next_run_at', label: 'Next action', hideBelow: 'lg', render: (e) => dateTime(e.next_run_at) },

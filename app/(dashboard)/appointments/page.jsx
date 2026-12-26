@@ -81,6 +81,7 @@ import {
     getClinicName,
     shortAppointmentId,
 } from '@/features/appointments/utils';
+import useEntityHref from '@/hooks/useEntityHref';
 import AppointmentListCard from '@/features/appointments/components/AppointmentListCard';
 import { doctorOptions } from '@/utils/pickerOptions';
 
@@ -90,6 +91,7 @@ export default function AppointmentsPage() {
     const router = useRouter();
     const { user, permissions } = useSelector((state) => state.auth);
     const authUser = withUserPermissions(user, permissions);
+    const hrefFor = useEntityHref();
     const appointmentListScope = getAppointmentListScope(authUser);
     const [page, setPage] = useState(1);
     const searchParams = useSearchParams();
@@ -141,7 +143,6 @@ export default function AppointmentsPage() {
 
     const canReadServices = hasAnyPermission(authUser, [PERMISSIONS.SERVICE_READ_ANY]);
     const canReadDoctors = hasAnyPermission(authUser, [PERMISSIONS.DOCTOR_READ_ANY]);
-    const canReadUsers = hasAnyPermission(authUser, [PERMISSIONS.USER_READ_ANY]);
     const { data: servicesData } = useGetServicesQuery(undefined, { skip: !canReadServices });
     const { data: doctorsData } = useGetDoctorsQuery(undefined, { skip: !canReadDoctors });
 
@@ -295,11 +296,11 @@ export default function AppointmentsPage() {
                 const patientName = row.patient_info?.full_name || row.user?.name || 'N/A';
                 return (
                     <div>
-                        <EntityLink href={patientId && canReadUsers ? `/users/${patientId}` : null}>
+                        <EntityLink href={hrefFor('users', patientId)}>
                             {patientName}
                         </EntityLink>
                         <p className="text-xs text-gray-400 font-mono mt-0.5">
-                            <EntityLink href={canView ? `/appointments/${row.id}` : null} mono muted>
+                            <EntityLink href={hrefFor('appointments', row.id)} mono muted>
                                 {shortAppointmentId(row.id)}
                             </EntityLink>
                         </p>
@@ -312,9 +313,9 @@ export default function AppointmentsPage() {
             label: 'Service',
             priority: 'secondary',
             render: (row) => (
-                <span className="text-gray-900">
+                <EntityLink href={hrefFor('services', row.service_id || row.service?.id)}>
                     {row.service_name || row.service?.name || 'N/A'}
-                </span>
+                </EntityLink>
             ),
         },
         {
@@ -325,7 +326,7 @@ export default function AppointmentsPage() {
                 const doctorId = row.doctor_id || row.doctor?.id || row.doctor_user_id;
                 const doctorName = getDoctorName(row) || '—';
                 return (
-                    <EntityLink href={doctorId && canReadDoctors ? `/doctors/${doctorId}/edit` : null}>
+                    <EntityLink href={hrefFor('doctor_profiles', doctorId)}>
                         {doctorName}
                     </EntityLink>
                 );

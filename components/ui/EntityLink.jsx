@@ -23,6 +23,7 @@ export const ENTITY_ROUTES = {
   leads: (id) => `/leads/${id}`,
   roles: (id) => `/roles/${id}`,
   services: (id) => `/services/${id}/edit`,
+  packages: (id) => `/packages/${id}`,
   categories: (id) => `/services/categories/${id}/edit`,
   partner: (id) => `/partners/${id}`,
   commerce_order: (id) => `/lab-orders/${id}`,
@@ -62,6 +63,8 @@ export default function EntityLink({
   return (
     <Link
       href={href}
+      // Linked cells sit inside clickable rows/cards: only the link should act.
+      onClick={(event) => event.stopPropagation()}
       className={cn(
         'font-medium text-primary-600 hover:opacity-80 underline-offset-2 hover:underline',
         mono && 'font-mono text-xs',

@@ -41,6 +41,7 @@ import {
 import { formatDate, formatCurrency } from '@/utils/dateFormatters';
 import { useSelector } from 'react-redux';
 import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import useEntityHref from '@/hooks/useEntityHref';
 import useBulkSelection from '@/hooks/useBulkSelection';
 import useBulkDeleteAction from '@/hooks/useBulkDeleteAction';
 
@@ -85,7 +86,7 @@ function InvoicesList() {
     const canCreate = hasPermission(authUser, PERMISSIONS.INVOICE_CREATE);
     const canUpdate = hasPermission(authUser, PERMISSIONS.INVOICE_UPDATE);
     const canSend = hasPermission(authUser, PERMISSIONS.INVOICE_SEND);
-    const canViewCustomerEdit = hasPermission(authUser, PERMISSIONS.CUSTOMER_UPDATE);
+    const hrefFor = useEntityHref();
 
     const { data, isLoading, refetch } = useGetInvoicesQuery({
         page,
@@ -181,14 +182,11 @@ function InvoicesList() {
             label: 'Customer',
             render: (row) => (
                 <div>
-                    {row.customer_id && canViewCustomerEdit ? (
-                        <EntityLink
-                            href={`/customers/${row.customer_id}/edit`}
-                            label={row.customer_name || 'N/A'}
-                        />
-                    ) : (
-                        <p className="font-medium text-gray-900">{row.customer_name || 'N/A'}</p>
-                    )}
+                    <EntityLink
+                        href={hrefFor('customers', row.customer_id) || hrefFor('users', row.customer_user_id || row.user_id)}
+                        className="font-medium"
+                        label={row.customer_name || 'N/A'}
+                    />
                     <p className="text-sm text-gray-500 break-all">{row.customer_email}</p>
                 </div>
             ),

@@ -2,7 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { Button, Checkbox, Input } from '@/lib/heroui';
-import { DataTable } from '@/components/ui';
+import { DataTable, EntityLink } from '@/components/ui';
+import useEntityHref from '@/hooks/useEntityHref';
 import { Search, Upload } from '@/lib/icons';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -97,6 +98,7 @@ function CsvImport({ audienceId, onCommitted }) {
 
 /** Members of one audience; static lists can be edited here. */
 export default function AudienceMembers({ audience, canManage }) {
+  const hrefFor = useEntityHref();
   const [page, setPage] = useState(1);
   const members = useGetWhatsAppWorkspaceQuery({ resource: `audiences/${audience.id}/members`, page, page_size: 25 });
   const [preview, setPreview] = useState(null);
@@ -116,7 +118,7 @@ export default function AudienceMembers({ audience, canManage }) {
         page={page} totalPages={Math.max(1, Math.ceil((members.data?.total || 0) / 25))} onPageChange={setPage}
         emptyMessage={isStatic ? 'This list is empty' : 'Nobody matches these filters right now'}
         columns={[
-          { key: 'name', label: 'Contact', priority: 'primary', render: (row) => row.name || row.email || '—' },
+          { key: 'name', label: 'Contact', priority: 'primary', render: (row) => <EntityLink href={hrefFor('users', row.id)}>{row.name || row.email || '—'}</EntityLink> },
           { key: 'phone', label: 'Phone' },
           { key: 'user_type', label: 'Type', render: (row) => <span className="capitalize">{String(row.user_type || '').toLowerCase()}</span> },
           { key: 'eligibility', label: 'Can receive', render: (row) => row.eligibility === 'eligible' ? <span className="text-emerald-700">Yes</span> : <span className="text-gray-500">{row.eligibility}</span> },
