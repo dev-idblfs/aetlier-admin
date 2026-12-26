@@ -6,7 +6,16 @@ import { useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Button, Input, SearchableSelect, Select, SelectItem } from '@/lib/heroui';
 import SideDrawer from '@/components/ui/SideDrawer';
-import { useGetPackagesQuery, useSellPackageMutation } from '@/redux/services/api';
+import CustomerSelector from '@/components/invoice/CustomerSelector';
+import { CreateNewButton } from '@/features/quick-create/QuickCreate';
+import {
+    useCreateCustomerMutation,
+    useGetPackagesQuery,
+    useLazySearchCustomersQuery,
+    useSellPackageMutation,
+} from '@/redux/services/api';
+import { hasPermission, PERMISSIONS } from '@/utils/permissions';
+import { useSelector } from 'react-redux';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import { describeServices, formatInr } from '../packageUtils';
 
@@ -21,7 +30,14 @@ const METHODS = [
 const newKey = () =>
     globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-function SellContent({ customerId, customerName, initialPackage, attempts, onClose, onSold }) {
+function SellContent({ customerId: fixedCustomerId, customerName: fixedCustomerName, initialPackage, attempts, onClose, onSold }) {
+    const authUser = useSelector((s) => s.auth.user);
+    const [customer, setCustomer] = useState(null);
+    const [added, setAdded] = useState(null); // package created from this drawer
+    const [searchCustomers, { isFetching: searching }] = useLazySearchCustomersQuery();
+    const [createCustomer, { isLoading: creatingCustomer }] = useCreateCustomerMutation();
+    const customerId = fixedCustomerId || customer?.id;
+    const customerName = fixedCustomerName || customer?.display_name;
     const [packageId, setPackageId] = useState(initialPackage?.id || '');
     const [method, setMethod] = useState('cash');
     const [reference, setReference] = useState('');
@@ -31,8 +47,9 @@ function SellContent({ customerId, customerName, initialPackage, attempts, onClo
     const packages = useMemo(() => {
         const list = data?.packages || [];
         // A just-created one-off may not be listed (not yet refetched, or hidden from this user).
-        return initialPackage && !list.some((p) => p.id === initialPackage.id) ? [initialPackage, ...list] : list;
-    }, [data, initialPackage]);
+        const extra = [added, initialPackage].filter((pkg) => pkg && !list.some((p) => p.id === pkg.id));
+        return [...extra, ...list];
+    }, [data, initialPackage, added]);
     const items = useMemo(
         () => packages.map((p) => ({
             id: p.id,
@@ -59,7 +76,7 @@ function SellContent({ customerId, customerName, initialPackage, attempts, onClo
             attempts.current.delete(signature);
             toast.success(`Sold — order ${sale.order_number}`);
             onClose();
-            onSold?.(sale);
+            onSold?.(sale, customerId);
         } catch (error) {
             toast.error(getApiErrorMessage(error, 'Failed to sell package'));
         }
@@ -73,13 +90,34 @@ function SellContent({ customerId, customerName, initialPackage, attempts, onClo
             footer={(
                 <>
                     <Button variant="flat" type="button" onPress={onClose}>Cancel</Button>
-                    <Button color="primary" type="button" isDisabled={!selected} isLoading={isLoading} onPress={sell}>
+                    <Button color="primary" type="button" isDisabled={!selected || !customerId} isLoading={isLoading} onPress={sell}>
                         {selected ? `Record ${formatInr(selected.final_price)} and sell` : 'Record payment and sell'}
                     </Button>
                 </>
             )}
         >
             <div className="space-y-4">
+                {fixedCustomerId ? null : customer ? (
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-primary-200 bg-primary-50/40 px-3 py-2">
+                        <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">{customer.display_name}</p>
+                            <p className="truncate text-xs text-gray-500">{[customer.email, customer.phone].filter(Boolean).join(' · ')}</p>
+                        </div>
+                        <Button size="sm" variant="light" type="button" onPress={() => setCustomer(null)}>Change</Button>
+                    </div>
+                ) : (
+                    <CustomerSelector
+                        onCustomerSelect={setCustomer}
+                        searchCustomers={(q) => searchCustomers({ q, limit: 10 }).unwrap()}
+                        createCustomer={(body) => createCustomer(body).unwrap()}
+                        isLoadingSearch={searching}
+                        isLoadingCreate={creatingCustomer}
+                        showCreateButton={hasPermission(authUser, PERMISSIONS.CUSTOMER_CREATE)}
+                        hideSelectedPreview
+                        patientMode
+                        placeholder="Search customer by name, email, or phone"
+                    />
+                )}
                 <SearchableSelect
                     label="Package"
                     placeholder={loadingList ? 'Loading…' : 'Search package'}
@@ -89,6 +127,7 @@ function SellContent({ customerId, customerName, initialPackage, attempts, onClo
                     emptyLabel="No active packages"
                     isRequired
                 />
+                <CreateNewButton type="package" onCreated={(pkg) => { setAdded(pkg); setPackageId(pkg.id); }} />
                 {selected ? (
                     <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm">
                         <p className="text-gray-700">{describeServices(selected.services)}</p>

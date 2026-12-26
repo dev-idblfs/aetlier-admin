@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { CreateNewButton } from '@/features/quick-create/QuickCreate';
 import { Button, Input, Select, SelectItem } from '@/lib/heroui';
 import { Upload } from '@/lib/icons';
 import { getApiErrorMessage } from '@/lib/apiErrors';
@@ -100,6 +101,7 @@ export default function MessageComposer({ value, onChange, templates = [], disab
           value={template ? `${template.name}|${template.language}` : null} onChange={pickTemplate} isDisabled={disabled}>
           {approved.map((t) => <SelectItem key={`${t.name}|${t.language}`} textValue={`${t.name} (${t.language})`}>{t.name} ({t.language}) · {t.category?.toLowerCase()}</SelectItem>)}
         </Select>
+        {!disabled && <CreateNewButton type="template" />}
 
         {header.format === 'TEXT' && /\{\{1\}\}/.test(header.text || '') && (
           <Input label="Header value" value={message.header_parameter || ''} onValueChange={(v) => set({ header_parameter: v })} isDisabled={disabled} />

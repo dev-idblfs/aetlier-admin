@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CreateNewButton } from '@/features/quick-create/QuickCreate';
 import { useFormContext, useWatch, Controller } from 'react-hook-form';
 import { Button, OptionLabel, SelectItem } from '@/lib/heroui';
 import { CheckCircle, Circle, Lock } from '@/lib/icons';
@@ -79,7 +80,7 @@ function Hint({ children }) {
 /* ------------------------------------------------------------------ Basics */
 
 export function BasicsTab({ categories, isUploadingCover, onCoverSelect }) {
-    const { control } = useFormContext();
+    const { control, setValue } = useFormContext();
     return (
         <FormSectionCard embedded title="Service details" description="The essentials. Name, category, duration and the price are all that is needed to book.">
             <div className="flex flex-col sm:flex-row gap-4">
@@ -103,6 +104,7 @@ export function BasicsTab({ categories, isUploadingCover, onCoverSelect }) {
                 <div className="flex-1 min-w-0 space-y-3">
                     <FormInput name="name" label="Service name" placeholder="e.g. Hydra Facial" isRequired />
                     <FormRow columns={2}>
+                        <div className="flex flex-col gap-1">
                         <FormSelect name="category_id" label="Category" placeholder="Select a category" isRequired>
                             {(categories || []).map((cat) => (
                                 <SelectItem key={cat.id} value={cat.id}>
@@ -110,6 +112,8 @@ export function BasicsTab({ categories, isUploadingCover, onCoverSelect }) {
                                 </SelectItem>
                             ))}
                         </FormSelect>
+                        <CreateNewButton type="serviceCategory" onCreated={(c) => setValue('category_id', String(c.id), { shouldDirty: true, shouldValidate: true })} />
+                        </div>
                         <FormInput
                             name="duration"
                             label="Duration (minutes)"

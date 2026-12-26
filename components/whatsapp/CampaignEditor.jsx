@@ -10,6 +10,7 @@ import MessageComposer, { emptyMessage, messageProblems } from './MessageCompose
 import AudiencePreviewPanel from './AudiencePreviewPanel';
 import SendTimePicker, { emptySendTime, scheduledAtISO, sendTimeProblem } from './SendTimePicker';
 import { useWhatsAppAccess, useWorkspaceAction } from './shared';
+import { CreateNewButton } from '@/features/quick-create/QuickCreate';
 
 const ORDERS = [
   { key: 'newest', label: 'Newest contacts first' },
@@ -18,10 +19,10 @@ const ORDERS = [
 ];
 
 /** Create or edit a draft campaign: audience + limit + message + pacing + when to send. */
-export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose }) {
+export default function CampaignEditor({ campaign, initialAudienceId, onSaved, onScheduled, onClose }) {
   const [form, setForm] = useState(() => ({
     name: campaign?.name || '',
-    audience_id: campaign?.audience_id || '',
+    audience_id: campaign?.audience_id || initialAudienceId || '',
     audience_limit: campaign?.audience_limit ?? '',
     limit_order: campaign?.limit_order || 'newest',
     exclude_audience_ids: campaign?.exclude_audience_ids || [],
@@ -103,27 +104,33 @@ export default function CampaignEditor({ campaign, onSaved, onScheduled, onClose
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {legacy && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">This campaign used an old fixed audience. Pick a saved audience to keep editing it.</p>}
       <Input label="Campaign name" value={form.name} onValueChange={(name) => set({ name })} isRequired />
-      {access.campaignRead && !parents.isError && (parentOptions.length > 0 || initialParent) && (
+      {access.campaignRead && !parents.isError && (
+        <div className="flex flex-col gap-1">
         <Select label="Parent campaign (optional)" placeholder="None" isLoading={parents.isFetching}
           description="Group this WhatsApp campaign under a marketing campaign to see its results there."
           selectedKeys={form.parent_campaign_id ? new Set([form.parent_campaign_id]) : new Set()}
           onSelectionChange={(keys) => set({ parent_campaign_id: [...keys][0] || '' })}>
           {[{ id: '', name: 'None' }, ...parentOptions].map((c) => <SelectItem key={c.id || 'none'} textValue={c.name}>{c.name}</SelectItem>)}
         </Select>
+        <CreateNewButton type="marketingCampaign" onCreated={(c) => set({ parent_campaign_id: c.id })} />
+        </div>
       )}
 
       <section className="space-y-3 rounded-xl border border-gray-200 p-4">
         <h3 className="text-sm font-semibold">Who receives it</h3>
         <Select label="Audience" value={form.audience_id} onChange={(audience_id) => { set({ audience_id }); setCounts(null); }}
           isLoading={audiences.isFetching} placeholder="Choose a saved audience"
-          description="Build or import audiences on the Audiences page.">
+          description="Pick a saved audience, or create one here.">
           {(audiences.data?.items || []).map((a) => <SelectItem key={a.id} textValue={a.name}>{a.name}{a.cached_count != null ? ` · ${a.cached_count} contacts` : ''}</SelectItem>)}
         </Select>
+        <CreateNewButton type="audience" onCreated={(a) => { set({ audience_id: a.id }); setCounts(null); }} />
         <Select aria-label="Do not send to" label="Do not send to people in (optional)" selectionMode="multiple"
           placeholder="Nobody excluded" description="Anyone in these lists is skipped, even if they match the audience above."
           selectedKeys={new Set(form.exclude_audience_ids)} onSelectionChange={(keys) => set({ exclude_audience_ids: [...keys].filter((k) => k !== form.audience_id) })}>
           {(audiences.data?.items || []).filter((a) => a.id !== form.audience_id).map((a) => <SelectItem key={a.id} textValue={a.name}>{a.name}</SelectItem>)}
         </Select>
+        <CreateNewButton type="audience" label="New exclusion list" options={{ kind: 'static' }}
+          onCreated={(a) => setForm((f) => ({ ...f, exclude_audience_ids: [...f.exclude_audience_ids, a.id] }))} />
         <div className="grid gap-3 sm:grid-cols-2">
           <Input type="number" min={1} max={5000} label="Send to at most (optional)" value={String(form.audience_limit ?? '')}
             onValueChange={(v) => set({ audience_limit: v })} description="Leave empty to send to everyone eligible." />

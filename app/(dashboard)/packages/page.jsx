@@ -2,25 +2,24 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
-import { Edit, Eye, Plus, Trash2 } from '@/lib/icons';
+import { Plus } from '@/lib/icons';
 import { Button, Chip, Select, SelectItem } from '@/lib/heroui';
 import {
     Alert,
     ConfirmModal,
-    EntityLink,
     ListPageLayout,
-    ResponsiveTable,
     SearchInput,
-    ServiceThumbnail,
-    StatusBadge,
 } from '@/components/ui';
 import AccessDenied from '@/components/AccessDenied';
+import PackageCards from '@/features/packages/components/PackageCards';
+import SellPackageDrawer from '@/features/packages/components/SellPackageDrawer';
+import ScheduleSittingsDrawer from '@/features/packages/components/ScheduleSittingsDrawer';
 import CustomPackageDrawer from '@/features/packages/components/CustomPackageDrawer';
-import { describeServices, formatInr, PACKAGE_FEATURE } from '@/features/packages/packageUtils';
+import { PACKAGE_FEATURE } from '@/features/packages/packageUtils';
 import { useDebounce } from '@/hooks/useDebounce';
 import useBrandFeatures from '@/hooks/useBrandFeatures';
 import { useDeletePackageMutation, useGetPackagesQuery, useUpdatePackageMutation } from '@/redux/services/api';
@@ -48,6 +47,9 @@ export default function PackagesPage() {
     const [page, setPage] = useState(1);
     const [customOpen, setCustomOpen] = useState(false);
     const [toDeactivate, setToDeactivate] = useState(null);
+    const [sale, setSale] = useState(null); // { pkg } while the sell drawer is open
+    const [scheduling, setScheduling] = useState(null); // credit
+    const saleAttempts = useRef(new Map()); // unconfirmed sales and their Idempotency-Keys
     const debounced = useDebounce(search, 350);
 
     const { data, isLoading, isError, error } = useGetPackagesQuery(
@@ -87,51 +89,6 @@ export default function PackagesPage() {
         }
     };
 
-    const columns = [
-        {
-            key: 'name',
-            label: 'Package',
-            render: (row) => (
-                <div className="flex items-center gap-3">
-                    <ServiceThumbnail src={row.image_url} alt={row.name} />
-                    <div className="min-w-0">
-                        <span onClick={(e) => e.stopPropagation()}>
-                            <EntityLink href={`/packages/${row.id}`}>{row.name}</EntityLink>
-                        </span>
-                        <p className="line-clamp-2 text-xs text-gray-500">{describeServices(row.services)}</p>
-                    </div>
-                </div>
-            ),
-        },
-        {
-            key: 'price',
-            label: 'Price',
-            render: (row) => (
-                <div className="text-sm">
-                    <p className="font-medium text-gray-900">{formatInr(row.final_price)}</p>
-                    {Number(row.total_price) > Number(row.final_price) ? (
-                        <p className="text-xs text-gray-400 line-through">{formatInr(row.total_price)}</p>
-                    ) : null}
-                </div>
-            ),
-        },
-        {
-            key: 'validity',
-            label: 'Validity',
-            render: (row) => <span className="text-sm">{row.valid_for_days ? `${row.valid_for_days} days` : 'No expiry'}</span>,
-        },
-        {
-            key: 'type',
-            label: 'Type',
-            render: (row) => <Chip size="sm" variant="flat">{row.is_template ? 'Reusable' : 'One-off'}</Chip>,
-        },
-        {
-            key: 'status',
-            label: 'Status',
-            render: (row) => <StatusBadge status={row.is_active ? 'active' : 'inactive'} />,
-        },
-    ];
-
     return (
         <ListPageLayout
             title="Packages"
@@ -166,22 +123,17 @@ export default function PackagesPage() {
             )}
         >
             {isError ? <Alert variant="danger" title="Could not load packages" message={getApiErrorMessage(error, 'Please try again.')} /> : null}
-            <ResponsiveTable
-                columns={columns}
-                data={data?.packages || []}
+            <PackageCards
+                packages={data?.packages || []}
                 isLoading={isLoading}
-                onRowClick={open}
                 page={page}
                 totalPages={Math.ceil((data?.total || 0) / PAGE_SIZE)}
                 onPageChange={setPage}
-                emptyState={{ title: 'No packages found', description: 'Create a package of services at your own price.' }}
-                actions={(row) => [
-                    canUpdate
-                        ? { label: 'Edit', icon: <Edit className="h-4 w-4" />, onClick: open }
-                        : { label: 'View', icon: <Eye className="h-4 w-4" />, onClick: open },
-                    canUpdate && !row.is_active ? { label: 'Activate', onClick: activate } : null,
-                    canDelete && row.is_active ? { label: 'Deactivate', icon: <Trash2 className="h-4 w-4" />, danger: true, onClick: setToDeactivate } : null,
-                ]}
+                onOpen={open}
+                onSell={hasPermission(authUser, PERMISSIONS.PAYMENT_RECORD_ANY) ? (pkg) => setSale({ pkg }) : undefined}
+                onActivate={canUpdate ? activate : undefined}
+                onDeactivate={canDelete ? setToDeactivate : undefined}
+                canUpdate={canUpdate}
             />
             <ConfirmModal
                 isOpen={Boolean(toDeactivate)}
@@ -193,7 +145,18 @@ export default function PackagesPage() {
                 confirmLabel="Deactivate"
                 type="warning"
             />
-            <CustomPackageDrawer isOpen={customOpen} onClose={() => setCustomOpen(false)} />
+            <CustomPackageDrawer isOpen={customOpen} onClose={() => setCustomOpen(false)} onCreated={hasPermission(authUser, PERMISSIONS.PAYMENT_RECORD_ANY) ? (pkg) => setSale({ pkg }) : undefined} />
+            <SellPackageDrawer
+                isOpen={Boolean(sale)}
+                initialPackage={sale?.pkg}
+                attempts={saleAttempts}
+                onClose={() => setSale(null)}
+                onSold={(result) => {
+                    const first = result.credits?.find((c) => c.is_usable && c.sessions_remaining > 0);
+                    if (first && hasPermission(authUser, PERMISSIONS.APPOINTMENT_CREATE)) setScheduling(first);
+                }}
+            />
+            <ScheduleSittingsDrawer credit={scheduling} onClose={() => setScheduling(null)} />
         </ListPageLayout>
     );
 }

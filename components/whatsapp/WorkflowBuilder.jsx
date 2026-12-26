@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CreateNewButton } from '@/features/quick-create/QuickCreate';
 import { Button, Checkbox, Input, Select, SelectItem, Switch, Textarea } from '@/lib/heroui';
 import { Plus, Trash2 } from '@/lib/icons';
 import { useGetWhatsAppWorkspaceQuery } from '@/redux/services/api';
@@ -250,6 +251,9 @@ export default function WorkflowBuilder({ form, onChange, locked, stats, selfId 
             <Select label="Audience" value={t.audience_id || ''} onChange={(audience_id) => setTrigger({ audience_id })} isDisabled={locked}>
               {(audiences.data?.items || []).filter((a) => a.kind === 'static').map((a) => <SelectItem key={a.id} textValue={a.name}>{a.name}</SelectItem>)}
             </Select>
+          )}
+          {t.event === 'audience.member_added' && !locked && (
+            <CreateNewButton type="audience" label="New list" options={{ kind: 'static' }} onCreated={(a) => setTrigger({ audience_id: a.id })} />
           )}
           <Switch isSelected={form.useFilter} onValueChange={(useFilter) => set({ useFilter })} isDisabled={locked}>Only for some contacts</Switch>
           {form.useFilter && <FilterBuilder value={t.filter || { op: 'and', rules: [] }} onChange={(filter) => setTrigger({ filter })} fields={ctx.fields} />}

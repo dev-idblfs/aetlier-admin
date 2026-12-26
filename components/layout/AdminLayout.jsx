@@ -6,6 +6,7 @@
 'use client';
 
 import { useEffect, useState, useRef, createContext, useContext } from 'react';
+import { QuickCreateProvider } from '@/features/quick-create/QuickCreate';
 import { useDispatch, useSelector } from 'react-redux';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Spinner } from '@/lib/heroui';
@@ -156,6 +157,7 @@ export default function AdminLayout({ children }) {
     return (
         <SidebarContext.Provider value={{ isMobileOpen, setIsMobileOpen, isCollapsed, setIsCollapsed, pageTitle, setPageTitle, breadcrumbs, setBreadcrumbs, headerActions, setHeaderActions, mobileActions, setMobileActions }}>
             <NavigationGuardProvider>
+            <QuickCreateProvider>
             <div className="min-h-dvh bg-gray-50">
                 <Sidebar />
 
@@ -172,6 +174,7 @@ export default function AdminLayout({ children }) {
                     <MobileActionBar actions={mobileActions || []} />
                 </div>
             </div>
+            </QuickCreateProvider>
             </NavigationGuardProvider>
         </SidebarContext.Provider>
     );

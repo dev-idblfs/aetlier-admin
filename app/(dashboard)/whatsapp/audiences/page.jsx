@@ -61,7 +61,7 @@ export default function WhatsAppAudiencesPage() {
           { key: 'refreshed_at', label: 'Counted', hideBelow: 'xl', render: (row) => dateTime(row.refreshed_at) },
         ]}
         actions={(row) => [
-          ...(access.campaignEdit ? [{ key: 'campaign', label: 'Use in a campaign', onClick: () => router.push('/whatsapp/campaigns?new=1') }] : []),
+          ...(access.campaignEdit ? [{ key: 'campaign', label: 'Use in a campaign', onClick: () => router.push(`/whatsapp/campaigns?new=1&audience_id=${row.id}`) }] : []),
           { key: 'view', label: row.kind === 'static' ? 'Members and import' : 'Who matches', onClick: () => setViewing(row) },
           ...(access.audienceManage ? [
             { key: 'edit', label: 'Edit', onClick: () => setEditing(row) },

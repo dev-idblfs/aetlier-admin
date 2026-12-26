@@ -89,7 +89,7 @@ export default function WhatsAppCampaignsPage() {
         actions={rowActions} />
 
       <FormModal isOpen={Boolean(draft)} onOpenChange={(open) => !open && closeEditor()} title={draft?.id ? 'Edit campaign' : 'New campaign'} size="4xl" showFooter={false}>
-        {draft && <CampaignEditor key={draft.id || 'new'} campaign={draft.id ? draft : null} onClose={closeEditor} onSaved={closeEditor}
+        {draft && <CampaignEditor key={draft.id || 'new'} campaign={draft.id ? draft : null} initialAudienceId={params.get('audience_id') || ''} onClose={closeEditor} onSaved={closeEditor}
           onScheduled={(saved, result) => router.push(`/whatsapp/campaigns/${saved.id}?scheduled=${result.recipient_count}`)} />}
       </FormModal>
       <FormModal isOpen={Boolean(scheduling)} onOpenChange={(open) => !open && setScheduling(null)} title="Schedule campaign" showFooter={false}>

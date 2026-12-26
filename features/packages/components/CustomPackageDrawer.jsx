@@ -14,9 +14,10 @@ import PackageFields, { usePackageForm } from './PackageFields';
 import { packagePayload } from '../packageUtils';
 
 const ONE_OFF = { is_template: false };
+const REUSABLE = { is_template: true };
 
-function CustomPackageContent({ onClose, onCreated, submitLabel }) {
-    const { methods, services } = usePackageForm(null, ONE_OFF);
+function CustomPackageContent({ onClose, onCreated, submitLabel, reusable, title }) {
+    const { methods, services } = usePackageForm(null, reusable ? REUSABLE : ONE_OFF);
     const [createPackage, { isLoading }] = useCreatePackageMutation();
 
     const submit = methods.handleSubmit(async (values) => {
@@ -34,7 +35,7 @@ function CustomPackageContent({ onClose, onCreated, submitLabel }) {
         <SideDrawer
             isOpen
             onOpenChange={(open) => !open && onClose()}
-            title="Custom package"
+            title={title}
             footer={(
                 <>
                     <Button variant="flat" type="button" onPress={onClose}>Cancel</Button>
@@ -49,7 +50,7 @@ function CustomPackageContent({ onClose, onCreated, submitLabel }) {
     );
 }
 
-export default function CustomPackageDrawer({ isOpen, onClose, onCreated, submitLabel = 'Create package' }) {
+export default function CustomPackageDrawer({ isOpen, onClose, onCreated, submitLabel = 'Create package', reusable = false, title = 'Custom package' }) {
     // Mounted only while open, so every use starts from a clean form.
-    return isOpen ? <CustomPackageContent onClose={onClose} onCreated={onCreated} submitLabel={submitLabel} /> : null;
+    return isOpen ? <CustomPackageContent onClose={onClose} onCreated={onCreated} submitLabel={submitLabel} reusable={reusable} title={title} /> : null;
 }

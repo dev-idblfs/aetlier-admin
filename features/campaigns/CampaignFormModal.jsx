@@ -47,8 +47,9 @@ function CampaignForm({ campaign, isOpen, onOpenChange, onSaved }) {
                 ? await updateCampaign({ id: campaign.id, ...body }).unwrap()
                 : await createCampaign(body).unwrap();
             toast.success(isEdit ? 'Campaign updated' : 'Campaign created');
-            onOpenChange(false);
+            // onSaved first: closing may be read as "cancelled" by the caller.
             onSaved?.(saved);
+            onOpenChange(false);
         } catch (err) {
             toast.error(campaignError(err, 'Could not save campaign'));
         }

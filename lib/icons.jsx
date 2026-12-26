@@ -3,6 +3,7 @@
 import { forwardRef } from "react"
 
 import SolarAddCircle from "@solar-icons/react/ssr/ui/AddCircle"
+import SolarMinusCircle from "@solar-icons/react/ssr/ui/MinusCircle"
 import SolarAltArrowDown from "@solar-icons/react/ssr/arrows/AltArrowDown"
 import SolarAltArrowLeft from "@solar-icons/react/ssr/arrows/AltArrowLeft"
 import SolarAltArrowRight from "@solar-icons/react/ssr/arrows/AltArrowRight"
@@ -195,6 +196,7 @@ export const Percent = createIcon(SolarSale, 'Percent')
 export const Phone = createIcon(SolarPhone, 'Phone')
 export const PhoneOff = createIcon(SolarPhone, 'PhoneOff')
 export const PieChart = createIcon(SolarPieChart, 'PieChart')
+export const Minus = createIcon(SolarMinusCircle, 'Minus')
 export const Plus = createIcon(SolarAddCircle, 'Plus')
 export const Printer = createIcon(SolarPrinter, 'Printer')
 export const Receipt = createIcon(SolarBill, 'Receipt')

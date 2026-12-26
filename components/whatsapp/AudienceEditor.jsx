@@ -28,9 +28,9 @@ export function AudiencePreview({ result }) {
 }
 
 /** Create or edit an audience. Segments get a filter builder with a live eligibility preview. */
-export default function AudienceEditor({ audience, onSaved, onClose }) {
+export default function AudienceEditor({ audience, initialKind, onSaved, onClose }) {
   const [form, setForm] = useState({
-    name: audience?.name || '', kind: audience?.kind || 'segment', description: audience?.description || '',
+    name: audience?.name || '', kind: audience?.kind || initialKind || 'segment', description: audience?.description || '',
     filter: audience?.filter || emptyGroup(),
   });
   const [error, setError] = useState('');

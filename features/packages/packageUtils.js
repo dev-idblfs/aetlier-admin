@@ -54,3 +54,8 @@ export function packagePayload(values, services = []) {
         is_template: values.is_template,
     };
 }
+
+export const percentOff = (total, price) =>
+    total > 0 && Number(price) > 0 && Number(price) < total ? Math.round((1 - Number(price) / total) * 100) : 0;
+
+export const sittingCount = (rows = []) => rows.reduce((sum, row) => sum + (Number(row.quantity) || 0), 0);

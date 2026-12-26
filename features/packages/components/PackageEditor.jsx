@@ -11,6 +11,7 @@ import { useUnsavedChangesGuard } from '@/components/layout/NavigationGuard';
 import { useCreatePackageMutation, useUpdatePackageMutation } from '@/redux/services/api';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 import PackageFields, { usePackageForm } from './PackageFields';
+import PackageSummary from './PackageSummary';
 import { packagePayload } from '../packageUtils';
 
 export default function PackageEditor({ pkg, readOnly = false }) {
@@ -38,8 +39,9 @@ export default function PackageEditor({ pkg, readOnly = false }) {
             title={title}
             breadcrumbs={[{ label: 'Packages', href: '/packages' }, { label: title }]}
             cancelHref="/packages"
-            maxWidth="md"
+            maxWidth="xl"
         >
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
             <form noValidate onSubmit={methods.handleSubmit(onSubmit)}>
                 <FormCompactCard
                     footer={readOnly ? null : (
@@ -55,6 +57,10 @@ export default function PackageEditor({ pkg, readOnly = false }) {
                     </fieldset>
                 </FormCompactCard>
             </form>
+            <div className="order-first lg:order-none lg:sticky lg:top-20 lg:self-start">
+                <PackageSummary control={methods.control} services={services} />
+            </div>
+            </div>
         </FormPageLayout>
     );
 }
