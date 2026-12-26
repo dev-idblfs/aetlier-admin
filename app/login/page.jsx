@@ -14,6 +14,7 @@ import AdminSignIn from '@/components/auth/AdminSignIn';
 import { canAccessAdminPortal } from '@/utils/permissions';
 import { refreshAccessToken, canRefreshSession } from '@/services/sessionApi';
 import apiClient from '@/lib/apiClient';
+import { usePlatformHost } from '@/lib/platformHost';
 import { setAccessTokenCookie, getAccessTokenCookie, removeAccessTokenCookie } from '@/lib/authCookies';
 import { setLoading } from '@/redux/slices/authSlice';
 
@@ -33,6 +34,7 @@ function LoginContent() {
   const [accessDenied, setAccessDenied] = useState(false);
 
   const returnTo = resolveReturnTo(searchParams);
+  const onPlatformHost = usePlatformHost();
 
   const showLoginForm = useCallback(() => {
     dispatch(setLoading(false));
@@ -86,8 +88,10 @@ function LoginContent() {
   }, [enterDashboard, showLoginForm]);
 
   useEffect(() => {
-    trySsoBootstrap();
-  }, [trySsoBootstrap]);
+    // The console has its own sign-in.
+    if (onPlatformHost) router.replace('/platform/brands');
+    else if (onPlatformHost === false) trySsoBootstrap();
+  }, [onPlatformHost, router, trySsoBootstrap]);
 
   const handleSignInSuccess = async (signInResult) => {
     const user = signInResult?.user;

@@ -25,6 +25,7 @@ import { canRefreshSession, refreshAccessToken } from '@/services/sessionApi';
 import { setAccessTokenCookie } from '@/lib/authCookies';
 import useKeyboardInset from '@/hooks/useKeyboardInset';
 import SetupBanner from '@/components/onboarding/SetupBanner';
+import { usePlatformHost } from '@/lib/platformHost';
 
 // Context for sidebar state + page title + breadcrumbs
 export const SidebarContext = createContext({
@@ -50,6 +51,8 @@ export default function AdminLayout({ children }) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const redirectedRef = useRef(false);
+    // The platform host has no clinic admin: it only serves the console, which signs in on its own.
+    const onPlatformHost = usePlatformHost();
     const { user, permissions, isLoading, isAuthenticated } = useSelector((state) => state.auth);
     const { data: navPresets } = useGetNavigationPermissionPresetsQuery(undefined, {
         skip: !isAuthenticated,
@@ -80,8 +83,13 @@ export default function AdminLayout({ children }) {
     const [headerActions, setHeaderActions] = useState(null);
     const [mobileActions, setMobileActions] = useState(null);
 
+    useEffect(() => {
+        if (onPlatformHost) router.replace('/platform/brands');
+    }, [onPlatformHost, router]);
+
     // Fetch user profile on mount only when a token exists
     useEffect(() => {
+        if (onPlatformHost !== false) return;
         const token = Cookies.get(config.tokenKey);
         if (token) {
             dispatch(fetchUserProfile());
@@ -101,7 +109,7 @@ export default function AdminLayout({ children }) {
                 dispatch(fetchUserProfile());
             })
             .catch(() => dispatch(setLoading(false)));
-    }, [dispatch]);
+    }, [dispatch, onPlatformHost]);
 
     // Hydrate permissions via /auth/me (works for doctors). Admin-only
     // GET /admin/users/:id/permissions is not available to staff roles.
@@ -121,7 +129,7 @@ export default function AdminLayout({ children }) {
 
     // Check authentication and role — redirect once
     useEffect(() => {
-        if (isLoading) return;
+        if (isLoading || onPlatformHost !== false) return;
 
         if (!isAuthenticated) {
             if (redirectedRef.current) return;
@@ -137,9 +145,9 @@ export default function AdminLayout({ children }) {
         if (user && !canAccessAdminPortal(user)) {
             router.replace('/unauthorized');
         }
-    }, [isLoading, isAuthenticated, user, router, pathname, searchParams]);
+    }, [isLoading, isAuthenticated, user, router, pathname, searchParams, onPlatformHost]);
 
-    if (isLoading) {
+    if (isLoading || onPlatformHost !== false) {
         return (
             <div className="min-h-dvh flex items-center justify-center bg-gray-50">
                 <div className="text-center">

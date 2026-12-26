@@ -1,14 +1,9 @@
 /**
- * Platform console shell: the admin shell plus the platform-host and operator gate.
+ * Platform console: its own shell and sign-in, separate from the clinic admin.
  */
 
-import { AdminLayout } from '@/components/layout';
-import PlatformGate from '@/components/platform/PlatformGate';
+import PlatformShell from '@/components/platform/PlatformShell';
 
 export default function PlatformLayout({ children }) {
-    return (
-        <AdminLayout>
-            <PlatformGate>{children}</PlatformGate>
-        </AdminLayout>
-    );
+    return <PlatformShell>{children}</PlatformShell>;
 }
