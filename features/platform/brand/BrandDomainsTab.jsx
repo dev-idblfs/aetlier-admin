@@ -72,7 +72,7 @@ export default function BrandDomainsTab({ brandId }) {
 
       <SectionCard title="Add domain">
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3 items-end">
-          <Input label="Host" placeholder="demo.admin.aetlier.com" value={host} onValueChange={setHost} />
+          <Input label="Host" placeholder="demo.peqla.com" value={host} onValueChange={setHost} />
           <SimpleSelect label="Kind" value={kind} onChange={setKind} options={KIND_OPTIONS} />
         </div>
         <label className="mt-3 flex items-center gap-2 text-sm text-gray-700">

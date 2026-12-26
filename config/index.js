@@ -2,9 +2,14 @@
  * API Configuration
  */
 
+import { resolveApiUrl } from "../lib/domains";
+
 const config = {
-  // API Base URL
-  apiUrl: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api",
+  // API Base URL (chosen by the page's host in the browser)
+  apiUrl: resolveApiUrl(
+    typeof window === "undefined" ? "" : window.location.hostname,
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api",
+  ),
 
   // Frontend URL (for unified login)
   frontendUrl: process.env.NEXT_PUBLIC_FRONTEND_URL || "http://localhost:3000",
@@ -12,8 +17,8 @@ const config = {
   // Admin URL
   adminUrl: process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:3001",
 
-  // Host of the platform console (operators only). Brand admins run on {slug}.admin.<domain>.
-  platformHost: process.env.NEXT_PUBLIC_PLATFORM_HOST || "platform.admin.aetlier.com",
+  // Host of the platform console (operators only). Brand admins run on {slug}.<domain>.
+  platformHost: process.env.NEXT_PUBLIC_PLATFORM_HOST || "admin.peqla.com",
 
   // Google OAuth (same client as public app; authorized for admin origin)
   googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
